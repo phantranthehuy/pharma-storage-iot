@@ -186,35 +186,37 @@
          snprintf(data, sizeof(data), "{\"water\": %d}", wlevel_mqtt);
          mqtt_send_task(TOPIC, data);
  
-         // 3) Cảnh báo nhiệt độ
+         // 3) Cảnh báo nhiệt độ (Gửi 1 lần khi mới vượt ngưỡng; nếu tiếp tục cao thì sau 15 phút (90 * 10s) mới gửi lại)
          if (t2 > TEMP_THRESHOLD) {
-             if (!temp_alert_sent || temp_alert_counter >= 6) {
-                 email_alert_t alert = {"Temperature Alert", "Temperature exceeded threshold only!"};
-                 xQueueSend(emailQueue, &alert, portMAX_DELAY);
+             if (!temp_alert_sent || temp_alert_counter >= 90) {
+                 email_alert_t alert = {"Temperature Alert", "Nhiet do vuot nguong an toan!"};
+                 xQueueSend(emailQueue, &alert, 0);
                  temp_alert_sent = true;
                  temp_alert_counter = 0;
+             } else {
+                 temp_alert_counter++;
              }
-             temp_alert_counter++;
          } else {
              temp_alert_sent = false;
              temp_alert_counter = 0;
          }
  
-         // 4) Cảnh báo độ ẩm
+         // 4) Cảnh báo độ ẩm (Gửi 1 lần khi mới vượt ngưỡng; nếu tiếp tục cao thì sau 15 phút (90 * 10s) mới gửi lại)
          if (h2 > HUM_THRESHOLD) {
-             if (!hum_alert_sent || hum_alert_counter >= 6) {
-                 email_alert_t alert = {"Humidity Alert", "Humidity exceeded threshold only!"};
-                 xQueueSend(emailQueue, &alert, portMAX_DELAY);
+             if (!hum_alert_sent || hum_alert_counter >= 90) {
+                 email_alert_t alert = {"Humidity Alert", "Do am vuot nguong an toan!"};
+                 xQueueSend(emailQueue, &alert, 0);
                  hum_alert_sent = true;
                  hum_alert_counter = 0;
+             } else {
+                 hum_alert_counter++;
              }
-             hum_alert_counter++;
          } else {
              hum_alert_sent = false;
              hum_alert_counter = 0;
          }
  
-         // 5) Đếm để POST HTTP mỗi 6 lần (6×10s = ~60s)
+         // 5) Đếm để POST HTTP mỗi 6 lần (6×10s = 60s)
          http_counter++;
          if (http_counter >= 6) {
              int wlevel = get_level(14);
@@ -242,7 +244,7 @@
  }
  
  //--------------------------------------------------------------------------------
- // Task đọc mức nước, gọi Call/SMS/Email khi vượt ngưỡng
+ // Task đọc mức nước, gọi Call/SMS/Email khi vượt ngưỡng (Anti-spam 15 phút)
  //--------------------------------------------------------------------------------
  void sensor(void* arg) {
      int water_level;
@@ -251,17 +253,18 @@
      while (1) {
          water_level = get_level(14);
          if (water_level >= WATER_THRESHOLD) {
-             if (!water_alert_sent || alert_counter >= 60) {
+             if (!water_alert_sent || alert_counter >= 900) { // 900 lần lặp x 1s = 15 phút (900s)
                  make_call(NUM_PHONE);
                  email_alert_t alert = {
                      .subject = "Water Level Alert",
-                     .message = "Water level exceeded safe threshold!"
+                     .message = "Canh bao: Muc nuoc da vuot nguong an toan!"
                  };
-                 xQueueSend(emailQueue, &alert, portMAX_DELAY);
+                 xQueueSend(emailQueue, &alert, 0);
                  water_alert_sent = true;
                  alert_counter = 0;
+             } else {
+                 alert_counter++;
              }
-             alert_counter++;
          } else {
              water_alert_sent = false;
              alert_counter = 0;
