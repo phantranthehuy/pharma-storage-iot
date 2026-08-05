@@ -1,0 +1,12 @@
+# OS / System Files
+.DS_Store
+*.log
+
+# Node.js (Web Server)
+Code_Website/node_modules/
+Code_Website/data/*.db
+
+# ESP-IDF (ESP32 Firmware)
+Code_ESP32/build/
+Code_ESP32/sdkconfig.old
+Code_ESP32/managed_components/
