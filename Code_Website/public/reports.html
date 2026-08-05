@@ -1,0 +1,281 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo Cáo - Giám Sát Hệ Thống EE4011</title>
+    <link rel="icon" href="image/logo-bku.png" type="image/png">
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Instant Session Check -->
+    <script>
+        (function() {
+            const userEmail = localStorage.getItem('userEmail');
+            if (!userEmail) {
+                window.location.replace('login.html');
+            }
+        })();
+    </script>
+    
+    <!-- Socket.IO Library -->
+    <script defer src="https://cdn.socket.io/4.5.4/socket.io.js"></script>
+    
+    <!-- Chart.js for data visualization -->
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+</head>
+<body class="dashboard-page">
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <img src="image/logo-bku.png" alt="Logo BKU" class="logo-icon">
+                    <span class="logo-text">Đồ án 2</span>
+                </div>
+                <button class="sidebar-toggle" onclick="toggleSidebar()">
+                    <img src="icons/sidebar_open.svg" alt="Open" class="sidebar-toggle-icon sidebar-open-icon">
+                    <img src="icons/sidebar_close.svg" alt="Close" class="sidebar-toggle-icon sidebar-close-icon">
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="dashboard.html" class="nav-link">
+                            <img src="icons/dashboard.svg" alt="Dashboard" class="nav-icon">
+                            <span class="nav-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="devices.html" class="nav-link">
+                            <img src="icons/devices.svg" alt="Devices" class="nav-icon">
+                            <span class="nav-text">Thiết Bị</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="sensors.html" class="nav-link">
+                            <img src="icons/sensors.svg" alt="Sensors" class="nav-icon">
+                            <span class="nav-text">Cảm Biến</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="data.html" class="nav-link">
+                            <img src="icons/data.svg" alt="Data" class="nav-icon">
+                            <span class="nav-text">Dữ Liệu</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="reports.html" class="nav-link active">
+                            <img src="icons/reports.svg" alt="Reports" class="nav-icon">
+                            <span class="nav-text">Báo Cáo</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="settings.html" class="nav-link">
+                            <img src="icons/settings.svg" alt="Settings" class="nav-icon">
+                            <span class="nav-text">Cài Đặt</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="profile.html" class="user-profile">
+                    <img src="icons/user.svg" alt="User" class="user-avatar">
+                    <span class="user-name">Người Dùng</span>
+                </a>
+                <button class="logout-btn" onclick="logout()">
+                    <img src="icons/logout.svg" alt="Logout" class="logout-icon">
+                    <span>Đăng Xuất</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <h1 class="page-title">Báo Cáo</h1>
+                </div>
+                <div class="header-right">
+                    <div class="search-box">
+                        <input 
+                            type="text" 
+                            placeholder="Tìm kiếm theo từ khoá"
+                            class="search-input"
+                        >
+                        <button class="search-btn">
+                            <img src="icons/search.svg" alt="Search" class="header-icon">
+                        </button>
+                    </div>
+                    <button class="notification-btn" id="notificationBtn" title="Xem thông báo">
+                        <img src="icons/notifications.svg" alt="Notifications" class="header-icon">
+                    </button>
+                    <button class="help-btn">
+                        <img src="icons/help.svg" alt="Help" class="header-icon">
+                    </button>
+                </div>
+            </header>
+
+            <!-- Alerts Dropdown Panel -->
+            <div id="alertsPanel" class="alerts-panel">
+                <div class="alerts-panel-content">
+                    <div id="alertsList" class="alerts-list">
+                        <p style="text-align: center; color: #999; padding: 16px;">Chưa có thông báo nào</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page Content -->
+            <div class="page-content reports-page">
+                <section class="panel-card report-brief">
+                    <div class="panel-header">
+                        <h2>Tổng quan đề tài IoT (CK-RA6M5)</h2>
+                        <span class="report-tag">Theo yêu cầu Bài tập lớn EE4011</span>
+                    </div>
+                    <div class="report-brief-body">
+                        <article>
+                            <h3>Node nhúng (CK-RA6M5)</h3>
+                            <ul>
+                                <li>Thu thập định kỳ dữ liệu từ tối thiểu hai cảm biến trên kit ZMOD4510, ZMOD4410, ICP-10101 hoặc Biometric.</li>
+                                <li>Gói dữ liệu gồm thời gian UTC, tên cảm biến và giá trị đo với đơn vị phù hợp.</li>
+                                <li>Khi mất kết nối cần lưu buffer, khôi phục gửi đúng thứ tự khi nối lại.</li>
+                            </ul>
+                        </article>
+                        <article>
+                            <h3>Server & Web Dashboard</h3>
+                            <ul>
+                                <li>Máy chủ Node.js nhận dữ liệu qua TCP Socket, lưu SQLite và hiển thị real-time qua Socket.IO.</li>
+                                <li>Web dashboard cung cấp đăng nhập, quản lý thiết bị, cảm biến, dữ liệu, báo cáo.</li>
+                                <li>Khuyến khích chạy trên Linux server và hỗ trợ giao thức TCP/UDP.</li>
+                            </ul>
+                        </article>
+                        <article>
+                            <h3>Tiêu chí đánh giá</h3>
+                            <ul>
+                                <li>Hoàn thiện pipeline (Node ↔ Server ↔ Dashboard) đạt 6/10 điểm phần 2.</li>
+                                <li>Nâng cao: lập trình thanh ghi/FSP, triển khai trên Linux, giao diện web trực quan, giao thức Ethernet.</li>
+                            </ul>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="panel-card report-builder">
+                    <div class="panel-header">
+                        <h2>Tạo báo cáo phân tích</h2>
+                        <p class="panel-subtitle">Chọn phạm vi thời gian và đối tượng để tạo báo cáo chuyên sâu phục vụ phần 2 của đề tài.</p>
+                    </div>
+
+                    <div class="report-builder-grid">
+                        <div class="form-group">
+                            <label for="reportTypeSelect">Loại báo cáo</label>
+                            <select id="reportTypeSelect" class="form-control">
+                                <option value="device-status">Trạng thái thiết bị</option>
+                                <option value="sensor-data">Dữ liệu cảm biến</option>
+                                <option value="performance">Hiệu suất hệ thống</option>
+                                <option value="alerts">Sự cố & cảnh báo</option>
+                                <option value="uptime">Thời gian hoạt động (uptime)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="reportRangeSelect">Khoảng thời gian</label>
+                            <select id="reportRangeSelect" class="form-control">
+                                <option value="today">Hôm nay</option>
+                                <option value="week">7 ngày gần nhất</option>
+                                <option value="month">30 ngày gần nhất</option>
+                                <option value="custom">Tùy chọn</option>
+                            </select>
+                        </div>
+                        <div class="form-group form-group-dates" data-custom>Date tùy chọn
+                            <div class="date-inputs">
+                                <label for="reportStartInput">Từ ngày</label>
+                                <input type="date" id="reportStartInput" class="form-control">
+                            </div>
+                            <div class="date-inputs">
+                                <label for="reportEndInput">Đến ngày</label>
+                                <input type="date" id="reportEndInput" class="form-control">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="reportDeviceSelect">Thiết bị</label>
+                            <select id="reportDeviceSelect" class="form-control">
+                                <option value="">Tất cả thiết bị</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="reportFormatSelect">Định dạng</label>
+                            <select id="reportFormatSelect" class="form-control">
+                                <option value="view">Xem trực tiếp</option>
+                                <option value="pdf">In/PDF</option>
+                                <option value="csv">Xuất CSV</option>
+                                <option value="excel">Xuất Excel</option>
+                            </select>
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn btn-primary" id="reportGenerateBtn">
+                                <img src="icons/create_white.svg" alt="Generate" class="btn-icon">Tạo báo cáo
+                            </button>
+                            <button class="btn" id="reportResetBtn">Đặt lại</button>
+                        </div>
+                    </div>
+                </section>
+
+
+
+                <section class="panel-card report-preview-card" id="reportPreviewCard" hidden>
+                    <div class="panel-header">
+                        <div>
+                            <h2 id="reportPreviewTitle">Báo cáo</h2>
+                            <p class="panel-subtitle" id="reportPreviewMeta"></p>
+                        </div>
+                        <div class="report-actions">
+                            <button class="btn btn-sm" id="reportDownloadBtn">
+                                <img src="icons/download.svg" alt="Download" class="btn-icon">Tải PDF
+                            </button>
+                            <button class="btn btn-sm" id="reportPrintBtn">
+                                <img src="icons/print.svg" alt="Print" class="btn-icon">In
+                            </button>
+                            <button class="btn btn-sm" id="reportCloseBtn">Đóng xem trước</button>
+                        </div>
+                    </div>
+                    <div class="report-render" id="reportPreviewContent"></div>
+                </section>
+
+                <section class="panel-card report-history">
+                    <div class="panel-header">
+                        <h2>Lịch sử báo cáo đã tạo</h2>
+                        <p class="panel-subtitle">Được lưu trữ trong trình duyệt (localStorage)</p>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="reports-table">
+                            <thead>
+                                <tr>
+                                    <th>Loại báo cáo</th>
+                                    <th>Khoảng thời gian</th>
+                                    <th>Thiết bị</th>
+                                    <th>Ngày tạo</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportsHistoryBody">
+                                <tr><td colspan="5" class="empty-row">Chưa có báo cáo nào</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Footer -->
+            <footer class="page-footer">
+                <p>&copy; 2026 Đồ án 2 - Đồ án Môn Học . EE4011</p>
+            </footer>
+        </main>
+    </div>
+
+    <!-- App.js - Main Logic -->
+    <script src="app.js"></script>
+    <!-- Reports Logic -->
+    <script src="js/reports.js"></script>
+</body>
+</html>

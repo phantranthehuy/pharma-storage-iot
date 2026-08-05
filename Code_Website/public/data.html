@@ -1,0 +1,168 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dữ Liệu - Giám Sát Hệ Thống EE4011</title>
+    <link rel="icon" href="image/logo-bku.png" type="image/png">
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Instant Session Check -->
+    <script src="js/auth-check.js"></script>
+    
+    <!-- Socket.IO Library -->
+    <script defer src="https://cdn.socket.io/4.5.4/socket.io.js"></script>
+    
+    <!-- App.js - Must load AFTER Socket.IO -->
+    <script defer src="app.js"></script>
+</head>
+<body class="dashboard-page">
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <img src="image/logo-bku.png" alt="Logo BKU" class="logo-icon">
+                    <span class="logo-text">Đồ án 2</span>
+                </div>
+                <button class="sidebar-toggle" onclick="toggleSidebar()">
+                    <img src="icons/sidebar_open.svg" alt="Open" class="sidebar-toggle-icon sidebar-open-icon">
+                    <img src="icons/sidebar_close.svg" alt="Close" class="sidebar-toggle-icon sidebar-close-icon">
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="dashboard.html" class="nav-link">
+                            <img src="icons/dashboard.svg" alt="Dashboard" class="nav-icon">
+                            <span class="nav-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="devices.html" class="nav-link">
+                            <img src="icons/devices.svg" alt="Devices" class="nav-icon">
+                            <span class="nav-text">Thiết Bị</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="sensors.html" class="nav-link">
+                            <img src="icons/sensors.svg" alt="Sensors" class="nav-icon">
+                            <span class="nav-text">Cảm Biến</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="data.html" class="nav-link active">
+                            <img src="icons/data.svg" alt="Data" class="nav-icon">
+                            <span class="nav-text">Dữ Liệu</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="reports.html" class="nav-link">
+                            <img src="icons/reports.svg" alt="Reports" class="nav-icon">
+                            <span class="nav-text">Báo Cáo</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="settings.html" class="nav-link">
+                            <img src="icons/settings.svg" alt="Settings" class="nav-icon">
+                            <span class="nav-text">Cài Đặt</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="profile.html" class="user-profile">
+                    <img src="icons/user.svg" alt="User" class="user-avatar">
+                    <span class="user-name">Người Dùng</span>
+                </a>
+                <button class="logout-btn" onclick="logout()">
+                    <img src="icons/logout.svg" alt="Logout" class="logout-icon">
+                    <span>Đăng Xuất</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Alerts Dropdown Panel -->
+        <div id="alertsPanel" class="alerts-panel">
+            <div class="alerts-panel-content">
+                <div id="alertsList" class="alerts-list">
+                    <p style="text-align: center; color: #999; padding: 16px;">Chưa có thông báo nào</p>
+                </div>
+            </div>
+        </div>
+
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <h1 class="page-title">Dữ Liệu Thời Gian Thực</h1>
+                </div>
+                <div class="header-right">
+                    <div class="search-box">
+                        <input 
+                            type="text" 
+                            placeholder="Tìm kiếm dữ liệu"
+                            class="search-input"
+                        >
+                        <button class="search-btn">
+                            <img src="icons/search.svg" alt="Search" class="header-icon">
+                        </button>
+                    </div>
+                    <button class="notification-btn" id="notificationBtn" title="Xem thông báo">
+                        <img src="icons/notifications.svg" alt="Notifications" class="header-icon">
+                    </button>
+                    <button class="help-btn">
+                        <img src="icons/help.svg" alt="Help" class="header-icon">
+                    </button>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <section class="data-section">
+                    <div class="filters">
+                        <select id="filterDevice" class="filter-select">
+                            <option value="">Tất Cả Thiết Bị</option>
+                        </select>
+                        <select id="filterSensor" class="filter-select">
+                            <option value="">Tất Cả Cảm Biến</option>
+                        </select>
+                        <input type="date" id="filterDate" class="filter-select">
+                    </div>
+
+                    <div class="data-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Thời Gian</th>
+                                    <th>Thiết Bị</th>
+                                    <th>Cảm Biến</th>
+                                    <th>Giá Trị</th>
+                                    <th>Trạng Thái</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dataTableBody">
+                                <!-- Dynamic data will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Footer -->
+            <footer class="page-footer">
+                <p>&copy; 2026 Đồ án 2 - Đồ án Môn Học . EE4011</p>
+            </footer>
+        </main>
+    </div>
+
+
+
+
+    <script src="js/data.js"></script>
+</body>
+</html>

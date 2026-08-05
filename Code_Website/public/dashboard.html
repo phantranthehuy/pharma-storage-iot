@@ -1,0 +1,327 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Giám Sát Hệ Thống EE4011</title>
+    <link rel="icon" href="image/logo-bku.png" type="image/png">
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Instant Session Check -->
+    <script src="js/auth-check.js"></script>
+    
+    <!-- Socket.IO Library -->
+    <script defer src="https://cdn.socket.io/4.5.4/socket.io.js"></script>
+    
+    <!-- Chart.js for data visualization -->
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    
+    <!-- App.js - Must load AFTER Socket.IO -->
+    <script src="app.js"></script>
+    <script src="js/dashboard.js" defer></script>
+</head>
+<body class="dashboard-page">
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <img src="image/logo-bku.png" alt="Logo BKU" class="logo-icon">
+                    <span class="logo-text">Đồ án 2</span>
+                </div>
+                <button class="sidebar-toggle" onclick="toggleSidebar()">
+                    <img src="icons/sidebar_open.svg" alt="Open" class="sidebar-toggle-icon sidebar-open-icon">
+                    <img src="icons/sidebar_close.svg" alt="Close" class="sidebar-toggle-icon sidebar-close-icon">
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="dashboard.html" class="nav-link active">
+                            <img src="icons/dashboard.svg" alt="Dashboard" class="nav-icon">
+                            <span class="nav-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="devices.html" class="nav-link">
+                            <img src="icons/devices.svg" alt="Devices" class="nav-icon">
+                            <span class="nav-text">Thiết Bị</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="sensors.html" class="nav-link">
+                            <img src="icons/sensors.svg" alt="Sensors" class="nav-icon">
+                            <span class="nav-text">Cảm Biến</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="data.html" class="nav-link">
+                            <img src="icons/data.svg" alt="Data" class="nav-icon">
+                            <span class="nav-text">Dữ Liệu</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="reports.html" class="nav-link">
+                            <img src="icons/reports.svg" alt="Reports" class="nav-icon">
+                            <span class="nav-text">Báo Cáo</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="settings.html" class="nav-link">
+                            <img src="icons/settings.svg" alt="Settings" class="nav-icon">
+                            <span class="nav-text">Cài Đặt</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="profile.html" class="user-profile">
+                    <img src="icons/user.svg" alt="User" class="user-avatar">
+                    <span class="user-name">Người Dùng</span>
+                </a>
+                <button class="logout-btn" onclick="logout()">
+                    <img src="icons/logout.svg" alt="Logout" class="logout-icon">
+                    <span>Đăng Xuất</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <h1 class="page-title">Dashboard</h1>
+                </div>
+                <div class="header-right">
+                    <div class="search-box">
+                        <input 
+                            type="text" 
+                            placeholder="Tìm kiếm từ khoá"
+                            class="search-input"
+                        >
+                        <button class="search-btn">
+                            <img src="icons/search.svg" alt="Search" class="header-icon">
+                        </button>
+                    </div>
+                    <button class="notification-btn" id="notificationBtn" title="Xem thông báo">
+                        <img src="icons/notifications.svg" alt="Notifications" class="header-icon">
+                        <span class="notification-badge" style="display: none;">0</span>
+                    </button>
+                    <button class="help-btn">
+                        <img src="icons/help.svg" alt="Help" class="header-icon">
+                    </button>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <!-- Welcome Section -->
+                <section class="welcome-section">
+                    <h2>Chào mừng bạn đã trở lại!</h2>
+                    <p id="welcomeTime">Đây là dashboard chính của Đồ án 2</p>
+                </section>
+
+                <!-- Stats Cards - Row 1 -->
+                <section class="stats-section">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <img src="icons/total.svg" alt="Total" class="stat-icon-img" width="45" height="45">
+                            </div>
+                            <div class="stat-content">
+                                <h3>Tổng Thiết Bị</h3>
+                                <p class="stat-value" id="totalDevices">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <img src="icons/available.svg" alt="Available" class="stat-icon-img" width="50" height="50">
+                            </div>
+                            <div class="stat-content">
+                                <h3>Thiết Bị hoạt động</h3>
+                                <p class="stat-value" id="activeDevices">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <img src="icons/total_sensors.svg" alt="Total" class="stat-icon-img" width="50" height="50">
+                            </div>
+                            <div class="stat-content">
+                                <h3>Tổng Cảm Biến</h3>
+                                <p class="stat-value" id="totalSensors">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <img src="icons/data_check.svg" alt="Available" class="stat-icon-img" width="50" height="50">
+                            </div>
+                            <div class="stat-content">
+                                <h3>Dữ liệu ghi nhận</h3>
+                                <p class="stat-value" id="totalData">0</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Charts Section -->
+                <section class="charts-section">
+                    <div class="chart-header">
+                        <div class="chart-header-text">
+                            <h2>Thống kê theo thời gian thực</h2>
+                        </div>
+                        <div class="chart-header-actions">
+                            <!-- Auto-update enabled, refresh button removed -->
+                        </div>
+                    </div>
+                    <div class="chart-toolbar" id="chartToolbar">
+                        <div class="toolbar-group" style="flex-grow: 10; min-width: 300px;">
+                            <span class="toolbar-label">Phạm vi:</span>
+                            <div class="range-slider-wrapper" style="position: relative; width: 100%; padding-top: 20px; padding-bottom: 10px;">
+                                <!-- Tooltip -->
+                                <div id="rangeTooltip" style="position: absolute; top: -5px; left: 0; transform: translateX(-50%); background: #333; color: #fff; padding: 4px 8px; border-radius: 4px; font-size: 12px; opacity: 0; transition: opacity 0.2s; pointer-events: none; white-space: nowrap; z-index: 10;">
+                                    <span id="rangeTooltipValue">24 Giờ</span>
+                                    <div style="position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%); border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 4px solid #333;"></div>
+                                </div>
+
+                                <div style="position: relative; height: 20px; display: flex; align-items: center;">
+                                    <!-- Custom Track with Ticks -->
+                                    <div id="timeRangeTrack" style="position: absolute; top: 50%; left: 0; right: 0; height: 6px; background: #e2e8f0; border-radius: 3px; transform: translateY(-50%); overflow: hidden;">
+                                         <div style="display: flex; justify-content: space-between; padding: 0 10px; height: 100%; align-items: center;">
+                                            <span style="width: 1px; height: 100%; background: #cbd5e1;"></span>
+                                            <span style="width: 1px; height: 100%; background: #cbd5e1;"></span>
+                                            <span style="width: 1px; height: 100%; background: #cbd5e1;"></span>
+                                            <span style="width: 1px; height: 100%; background: #cbd5e1;"></span>
+                                            <span style="width: 1px; height: 100%; background: #cbd5e1;"></span>
+                                            <span style="width: 1px; height: 100%; background: #cbd5e1;"></span>
+                                            <span style="width: 1px; height: 100%; background: #cbd5e1;"></span>
+                                            <span style="width: 1px; height: 100%; background: #cbd5e1;"></span>
+                                            <span style="width: 1px; height: 100%; background: #cbd5e1;"></span>
+                                            <span style="width: 1px; height: 100%; background: #cbd5e1;"></span>
+                                            <span style="width: 1px; height: 100%; background: #cbd5e1;"></span>
+                                            <span style="width: 1px; height: 100%; background: #cbd5e1;"></span>
+                                         </div>
+                                    </div>
+
+                                    <!-- Actual Input -->
+                                    <input type="range" id="timeRangeSlider" class="range-slider" min="0" max="11" step="1" style="width: 100%; margin: 0; position: relative; z-index: 2; background: transparent !important;">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="toolbar-group" style="justify-content: center;">
+                            <span class="toolbar-label">Chế độ xem giá trị:</span>
+                            <div class="toolbar-buttons" id="toolbarDataMode">
+                                <button type="button" class="btn btn-toggle" data-mode="average">Trung bình</button>
+                                <button type="button" class="btn btn-toggle" data-mode="latest">Mới nhất</button>
+                            </div>
+                        </div>
+                        <div class="toolbar-group toolbar-group-action">
+                            <button type="button" class="btn btn-sm btn-primary" id="addChartBtn" title="Thêm biểu đồ mới">
+                                <img src="icons/create_white.svg" alt="Thêm" class="btn-icon">
+                                <span>Thêm 1 biểu đồ mới</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="chartsContainer" class="charts-grid">
+                        <!-- Multiple charts will be rendered here -->
+                    </div>
+                </section>
+
+                <!-- Enhanced Statistics Dashboard -->
+                <section class="panel-card stats-dashboard" aria-labelledby="statsDashboardHeading">
+                    <div class="panel-header">
+                        <h2 id="statsDashboardHeading"> Bảng thống kê chi tiết</h2>
+                        <div class="stats-controls">
+                            <select id="statsViewSelect" class="form-control toolbar-select">
+                                <option value="devices">Thiết bị</option>
+                                <option value="sensors">Cảm biến</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Devices Tab -->
+                    <div id="statsDevicesView" class="stats-view-panel active">
+                        <div class="stats-table-container">
+                            <table class="stats-table">
+                                <thead>
+                                    <tr>
+                                        <th>Tên thiết bị</th>
+                                        <th>Vị trí</th>
+                                        <th>Trạng thái</th>
+                                        <th>Cập nhật</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="devicesTableBody">
+                                    <tr>
+                                        <td colspan="4" class="table-loading">Đang tải dữ liệu...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Sensors Tab -->
+                    <div id="statsSensorsView" class="stats-view-panel">
+                        <div class="stats-table-container">
+                            <table class="stats-table">
+                                <thead>
+                                    <tr>
+                                        <th>Tên cảm biến</th>
+                                        <th>Loại</th>
+                                        <th>Giá trị gần đây</th>
+                                        <th>Cập nhật</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sensorsTableBody">
+                                    <tr>
+                                        <td colspan="4" class="table-loading">Đang tải dữ liệu...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Footer -->
+            <footer class="page-footer">
+                <p>&copy; 2026 Đồ án 2 - Đồ án Môn Học . EE4011</p>
+            </footer>
+        </main>
+    </div>
+
+        <!-- Alerts Dropdown Panel -->
+        <div id="alertsPanel" class="alerts-panel">
+            <div class="alerts-panel-content">
+                <div id="alertsList" class="alerts-list">
+                    <p style="text-align: center; color: #999; padding: 16px;">Chưa có thông báo nào</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Cấu hình Biểu đồ -->
+        <div id="chartConfigModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="chartConfigModalTitle">Cấu hình biểu đồ</h2>
+                    <button class="modal-close" onclick="closeChartConfigModal()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <!-- Dynamic Content -->
+                    <div id="chartConfigContent">
+                        <!-- Chart-specific settings will be generated here -->
+                    </div>
+                </div>
+                <div class="modal-footer form-actions">
+                    <button class="btn" onclick="closeChartConfigModal()">Hủy</button>
+                    <button class="btn btn-primary" onclick="applyChartConfig()">Áp dụng</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>

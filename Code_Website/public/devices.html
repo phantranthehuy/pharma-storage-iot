@@ -1,0 +1,198 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thiết Bị - Giám Sát Hệ Thống EE4011</title>
+    <link rel="icon" href="image/logo-bku.png" type="image/png">
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Instant Session Check - Block render if not logged in -->
+    <script src="js/auth-check.js"></script>
+    
+    <!-- Socket.IO Library - Load first -->
+    <script defer src="https://cdn.socket.io/4.5.4/socket.io.js"></script>
+    
+    <!-- App.js - Must load AFTER Socket.IO -->
+    <script defer src="app.js"></script>
+</head>
+<body class="dashboard-page">
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <img src="image/logo-bku.png" alt="Logo BKU" class="logo-icon">
+                    <span class="logo-text">Đồ án 2</span>
+                </div>
+                <button class="sidebar-toggle" onclick="toggleSidebar()">
+                    <img src="icons/sidebar_open.svg" alt="Open" class="sidebar-toggle-icon sidebar-open-icon">
+                    <img src="icons/sidebar_close.svg" alt="Close" class="sidebar-toggle-icon sidebar-close-icon">
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="dashboard.html" class="nav-link">
+                            <img src="icons/dashboard.svg" alt="Dashboard" class="nav-icon">
+                            <span class="nav-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="devices.html" class="nav-link active">
+                            <img src="icons/devices.svg" alt="Devices" class="nav-icon">
+                            <span class="nav-text">Thiết Bị</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="sensors.html" class="nav-link">
+                            <img src="icons/sensors.svg" alt="Sensors" class="nav-icon">
+                            <span class="nav-text">Cảm Biến</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="data.html" class="nav-link">
+                            <img src="icons/data.svg" alt="Data" class="nav-icon">
+                            <span class="nav-text">Dữ Liệu</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="reports.html" class="nav-link">
+                            <img src="icons/reports.svg" alt="Reports" class="nav-icon">
+                            <span class="nav-text">Báo Cáo</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="settings.html" class="nav-link">
+                            <img src="icons/settings.svg" alt="Settings" class="nav-icon">
+                            <span class="nav-text">Cài Đặt</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="profile.html" class="user-profile">
+                    <img src="icons/user.svg" alt="User" class="user-avatar">
+                    <span class="user-name">Người Dùng</span>
+                </a>
+                <button class="logout-btn" onclick="logout()">
+                    <img src="icons/logout.svg" alt="Logout" class="logout-icon">
+                    <span>Đăng Xuất</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <h1 class="page-title">Quản lý thiết bị</h1>
+                </div>
+                <div class="header-right">
+                    <div class="search-box">
+                        <input 
+                            type="text" 
+                            placeholder="Tìm kiếm thiết bị"
+                            class="search-input"
+                        >
+                        <button class="search-btn">
+                            <img src="icons/search.svg" alt="Search" class="header-icon">
+                        </button>
+                    </div>
+                    <button class="notification-btn" id="notificationBtn" title="Xem thông báo">
+                        <img src="icons/notifications.svg" alt="Notifications" class="header-icon">
+                    </button>
+                    <button class="help-btn">
+                        <img src="icons/help.svg" alt="Help" class="header-icon">
+                    </button>   
+                </div>
+            </header>
+
+
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <section class="devices-section">
+                    <div class="section-header">
+                        <h2>Danh sách thiết bị hiện có</h2>
+                        <button class="btn btn-primary" onclick="openAddDeviceModal()">
+                            <img src="icons/create_white.svg" alt="Create" class="btn-icon">
+                            Thêm thiết bị
+                        </button>
+                    </div>
+
+                    <div class="devices-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Tên Thiết Bị</th>
+                                    <th>Loại</th>
+                                    <th>Trạng Thái</th>
+                                    <th>IP Address</th>
+                                    <th>Ngày Tạo</th>
+                                    <th>Hành Động</th>
+                                </tr>
+                            </thead>
+                            <tbody id="devicesTableBody">
+                                <!-- Dữ liệu sẽ được thêm bởi JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Modal Thêm/Sửa Device -->
+            <div id="deviceModal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 id="modalTitle">Thêm thiết bị mới</h2>
+                        <button class="modal-close" onclick="closeDeviceModal()">✕</button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="deviceForm" onsubmit="handleDeviceFormSubmit(event)">
+                            <div class="form-group">
+                                <label for="deviceName">Tên Thiết Bị:</label>
+                                <input type="text" id="deviceName" name="name" required placeholder="Ví dụ: RA6M5 Board #1">
+                            </div>
+                            <div class="form-group">
+                                <label for="deviceType">Loại:</label>
+                                <input type="text" id="deviceType" name="type" required placeholder="Ví dụ: Microcontroller">
+                            </div>
+                            <div class="form-group">
+                                <label for="deviceStatus">Trạng Thái:</label>
+                                <div class="device-status-display">
+                                    <span id="deviceStatusBadge" class="status-badge status-offline">Offline</span>
+                                    <small class="form-hint">Trạng thái được đồng bộ tự động từ hệ thống giám sát.</small>
+                                </div>
+                                <input type="hidden" id="deviceStatus" name="status" value="offline">
+                            </div>
+                            <div class="form-group">
+                                <label for="deviceIP">IP Address:</label>
+                                <input type="text" id="deviceIP" name="ip_address" placeholder="Ví dụ: 192.168.1.100">
+                                <small class="form-hint">Chỉ chấp nhận địa chỉ IPv4 hợp lệ (0-255.0-255.0-255.0-255).</small>
+                            </div>
+                    </div>
+                    <div class="modal-footer form-actions">
+                        <button type="button" class="btn" onclick="closeDeviceModal()">Hủy</button>
+                        <button type="submit" class="btn btn-primary">Lưu</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="page-footer">
+                <p>&copy; 2026 Đồ án 2 - Đồ án Môn Học . EE4011</p>
+            </footer>
+        </main>
+    </div>
+
+
+
+    <script src="js/devices.js"></script>
+</body>
+</html>

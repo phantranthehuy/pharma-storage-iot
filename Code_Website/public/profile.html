@@ -1,0 +1,242 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hồ Sơ - Giám Sát Hệ Thống EE4011</title>
+    <link rel="icon" href="image/logo-bku.png" type="image/png">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dashboard-page">
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <img src="image/logo-bku.png" alt="Logo BKU" class="logo-icon">
+                    <span class="logo-text">Đồ án 2</span>
+                </div>
+                <button class="sidebar-toggle" onclick="toggleSidebar()">
+                    <img src="icons/sidebar_open.svg" alt="Open" class="sidebar-toggle-icon sidebar-open-icon">
+                    <img src="icons/sidebar_close.svg" alt="Close" class="sidebar-toggle-icon sidebar-close-icon">
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="dashboard.html" class="nav-link">
+                            <img src="icons/dashboard.svg" alt="Dashboard" class="nav-icon">
+                            <span class="nav-text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="devices.html" class="nav-link">
+                            <img src="icons/devices.svg" alt="Devices" class="nav-icon">
+                            <span class="nav-text">Thiết Bị</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="sensors.html" class="nav-link">
+                            <img src="icons/sensors.svg" alt="Sensors" class="nav-icon">
+                            <span class="nav-text">Cảm Biến</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="data.html" class="nav-link">
+                            <img src="icons/data.svg" alt="Data" class="nav-icon">
+                            <span class="nav-text">Dữ Liệu</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="reports.html" class="nav-link">
+                            <img src="icons/reports.svg" alt="Reports" class="nav-icon">
+                            <span class="nav-text">Báo Cáo</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="settings.html" class="nav-link">
+                            <img src="icons/settings.svg" alt="Settings" class="nav-icon">
+                            <span class="nav-text">Cài Đặt</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="profile.html" class="user-profile active">
+                    <img src="icons/user.svg" alt="User" class="user-avatar">
+                    <span class="user-name">Người Dùng</span>
+                </a>
+                <button class="logout-btn" onclick="logout()">
+                    <img src="icons/logout.svg" alt="Logout" class="logout-icon">
+                    <span>Đăng Xuất</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <h1 class="page-title">Hồ Sơ Người Dùng</h1>
+                </div>
+                <div class="header-right">
+                    <div class="search-box">
+                        <input 
+                            type="text" 
+                            placeholder="Tìm kiếm..."
+                            class="search-input"
+                        >
+                        <button class="search-btn">
+                            <img src="icons/search.svg" alt="Search" class="header-icon">
+                        </button>
+                    </div>
+                    <button class="notification-btn" id="notificationBtn" title="Xem thông báo">
+                        <img src="icons/notifications.svg" alt="Notifications" class="header-icon">
+                    </button>
+                    <button class="help-btn">
+                        <img src="icons/help.svg" alt="Help" class="header-icon">
+                    </button>
+                </div>
+            </header>
+
+        <!-- Alerts Dropdown Panel -->
+        <div id="alertsPanel" class="alerts-panel">
+            <div class="alerts-panel-content">
+                <div id="alertsList" class="alerts-list">
+                    <p style="text-align: center; color: #999; padding: 16px;">Chưa có thông báo nào</p>
+                </div>
+            </div>
+        </div>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <section class="profile-section">
+                    <div class="profile-container">
+                        <!-- Profile Header -->
+                        <div class="profile-header">
+                            <div class="profile-avatar-large">👤</div>
+                            <div class="profile-info">
+                                <h2>Nguyễn Văn A</h2>
+                                <p class="profile-role">Quản Trị Viên</p>
+                                <p class="profile-email">admin@example.com</p>
+                            </div>
+                            <button class="btn btn-primary">
+                                <img src="icons/edit_white.svg" alt="Edit" class="btn-icon">
+                                Chỉnh Sửa
+                            </button>
+                        </div>
+
+                        <!-- Tabs -->
+                        <div class="profile-tabs">
+                            <button class="tab-btn active" onclick="switchTab('info')">Thông tin</button>
+                            <button class="tab-btn" onclick="switchTab('security')">Bảo mật</button>
+                            <button class="tab-btn" onclick="switchTab('activity')">Hoạt động</button>
+                        </div>
+
+                        <!-- Tab Content -->
+                        <div id="info-tab" class="tab-content active">
+                            <div class="info-group">
+                                <h3>Thông Tin Cá Nhân</h3>
+                                <div class="info-row">
+                                    <label>Tên Đầy Đủ</label>
+                                    <span>Nguyễn Văn A</span>
+                                </div>
+                                <div class="info-row">
+                                    <label>Email</label>
+                                    <span>admin@example.com</span>
+                                </div>
+                                <div class="info-row">
+                                    <label>Số Điện Thoại</label>
+                                    <span>+84 901 234 567</span>
+                                </div>
+                                <div class="info-row">
+                                    <label>Vai trò</label>
+                                    <span>Quản Trị Viên Hệ Thống</span>
+                                </div>
+                                <div class="info-row">
+                                    <label>Phòng Ban</label>
+                                    <span>Bộ Phận Công Nghệ</span>
+                                </div>
+                                <div class="info-row">
+                                    <label>Ngày Tham Gia</label>
+                                    <span>15 Tháng 01 Năm 2025</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="security-tab" class="tab-content">
+                            <div class="info-group">
+                                <h3>Cài đặt bảo mật</h3>
+                                <div class="security-item">
+                                    <div class="security-header">
+                                        <h4>Mật khẩu</h4>
+                                        <span class="status-badge">Được đặt</span>
+                                    </div>
+                                    <p>Cập nhật lần cuối: 10 ngày trước</p>
+                                    <button class="btn btn-secondary btn-sm">Đổi mật khẩu</button>
+                                </div>
+
+                                <div class="security-item">
+                                    <div class="security-header">
+                                        <h4>Xác Thực Hai Lớp (2FA)</h4>
+                                        <span class="status-badge warning">Chưa Bật</span>
+                                    </div>
+                                    <p>Bảo vệ tài khoản của bạn bằng xác thực hai lớp</p>
+                                    <button class="btn btn-primary btn-sm">Bật 2FA</button>
+                                </div>
+
+                                <div class="security-item">
+                                    <div class="security-header">
+                                        <h4>Phiên Hoạt Động</h4>
+                                        <span class="status-badge">1 phiên</span>
+                                    </div>
+                                    <p>Quản lý các phiên đăng nhập của bạn</p>
+                                    <button class="btn btn-secondary btn-sm">Xem</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="activity-tab" class="tab-content">
+                            <div class="info-group">
+                                <h3>Lịch Sử Hoạt Động</h3>
+                                <div class="activity-timeline">
+                                    <div class="timeline-item">
+                                        <span class="timeline-time">14:35</span>
+                                        <span class="timeline-action">Đăng nhập</span>
+                                        <span class="timeline-device">Chrome / Windows</span>
+                                    </div>
+                                    <div class="timeline-item">
+                                        <span class="timeline-time">10:20</span>
+                                        <span class="timeline-action">Xem báo cáo</span>
+                                        <span class="timeline-device">Safari / macOS</span>
+                                    </div>
+                                    <div class="timeline-item">
+                                        <span class="timeline-time">09:15</span>
+                                        <span class="timeline-action">Sửa cài đặt hệ thống</span>
+                                        <span class="timeline-device">Firefox / Linux</span>
+                                    </div>
+                                    <div class="timeline-item">
+                                        <span class="timeline-time">08:30</span>
+                                        <span class="timeline-action">Thêm thiết bị mới</span>
+                                        <span class="timeline-device">Chrome / Windows</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Footer -->
+            <footer class="page-footer">
+                <p>&copy; 2026 Đồ án 2 - Đồ án Môn Học . EE4011</p>
+            </footer>
+        </main>
+    </div>
+
+    <script src="js/profile.js"></script>
+</body>
+</html>
