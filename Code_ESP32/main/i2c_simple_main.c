@@ -209,6 +209,7 @@ static esp_err_t http_post_telemetry(float temperature, float humidity, int wate
                  ESP_LOGW(TAG, "Wi-Fi MQTT send failed (%d/3 attempts).", wifi_mqtt_fail_count);
                  if (wifi_mqtt_fail_count >= 3) {
                      ESP_LOGE(TAG, "Wi-Fi MQTT failed 3 consecutive times (Port 1883 blocked by Firewall/Network)! Auto-activating 4G SIM Fallback Mode.");
+                     stop_mqtt();
                      force_sim_mode = true;
                  }
              } else {

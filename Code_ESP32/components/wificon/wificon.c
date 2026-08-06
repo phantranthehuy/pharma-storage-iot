@@ -36,6 +36,8 @@ static esp_event_handler_instance_t wifi_event_handler;
 static EventGroupHandle_t s_wifi_event_group = NULL;
 
 static bool ble_prov_active = false;
+static bool s_ble_cred_recv = false;
+static bool s_ble_connected = false;
 
 // Event handler nhận thông tin Wi-Fi mới gửi qua BLE từ App Điện thoại
 static void get_prov_event_handler(void *user_ctx, esp_event_base_t event_base,
@@ -46,6 +48,7 @@ static void get_prov_event_handler(void *user_ctx, esp_event_base_t event_base,
             case WIFI_PROV_START:
                 ESP_LOGI(TAG, "BLE Provisioning STARTED! Open 'ESP BLE Provisioning' app on phone.");
                 ESP_LOGI(TAG, "Search BLE Device Name: %s", PROV_BLE_DEV_NAME);
+                s_ble_connected = true;
                 break;
             case WIFI_PROV_CRED_RECV: {
                 wifi_sta_config_t *wifi_sta_cfg = (wifi_sta_config_t *)event_data;
@@ -54,6 +57,7 @@ static void get_prov_event_handler(void *user_ctx, esp_event_base_t event_base,
                 
                 // Lưu ngay Wi-Fi vừa nhận từ BLE vào NVS Flash làm Wi-Fi Private (Slot 1)
                 save_wifi_credentials((char *)wifi_sta_cfg->ssid, (char *)wifi_sta_cfg->password, NULL, NULL);
+                s_ble_cred_recv = true;
                 break;
             }
             case WIFI_PROV_CRED_FAIL: {
@@ -63,6 +67,7 @@ static void get_prov_event_handler(void *user_ctx, esp_event_base_t event_base,
             }
             case WIFI_PROV_CRED_SUCCESS:
                 ESP_LOGI(TAG, "Provisioning Successful! Wi-Fi configured via BLE.");
+                s_ble_cred_recv = true;
                 break;
             case WIFI_PROV_END:
                 ESP_LOGI(TAG, "BLE Provisioning Stopped.");
@@ -73,6 +78,45 @@ static void get_prov_event_handler(void *user_ctx, esp_event_base_t event_base,
                 break;
         }
     }
+}
+
+void run_startup_ble_window(int initial_seconds)
+{
+    ESP_LOGI(TAG, "=================================================================");
+    ESP_LOGI(TAG, "📱 KHỞI ĐỘNG CỬA SỔ BLE PROVISIONING (CHỜ %d GIÂY)", initial_seconds);
+    ESP_LOGI(TAG, "📱 Mở App 'ESP BLE Provisioning' (Device: %s, PoP: pharma123) để đổi Wi-Fi...", PROV_BLE_DEV_NAME);
+    ESP_LOGI(TAG, "=================================================================");
+
+    start_ble_provisioning();
+
+    s_ble_cred_recv = false;
+    s_ble_connected = false;
+    bool extended_timeout = false;
+    int remaining = initial_seconds;
+
+    while (remaining > 0) {
+        vTaskDelay(pdMS_TO_TICKS(1000));
+        remaining--;
+
+        // 1) Nếu đã nhận xong Wi-Fi mới từ BLE -> Kết nối ngay lập tức!
+        if (s_ble_cred_recv) {
+            ESP_LOGI(TAG, "✅ Đã nhận xong Wi-Fi mới qua BLE! Đóng cửa sổ BLE và tiến hành kết nối...");
+            break;
+        }
+
+        // 2) Nếu điện thoại vừa kết nối Bluetooth BLE trong 30s đầu -> Gia hạn thêm 30s nữa
+        if (s_ble_connected && !extended_timeout) {
+            extended_timeout = true;
+            remaining += 30;
+            ESP_LOGI(TAG, "📱 Phát hiện Điện thoại đã kết nối Bluetooth BLE! Tự động gia hạn thêm +30 giây để nhập mật khẩu (Thời gian còn lại: %d giây)...", remaining);
+        }
+
+        if (remaining % 5 == 0 && remaining > 0) {
+            ESP_LOGI(TAG, "Cửa sổ Bluetooth BLE còn lại: %d giây...", remaining);
+        }
+    }
+
+    ESP_LOGI(TAG, "=== KẾT THÚC CỬA SỔ BLUETOOTH. TIẾN HÀNH KẾT NỐI WI-FI/4G ===");
 }
 
 static bool s_is_wifi_connected = false;
@@ -272,6 +316,9 @@ esp_err_t tutorial_connect(const char* wifi_ssid, const char* wifi_password)
 esp_err_t connect_wifi_smart(bool *is_wifi_online)
 {
     tutorial_init();
+
+    // 0. Mở Cửa sổ BLE Provisioning 30 giây đầu tiên ngay sau khi khởi động
+    run_startup_ble_window(30);
 
     char priv_ssid[32] = {0};
     char priv_pass[64] = {0};
