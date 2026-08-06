@@ -325,25 +325,29 @@ async function generateReport() {
         const date = new Date().toLocaleDateString('vi-VN');
         
         switch(type) {
+            case 'esp32-summary':
+                title = 'Báo cáo Tổng quan Cảm biến ESP32';
+                content = await generateEsp32SummaryReport(deviceId, range);
+                break;
             case 'device-status':
-                title = 'Báo cáo Trạng thái Thiết bị';
+                title = 'Báo cáo Trạng thái Thiết bị ESP32';
                 content = await generateDeviceStatusReport(deviceId);
                 break;
             case 'sensor-data':
-                title = 'Báo cáo Dữ liệu Cảm biến';
+                title = 'Báo cáo Dữ liệu Cảm biến Chi tiết';
                 content = await generateSensorDataReport(deviceId, range);
                 break;
             case 'performance':
-                title = 'Báo cáo Hiệu suất Hệ thống';
-                content = '<p>Hệ thống hoạt động ổn định. CPU load: 12%. Memory usage: 45%.</p>';
+                title = 'Báo cáo Hiệu suất Hệ thống & MQTT Broker';
+                content = await generatePerformanceReport();
                 break;
             case 'alerts':
-                title = 'Báo cáo Cảnh báo & Sự cố';
-                content = '<p>Không có sự cố nghiêm trọng nào được ghi nhận trong khoảng thời gian này.</p>';
+                title = 'Báo cáo Cảnh báo & Vượt ngưỡng';
+                content = await generateAlertsReport(deviceId, range);
                 break;
             default:
-                title = 'Báo cáo Tổng hợp';
-                content = '<p>Nội dung báo cáo tổng hợp...</p>';
+                title = 'Báo cáo Tổng hợp ESP32';
+                content = await generateEsp32SummaryReport(deviceId, range);
         }
         
         // Show preview
@@ -481,6 +485,168 @@ async function generateSensorDataReport(deviceId, range) {
     }
     
     return html;
+}
+
+/**
+ * Generate ESP32 Summary Report Content (Temperature, Humidity, Water Level)
+ */
+async function generateEsp32SummaryReport(deviceId, range) {
+    let data = await fetchSensorData();
+    const sensors = await fetchSensors();
+    const sensorMap = Object.fromEntries(sensors.map(s => [s.id, s]));
+
+    if (deviceId) {
+        const deviceSensorIds = sensors.filter(s => s.device_id == deviceId).map(s => s.id);
+        data = data.filter(d => deviceSensorIds.includes(d.sensor_id));
+    }
+
+    const tempData = [];
+    const humData = [];
+    const waterData = [];
+
+    data.forEach(d => {
+        const sensor = sensorMap[d.sensor_id];
+        if (!sensor) return;
+        const type = (sensor.sensor_type || '').toUpperCase();
+        if (type === 'TEMP' || type === 'TEM') tempData.push(d.value);
+        else if (type === 'HUM') humData.push(d.value);
+        else if (type === 'WATER') waterData.push(d.value);
+    });
+
+    const calcStats = (arr) => {
+        if (arr.length === 0) return { avg: 'N/A', min: 'N/A', max: 'N/A', count: 0 };
+        const sum = arr.reduce((a, b) => a + b, 0);
+        const avg = (sum / arr.length).toFixed(1);
+        const min = Math.min(...arr).toFixed(1);
+        const max = Math.max(...arr).toFixed(1);
+        return { avg, min, max, count: arr.length };
+    };
+
+    const tempStats = calcStats(tempData);
+    const humStats = calcStats(humData);
+    const waterAlerts = waterData.filter(v => v > 0).length;
+
+    let html = `
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px;">
+            <div class="panel-card" style="padding: 16px; text-align: center; border-left: 4px solid #e74c3c;">
+                <h4 style="margin: 0; color: #666;">🌡️ Nhiệt Độ (ESP32)</h4>
+                <p style="font-size: 24px; font-weight: bold; margin: 8px 0; color: #e74c3c;">${tempStats.avg} °C</p>
+                <small>Min: ${tempStats.min}°C | Max: ${tempStats.max}°C (${tempStats.count} lần đo)</small>
+            </div>
+            <div class="panel-card" style="padding: 16px; text-align: center; border-left: 4px solid #3498db;">
+                <h4 style="margin: 0; color: #666;">💧 Độ Ẩm (ESP32)</h4>
+                <p style="font-size: 24px; font-weight: bold; margin: 8px 0; color: #3498db;">${humStats.avg} %</p>
+                <small>Min: ${humStats.min}% | Max: ${humStats.max}% (${humStats.count} lần đo)</small>
+            </div>
+            <div class="panel-card" style="padding: 16px; text-align: center; border-left: 4px solid #2ecc71;">
+                <h4 style="margin: 0; color: #666;">🌊 Mực Nước (Water Level)</h4>
+                <p style="font-size: 24px; font-weight: bold; margin: 8px 0; color: ${waterAlerts > 0 ? '#e74c3c' : '#2ecc71'};">
+                    ${waterAlerts > 0 ? `${waterAlerts} Cảnh Báo` : 'Bình Thường'}
+                </p>
+                <small>Tổng số lần đo: ${waterData.length}</small>
+            </div>
+        </div>
+        <p><strong>Cấu hình ESP32 Telemetry Topic:</strong> <code>v1/devices/me/telemetry</code> (Gửi JSON: <code>{"tem": X, "hum": Y, "water": Z}</code>)</p>
+    `;
+
+    return html;
+}
+
+/**
+ * Generate Alerts Report Content
+ */
+async function generateAlertsReport(deviceId, range) {
+    const data = await fetchSensorData();
+    const sensors = await fetchSensors();
+    const sensorMap = Object.fromEntries(sensors.map(s => [s.id, s]));
+
+    const alerts = [];
+    data.forEach(d => {
+        const sensor = sensorMap[d.sensor_id];
+        if (!sensor) return;
+        const type = (sensor.sensor_type || '').toUpperCase();
+        
+        if ((type === 'TEMP' || type === 'TEM') && d.value > 35) {
+            alerts.push({ ...d, type: 'Nhiệt độ cao vượt ngưỡng (>35°C)', severity: 'Cao', sensorName: sensor.name });
+        } else if ((type === 'HUM') && d.value > 85) {
+            alerts.push({ ...d, type: 'Độ ẩm quá cao (>85%)', severity: 'Trung bình', sensorName: sensor.name });
+        } else if (type === 'WATER' && d.value > 0) {
+            alerts.push({ ...d, type: 'Cảnh báo mực nước vượt ngưỡng (Báo động)', severity: 'Khẩn cấp', sensorName: sensor.name });
+        }
+    });
+
+    if (alerts.length === 0) {
+        return `<div class="summary-card success" style="padding: 16px; margin-bottom: 16px;">
+            ✅ Không có sự cố hoặc cảnh báo vượt ngưỡng nào trong khoảng thời gian này. Hệ thống ESP32 hoạt động an toàn.
+        </div>`;
+    }
+
+    let html = `
+        <div class="summary-card warning" style="margin-bottom: 16px; padding: 12px 16px;">
+            ⚠️ Phát hiện <strong>${alerts.length}</strong> sự cố / cảnh báo vượt ngưỡng từ ESP32
+        </div>
+        <table class="reports-table">
+            <thead>
+                <tr>
+                    <th>Thời gian</th>
+                    <th>Cảm biến</th>
+                    <th>Giá trị đo</th>
+                    <th>Nội dung Cảnh báo</th>
+                    <th>Mức độ</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+    alerts.slice(0, 30).forEach(a => {
+        const badgeColor = a.severity === 'Khẩn cấp' ? 'danger' : (a.severity === 'Cao' ? 'warning' : 'info');
+        html += `
+            <tr>
+                <td>${new Date(a.timestamp).toLocaleString('vi-VN')}</td>
+                <td>${a.sensorName}</td>
+                <td><strong>${a.value}</strong></td>
+                <td>${a.type}</td>
+                <td><span class="badge badge-${badgeColor}">${a.severity}</span></td>
+            </tr>
+        `;
+    });
+
+    html += '</tbody></table>';
+    return html;
+}
+
+/**
+ * Generate System & MQTT Performance Report Content
+ */
+async function generatePerformanceReport() {
+    const devices = await fetchDevices();
+    const sensorData = await fetchSensorData();
+
+    return `
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px;">
+            <div class="panel-card" style="padding: 16px;">
+                <h4 style="margin: 0; color: #666;">🔌 Giao thức MQTT Broker</h4>
+                <p style="font-size: 20px; font-weight: bold; margin: 8px 0; color: #2ecc71;">Cổng 1883 (Đang chạy)</p>
+                <small>Dịch vụ Aedes MQTT Broker</small>
+            </div>
+            <div class="panel-card" style="padding: 16px;">
+                <h4 style="margin: 0; color: #666;">📡 TCP Server</h4>
+                <p style="font-size: 20px; font-weight: bold; margin: 8px 0; color: #3498db;">Cổng 9000 (Sẵn sàng)</p>
+                <small>Nhận gói tin TCP thô</small>
+            </div>
+            <div class="panel-card" style="padding: 16px;">
+                <h4 style="margin: 0; color: #666;">💾 SQLite Database</h4>
+                <p style="font-size: 20px; font-weight: bold; margin: 8px 0; color: #9b59b6;">${sensorData.length} bản ghi</p>
+                <small>Max Limit: 10,000 (Sliding Window)</small>
+            </div>
+            <div class="panel-card" style="padding: 16px;">
+                <h4 style="margin: 0; color: #666;">⚡ RAM In-Memory Cache</h4>
+                <p style="font-size: 20px; font-weight: bold; margin: 8px 0; color: #f39c12;">Đang hoạt động</p>
+                <small>Cache ID thiết bị & Cảm biến</small>
+            </div>
+        </div>
+        <p><strong>Trạng thái kết nối nút nhúng ESP32:</strong> Có ${devices.filter(d => d.status === 'online').length} / ${devices.length} thiết bị đang Online.</p>
+    `;
 }
 
 /**

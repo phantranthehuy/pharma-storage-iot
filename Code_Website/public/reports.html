@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -131,31 +131,31 @@
             <div class="page-content reports-page">
                 <section class="panel-card report-brief">
                     <div class="panel-header">
-                        <h2>Tổng quan đề tài IoT (CK-RA6M5)</h2>
-                        <span class="report-tag">Theo yêu cầu Bài tập lớn EE4011</span>
+                        <h2>Tổng quan hệ thống Giám sát Môi trường (ESP32)</h2>
+                        <span class="report-tag">Đồ án môn học EE4011</span>
                     </div>
                     <div class="report-brief-body">
                         <article>
-                            <h3>Node nhúng (CK-RA6M5)</h3>
+                            <h3>Node nhúng ESP32 (ESP-IDF / FreeRTOS)</h3>
                             <ul>
-                                <li>Thu thập định kỳ dữ liệu từ tối thiểu hai cảm biến trên kit ZMOD4510, ZMOD4410, ICP-10101 hoặc Biometric.</li>
-                                <li>Gói dữ liệu gồm thời gian UTC, tên cảm biến và giá trị đo với đơn vị phù hợp.</li>
-                                <li>Khi mất kết nối cần lưu buffer, khôi phục gửi đúng thứ tự khi nối lại.</li>
+                                <li>Thu thập định kỳ thông số môi trường: Nhiệt độ (<code>tem</code> - °C), Độ ẩm (<code>hum</code> - %), Mực nước (<code>water</code> - 0/1).</li>
+                                <li>Đóng gói chuỗi JSON <code>{"tem": 30.5, "hum": 65.2, "water": 1}</code> và truyền tải qua giao thức MQTT (TCP/IP) tới Topic <code>v1/devices/me/telemetry</code>.</li>
+                                <li>Quản lý tác vụ đa nhiệm bằng FreeRTOS: Đọc cảm biến I2C, Wi-Fi Station, truyền tin MQTT và gửi Email/SMS cảnh báo khẩn cấp khi vượt ngưỡng.</li>
                             </ul>
                         </article>
                         <article>
                             <h3>Server & Web Dashboard</h3>
                             <ul>
-                                <li>Máy chủ Node.js nhận dữ liệu qua TCP Socket, lưu SQLite và hiển thị real-time qua Socket.IO.</li>
-                                <li>Web dashboard cung cấp đăng nhập, quản lý thiết bị, cảm biến, dữ liệu, báo cáo.</li>
-                                <li>Khuyến khích chạy trên Linux server và hỗ trợ giao thức TCP/UDP.</li>
+                                <li>Máy chủ Node.js chạy MQTT Broker (Aedes port 1883) nhận dữ liệu từ ESP32, lưu trữ SQLite3 và phát sóng real-time qua Socket.IO.</li>
+                                <li>Web Dashboard theo dõi biểu đồ thời gian thực, quản lý các nút ESP32, lưu lịch sử và hỗ trợ trích xuất báo cáo.</li>
+                                <li>Tự động quản lý dung lượng CSDL bằng cơ chế Sliding Window (10,000 bản ghi mới nhất) và Caching In-Memory.</li>
                             </ul>
                         </article>
                         <article>
-                            <h3>Tiêu chí đánh giá</h3>
+                            <h3>Hệ thống Cảnh báo Khẩn cấp</h3>
                             <ul>
-                                <li>Hoàn thiện pipeline (Node ↔ Server ↔ Dashboard) đạt 6/10 điểm phần 2.</li>
-                                <li>Nâng cao: lập trình thanh ghi/FSP, triển khai trên Linux, giao diện web trực quan, giao thức Ethernet.</li>
+                                <li>Tự động kích hoạt cảnh báo khi Nhiệt độ / Độ ẩm vượt mốc <code>TEMP_THRESHOLD</code> hoặc mực nước báo động.</li>
+                                <li>Tích hợp tác vụ chạy ngầm SMTP Client để gửi Email và lệnh AT qua UART module SIM để phát SMS / Cuộc gọi khẩn cấp.</li>
                             </ul>
                         </article>
                     </div>
@@ -163,19 +163,19 @@
 
                 <section class="panel-card report-builder">
                     <div class="panel-header">
-                        <h2>Tạo báo cáo phân tích</h2>
-                        <p class="panel-subtitle">Chọn phạm vi thời gian và đối tượng để tạo báo cáo chuyên sâu phục vụ phần 2 của đề tài.</p>
+                        <h2>Tạo báo cáo phân tích ESP32</h2>
+                        <p class="panel-subtitle">Chọn loại báo cáo, khoảng thời gian và thiết bị ESP32 để tổng hợp dữ liệu môi trường.</p>
                     </div>
 
                     <div class="report-builder-grid">
                         <div class="form-group">
                             <label for="reportTypeSelect">Loại báo cáo</label>
                             <select id="reportTypeSelect" class="form-control">
-                                <option value="device-status">Trạng thái thiết bị</option>
-                                <option value="sensor-data">Dữ liệu cảm biến</option>
-                                <option value="performance">Hiệu suất hệ thống</option>
-                                <option value="alerts">Sự cố & cảnh báo</option>
-                                <option value="uptime">Thời gian hoạt động (uptime)</option>
+                                <option value="esp32-summary">Tổng quan Cảm biến ESP32 (Nhiệt độ, Độ ẩm, Mực nước)</option>
+                                <option value="sensor-data">Dữ liệu Cảm biến chi tiết</option>
+                                <option value="device-status">Trạng thái Thiết bị ESP32</option>
+                                <option value="alerts">Sự cố & Cảnh báo vượt ngưỡng</option>
+                                <option value="performance">Hiệu suất Hệ thống & MQTT Broker</option>
                             </select>
                         </div>
                         <div class="form-group">

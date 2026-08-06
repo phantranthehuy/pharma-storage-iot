@@ -23,12 +23,15 @@
  #include "uart.h"
  #include "input.h"
  #include "smtp_client.h"
- #define WIFI_SSID        "THIEN NHAN"
- #define WIFI_PASS        "0989004497"
+ #define WIFI_SSID_1        "THIEN NHAN"
+#define WIFI_PASS_1        "0989004497"
 
-// CẤU HÌNH MQTT CHO WEBSITE LOCAL
-// Hãy thay đổi địa chỉ IP bên dưới thành IP máy tính chạy Website của bạn (VD: 192.168.1.15)
-#define URI              "mqtt://172.19.202.228"
+#define WIFI_SSID_2        "Giangnam Coffee VN"
+#define WIFI_PASS_2        ""  // Wifi công cộng (Open Network)
+
+// CẤU HÌNH MQTT CHO WEBSITE (AWS CLOUD VPS)
+#define SERVER_IP        "13.239.184.114"
+#define URI              "mqtt://13.239.184.114:1883"
 #define PORT             1883
 #define USERNAME         "ESP32_DEVICE_01" // Tên thiết bị sẽ hiển thị trên Web
 #define TOPIC            "v1/devices/me/telemetry"
@@ -39,20 +42,21 @@
 #define RECIPIENT_EMAIL  "huy.phantgk@hcmut.edu.vn" // Gửi cho chính mình hoặc đổi người khác
 
 #define NUM_PHONE        "+84359563407"
- #define EN               GPIO_NUM_15
- 
+#define EN               GPIO_NUM_2  // Đèn LED tích hợp trên mạch ESP32 (IO2)
+
  #define TEMP_THRESHOLD   30.0f
  #define HUM_THRESHOLD    70.0f
  #define WATER_THRESHOLD  1
  
- // Địa chỉ API Node.js, thay đổi cho phù hợp
- #define WEB_SERVER_URL   "https://esp32-server-production-e989.up.railway.app/api/sensor-data"
+ // Địa chỉ API Node.js Local
+ #define WEB_SERVER_URL   "http://13.239.184.114:3000/api/sensor-data"
  
  static const char *TAG = "esp32";
  extern const uint8_t cacert_pem_start[] asm("_binary_cacert_pem_start");
  extern const uint8_t cacert_pem_end[]   asm("_binary_cacert_pem_end");
  
  static float t2, h2;
+ static bool is_wifi_connected = false;
  static bool temp_alert_sent  = false;
  static bool hum_alert_sent   = false;
  static bool water_alert_sent = false;
@@ -113,33 +117,37 @@
  //--------------------------------------------------------------------------------
  // Kết nối Wi‑Fi
  //--------------------------------------------------------------------------------
- static void connect_wifi(const char* ssid, const char* password) {
-     tutorial_init();
-     esp_err_t ret = tutorial_connect((char*)ssid, (char*)password);
-     if (ret == ESP_OK) {
-         ESP_LOGI(TAG, "Connected to Wi-Fi");
-     } else {
-         ESP_LOGE(TAG, "Failed to connect to Wi-Fi");
-     }
- }
+ static void connect_wifi(void) {
+    connect_wifi_smart(&is_wifi_connected);
+}
  
- //--------------------------------------------------------------------------------
- // Hàm POST telemetry lên WebAPI mỗi khi được gọi
- //--------------------------------------------------------------------------------
- static esp_err_t http_post_telemetry(float temperature, float humidity, int water_level) {
-    int64_t ts = esp_timer_get_time() / 1000; // ms
+#include <inttypes.h>
+
+static void print_system_health(void) {
+    wifi_ap_record_t ap_info;
+    if (esp_wifi_sta_get_ap_info(&ap_info) == ESP_OK) {
+        ESP_LOGI(TAG, "[SYSTEM HEALTH] Wi-Fi SSID: %s, RSSI: %d dBm | Free RAM Heap: %" PRIu32 " bytes",
+                 ap_info.ssid, ap_info.rssi, esp_get_free_heap_size());
+    } else {
+        ESP_LOGW(TAG, "[SYSTEM HEALTH] Wi-Fi Disconnected | Free RAM Heap: %" PRIu32 " bytes",
+                 esp_get_free_heap_size());
+    }
+}
+
+//--------------------------------------------------------------------------------
+// Hàm POST telemetry lên WebAPI mỗi khi được gọi
+//--------------------------------------------------------------------------------
+static esp_err_t http_post_telemetry(float temperature, float humidity, int water_level) {
     char post_data[128];
     int len = snprintf(post_data, sizeof(post_data),
-    "{\"temperature\": %.2f, \"humidity\": %.2f, \"waterLevel\": %d}",
+    "{\"tem\": %.2f, \"hum\": %.2f, \"water\": %d}",
     temperature, humidity, water_level);
-    // ⚠️ Không để cert_pem = NULL, mà để = ""
 
     esp_http_client_config_t config = {
         .url            = WEB_SERVER_URL,
         .method         = HTTP_METHOD_POST,
-        .cert_pem       = (const char *)cacert_pem_start,
-        .transport_type = HTTP_TRANSPORT_OVER_SSL,
-        .timeout_ms     = 5000
+        .transport_type = HTTP_TRANSPORT_OVER_TCP,
+        .timeout_ms     = 15000
     };
 
     esp_http_client_handle_t client = esp_http_client_init(&config);
@@ -164,7 +172,7 @@
 }
  
  //--------------------------------------------------------------------------------
- // Task gửi MQTT lên ThingsBoard + cảnh báo Email/SMS, đồng thời đếm để POST HTTP mỗi 1p
+ // Task gửi MQTT lên Server VPS (Tự động dùng Wi-Fi hoặc 4G SIM Fallback)
  //--------------------------------------------------------------------------------
  void send_mqtt(void *arg) {
      int temp_alert_counter = 0;
@@ -172,23 +180,53 @@
      int http_counter       = 0;
  
      while (1) {
+         // Chẩn đoán sức khỏe hệ thống (RSSI Wi-Fi & RAM Heap)
+         print_system_health();
+
          // 1) Đọc sensor
          t2 = task_i2c('T');
          h2 = task_i2c('H');
          int wlevel_mqtt = get_level(14); // Đọc mức nước
 
-         // 2) Gửi MQTT lên Website Local
-         char data[64];
-         snprintf(data, sizeof(data), "{\"tem\": %.2f}", t2);
-         mqtt_send_task(TOPIC, data);
-         snprintf(data, sizeof(data), "{\"hum\": %.2f}", h2);
-         mqtt_send_task(TOPIC, data);
-         snprintf(data, sizeof(data), "{\"water\": %d}", wlevel_mqtt);
-         mqtt_send_task(TOPIC, data);
+         // 2) Gửi MQTT Telemetry
+         char data[128];
+         snprintf(data, sizeof(data), "{\"tem\": %.2f, \"hum\": %.2f, \"water\": %d}", t2, h2, wlevel_mqtt);
+         
+         static int wifi_mqtt_fail_count = 0;
+         static bool force_sim_mode = false;
+
+         if (is_wifi_connected_status() && !force_sim_mode) {
+             static bool mqtt_wifi_started = false;
+             if (!mqtt_wifi_started) {
+                 ESP_LOGI(TAG, "Wi-Fi connected! Starting standard Wi-Fi MQTT Client...");
+                 connect_mqtt(URI, PORT, USERNAME);
+                 mqtt_wifi_started = true;
+             }
+             ESP_LOGI(TAG, "[Wi-Fi Mode] Sending MQTT Telemetry via Wi-Fi...");
+             int res = mqtt_send_task(TOPIC, data);
+             if (res < 0) {
+                 wifi_mqtt_fail_count++;
+                 ESP_LOGW(TAG, "Wi-Fi MQTT send failed (%d/3 attempts).", wifi_mqtt_fail_count);
+                 if (wifi_mqtt_fail_count >= 3) {
+                     ESP_LOGE(TAG, "Wi-Fi MQTT failed 3 consecutive times (Port 1883 blocked by Firewall/Network)! Auto-activating 4G SIM Fallback Mode.");
+                     force_sim_mode = true;
+                 }
+             } else {
+                 wifi_mqtt_fail_count = 0;
+             }
+         }
+
+         if (!is_wifi_connected_status() || force_sim_mode) {
+             ESP_LOGW(TAG, "[4G-SIM Fallback Mode] Sending MQTT Telemetry via SIM 4G...");
+             send_mqtt_4g(SERVER_IP, PORT, USERNAME, TOPIC, data);
+         }
  
-         // 3) Cảnh báo nhiệt độ (Gửi 1 lần khi mới vượt ngưỡng; nếu tiếp tục cao thì sau 15 phút (90 * 10s) mới gửi lại)
+         // 3) Cảnh báo nhiệt độ (Gửi SMS 4G + Email, chống spam 15 phút)
          if (t2 > TEMP_THRESHOLD) {
              if (!temp_alert_sent || temp_alert_counter >= 90) {
+                 char alert_msg[128];
+                 snprintf(alert_msg, sizeof(alert_msg), "CANH BAO: Nhiet do vuot nguong! Hien tai: %.2f *C", t2);
+                 send_sms(NUM_PHONE, alert_msg);
                  email_alert_t alert = {"Temperature Alert", "Nhiet do vuot nguong an toan!"};
                  xQueueSend(emailQueue, &alert, 0);
                  temp_alert_sent = true;
@@ -200,10 +238,13 @@
              temp_alert_sent = false;
              temp_alert_counter = 0;
          }
- 
-         // 4) Cảnh báo độ ẩm (Gửi 1 lần khi mới vượt ngưỡng; nếu tiếp tục cao thì sau 15 phút (90 * 10s) mới gửi lại)
+
+         // 4) Cảnh báo độ ẩm (Gửi SMS 4G + Email, chống spam 15 phút)
          if (h2 > HUM_THRESHOLD) {
              if (!hum_alert_sent || hum_alert_counter >= 90) {
+                 char alert_msg[128];
+                 snprintf(alert_msg, sizeof(alert_msg), "CANH BAO: Do am vuot nguong! Hien tai: %.2f %%", h2);
+                 send_sms(NUM_PHONE, alert_msg);
                  email_alert_t alert = {"Humidity Alert", "Do am vuot nguong an toan!"};
                  xQueueSend(emailQueue, &alert, 0);
                  hum_alert_sent = true;
@@ -215,7 +256,7 @@
              hum_alert_sent = false;
              hum_alert_counter = 0;
          }
- 
+
          // 5) Đếm để POST HTTP mỗi 6 lần (6×10s = 60s)
          http_counter++;
          if (http_counter >= 6) {
@@ -225,7 +266,7 @@
              }
              http_counter = 0;
          }
- 
+
          // 6) Delay 10s
          vTaskDelay(pdMS_TO_TICKS(10000));
      }
@@ -244,34 +285,40 @@
  }
  
  //--------------------------------------------------------------------------------
- // Task đọc mức nước, gọi Call/SMS/Email khi vượt ngưỡng (Anti-spam 15 phút)
+ // Task đọc mức nước, gọi SMS/Email khi vượt ngưỡng (Anti-spam 15 phút)
  //--------------------------------------------------------------------------------
  void sensor(void* arg) {
-     int water_level;
-     int alert_counter = 0;
- 
-     while (1) {
-         water_level = get_level(14);
-         if (water_level >= WATER_THRESHOLD) {
-             if (!water_alert_sent || alert_counter >= 900) { // 900 lần lặp x 1s = 15 phút (900s)
-                 make_call(NUM_PHONE);
-                 email_alert_t alert = {
-                     .subject = "Water Level Alert",
-                     .message = "Canh bao: Muc nuoc da vuot nguong an toan!"
-                 };
-                 xQueueSend(emailQueue, &alert, 0);
-                 water_alert_sent = true;
-                 alert_counter = 0;
-             } else {
-                 alert_counter++;
-             }
-         } else {
-             water_alert_sent = false;
-             alert_counter = 0;
-         }
-         vTaskDelay(pdMS_TO_TICKS(1000));
-     }
- }
+    int water_level;
+    int alert_counter = 0;
+
+    // Đợi 10 giây cho Module SIM 4G hoàn tất đăng ký mạng viễn thông trước khi bắt đầu quét cảnh báo
+    vTaskDelay(pdMS_TO_TICKS(10000));
+
+    while (1) {
+        water_level = get_level(14);
+        if (water_level >= WATER_THRESHOLD) {
+            if (!water_alert_sent || alert_counter >= 900) { // 900 lần lặp x 1s = 15 phút (900s)
+                ESP_LOGW(TAG, "WATER BREACH DETECTED: %d! Sending 4G SMS alert...", water_level);
+                char alert_msg[128];
+                snprintf(alert_msg, sizeof(alert_msg), "CANH BAO: Muc nuoc vuot nguong! Muc hien tai: %d", water_level);
+                send_sms(NUM_PHONE, alert_msg);
+                email_alert_t alert = {
+                    .subject = "Water Level Alert",
+                    .message = "Canh bao: Muc nuoc da vuot nguong an toan!"
+                };
+                xQueueSend(emailQueue, &alert, 0);
+                water_alert_sent = true;
+                alert_counter = 0;
+            } else {
+                alert_counter++;
+            }
+        } else {
+            water_alert_sent = false;
+            alert_counter = 0;
+        }
+        vTaskDelay(pdMS_TO_TICKS(1000));
+    }
+}
  
  //--------------------------------------------------------------------------------
  // app_main
@@ -291,10 +338,14 @@
 
      //Đăng ký callback trước khi khởi tạo module sim
      call_back_uart(&process_mess);
-     //Khởi tạo module sim
-     module_sim();
+     //Khởi tạo module sim với callback process_mess
+     module_sim(process_mess);
+
+     // Chờ 5 giây cho Module SIM A7680C đăng ký mạng viễn thông (+CREG: 0,1)
+     vTaskDelay(pdMS_TO_TICKS(5000));
+     send_sms(NUM_PHONE, "He thong ESP32 TDM2402 Test SMS 4G thanh cong!");
  
-     connect_wifi(WIFI_SSID, WIFI_PASS);
+     connect_wifi();
  
      /*
      smtp_client_config_t smtp_cfg = {
@@ -308,7 +359,10 @@
      smtp_client_init(&smtp_cfg);
      */
  
-     connect_mqtt(URI, PORT, USERNAME);
+    if (!is_wifi_connected_status()) {
+        ESP_LOGW(TAG, "Wi-Fi not connected at boot. Using 4G SIM fallback mode for MQTT telemetry.");
+    }
+
      xTaskCreate(send_mqtt, "send_mqtt", 4096, NULL, 1, NULL);
-     xTaskCreate(sensor,    "sensor",    2048, NULL, 2, NULL);
+     xTaskCreate(sensor,    "sensor",    8192, NULL, 2, NULL);
  }

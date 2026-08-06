@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -15,7 +15,7 @@
             
             <div class="welcome-description">
                 <p>Đây là nền tảng quản lý và giám sát hệ thống nhúng cho bài tập lớn môn EE4011.</p>
-                <p>Hệ thống cung cấp giao diện web để kết nối và quản lý các thiết bị CV2 (RA6M5).</p>
+                <p>Hệ thống cung cấp giao diện web để kết nối và quản lý các trạm giám sát ESP32.</p>
             </div>
 
             <div class="welcome-features">
@@ -27,7 +27,7 @@
                 <div class="feature-item">
                     <span class="feature-icon">📱</span>
                     <h3>Quản lý thiết bị</h3>
-                    <p>Kết nối và điều khiển các thiết bị CV2</p>
+                    <p>Kết nối và điều khiển các vi điều khiển ESP32</p>
                 </div>
                 <div class="feature-item">
                     <span class="feature-icon">📈</span>
@@ -49,11 +49,11 @@
             <div class="welcome-info">
                 <h3>Thông Tin Kỹ Thuật</h3>
                 <ul>
-                    <li><strong>Backend:</strong> Node.js + Express + Socket.IO</li>
+                    <li><strong>Backend:</strong> Node.js + Express + Socket.IO + MQTT (Aedes)</li>
                     <li><strong>Frontend:</strong> HTML5 + CSS3 + Vanilla JavaScript</li>
-                    <li><strong>Kết Nối:</strong> TCP Socket (CV2) + WebSocket (Frontend)</li>
+                    <li><strong>Kết Nối:</strong> MQTT Broker (Port 1883) & TCP Server (Port 9000)</li>
                     <li><strong>Port Web:</strong> http://localhost:3000</li>
-                    <li><strong>Port TCP:</strong> localhost:5000 (nhận từ CV2)</li>
+                    <li><strong>Protocol MQTT:</strong> Topic <code>v1/devices/me/telemetry</code></li>
                 </ul>
             </div>
         </div>

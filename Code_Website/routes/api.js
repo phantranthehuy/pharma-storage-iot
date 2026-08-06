@@ -25,6 +25,40 @@ router.delete('/sensors/:id', SensorController.delete);
 router.get('/data', ReadingController.getRecent);
 router.post('/data', ReadingController.create);
 
+// ESP32 HTTP POST Telemetry endpoint (/api/sensor-data)
+router.post('/sensor-data', async (req, res) => {
+    try {
+        const payload = req.body || {};
+        const device = payload.device || 'ESP32_DEVICE_01';
+
+        const metrics = [];
+        if (payload.temperature !== undefined) metrics.push({ device, metric: 'TEMP', value: payload.temperature, unit: '°C' });
+        if (payload.humidity !== undefined) metrics.push({ device, metric: 'HUM', value: payload.humidity, unit: '%' });
+        if (payload.waterLevel !== undefined) metrics.push({ device, metric: 'WATER', value: payload.waterLevel, unit: 'level' });
+        if (payload.tem !== undefined) metrics.push({ device, metric: 'TEMP', value: payload.tem, unit: '°C' });
+        if (payload.hum !== undefined) metrics.push({ device, metric: 'HUM', value: payload.hum, unit: '%' });
+        if (payload.water !== undefined) metrics.push({ device, metric: 'WATER', value: payload.water, unit: 'level' });
+
+        const savedReadings = [];
+        for (const item of metrics) {
+            const saved = await ReadingModel.saveFromRaw({ ...item, timestamp: new Date().toISOString(), source: 'http' });
+            savedReadings.push(saved);
+            if (req.io) {
+                req.io.emit('dataAdded', saved);
+            }
+        }
+
+        if (req.io && savedReadings.length > 0) {
+            req.io.emit('sensorData', payload);
+        }
+
+        res.json({ success: true, count: savedReadings.length });
+    } catch (error) {
+        console.error('Error in /api/sensor-data:', error);
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
 // System Info
 router.get('/system/info', (req, res) => {
     res.json({

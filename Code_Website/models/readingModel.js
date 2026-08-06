@@ -58,6 +58,9 @@ const ReadingModel = {
         return new Promise((resolve, reject) => {
             // 1. Resolve Device ID
             const resolveDevice = (cb) => {
+                // Refresh updated_at and set status online for active device
+                DeviceModel.touchActivity(reading.device, reading.ipAddress || reading.ip_address);
+
                 if (deviceIdCache.has(reading.device)) return cb(null, deviceIdCache.get(reading.device));
                 
                 DeviceModel.getByName(reading.device, (err, row) => {
@@ -67,7 +70,7 @@ const ReadingModel = {
                         return cb(null, row.id);
                     }
                     // Create if not exists
-                    DeviceModel.create({ name: reading.device, type: 'RA6M5', status: 'online' }, (err, newId) => {
+                    DeviceModel.create({ name: reading.device, type: 'ESP32', status: 'online' }, (err, newId) => {
                         if (err) {
                             // If unique constraint failed, try fetching again (race condition fallback)
                             if (err.code === 'SQLITE_CONSTRAINT') {

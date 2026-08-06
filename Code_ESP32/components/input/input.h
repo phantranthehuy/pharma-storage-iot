@@ -2,7 +2,7 @@
 #define INPUT_H
 
 #include <stdio.h>
-#include "driver\gpio.h"
+#include "driver/gpio.h"
 #include "hal/gpio_types.h"
 
 

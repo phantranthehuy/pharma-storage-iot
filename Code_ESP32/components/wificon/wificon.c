@@ -1,17 +1,31 @@
-// tutorial.c
+// wificon.c - Quản lý Wi-Fi 2 cấp (Private & Public) + BLE Provisioning + Flash NVS
 #include "wificon.h"
 
 #include <inttypes.h>
 #include <string.h>
 
 #include "freertos/event_groups.h"
+#include "nvs.h"
+#include "nvs_flash.h"
 
-#define TAG "tutorial"
+#include "wifi_provisioning/manager.h"
+#include "wifi_provisioning/scheme_ble.h"
 
-#define WIFI_AUTHMODE WIFI_AUTH_WPA2_PSK
+#define TAG "wificon"
+
+#define NVS_NAMESPACE       "wifi_store"
+#define KEY_PRIV_SSID       "p_ssid"
+#define KEY_PRIV_PASS       "p_pass"
+#define KEY_PUB_SSID        "s_ssid"
+#define KEY_PUB_PASS        "s_pass"
+
+#define DEFAULT_PRIV_SSID   "THIEN NHAN"
+#define DEFAULT_PRIV_PASS   "0989004497"
+#define DEFAULT_PUB_SSID    "Giangnam Coffee VN"
+#define DEFAULT_PUB_PASS    ""
 
 #define WIFI_CONNECTED_BIT BIT0
-#define WIFI_FAIL_BIT BIT1
+#define WIFI_FAIL_BIT      BIT1
 
 static const int WIFI_RETRY_ATTEMPT = 3;
 static int wifi_retry_count = 0;
@@ -19,206 +33,280 @@ static int wifi_retry_count = 0;
 static esp_netif_t *tutorial_netif = NULL;
 static esp_event_handler_instance_t ip_event_handler;
 static esp_event_handler_instance_t wifi_event_handler;
-
 static EventGroupHandle_t s_wifi_event_group = NULL;
+
+static bool ble_prov_active = false;
+
+// Event handler nhận thông tin Wi-Fi mới gửi qua BLE từ App Điện thoại
+static void get_prov_event_handler(void *user_ctx, esp_event_base_t event_base,
+                                    int32_t event_id, void *event_data)
+{
+    if (event_base == WIFI_PROV_EVENT) {
+        switch (event_id) {
+            case WIFI_PROV_START:
+                ESP_LOGI(TAG, "BLE Provisioning STARTED! Open 'ESP BLE Provisioning' app on phone.");
+                ESP_LOGI(TAG, "Search BLE Device Name: %s", PROV_BLE_DEV_NAME);
+                break;
+            case WIFI_PROV_CRED_RECV: {
+                wifi_sta_config_t *wifi_sta_cfg = (wifi_sta_config_t *)event_data;
+                ESP_LOGI(TAG, "Received Wi-Fi credentials via BLE!");
+                ESP_LOGI(TAG, "SSID: %s", (char *)wifi_sta_cfg->ssid);
+                
+                // Lưu ngay Wi-Fi vừa nhận từ BLE vào NVS Flash làm Wi-Fi Private (Slot 1)
+                save_wifi_credentials((char *)wifi_sta_cfg->ssid, (char *)wifi_sta_cfg->password, NULL, NULL);
+                break;
+            }
+            case WIFI_PROV_CRED_FAIL: {
+                wifi_prov_sta_fail_reason_t *reason = (wifi_prov_sta_fail_reason_t *)event_data;
+                ESP_LOGE(TAG, "Provisioning failed! Reason: %d", *reason);
+                break;
+            }
+            case WIFI_PROV_CRED_SUCCESS:
+                ESP_LOGI(TAG, "Provisioning Successful! Wi-Fi configured via BLE.");
+                break;
+            case WIFI_PROV_END:
+                ESP_LOGI(TAG, "BLE Provisioning Stopped.");
+                wifi_prov_mgr_deinit();
+                ble_prov_active = false;
+                break;
+            default:
+                break;
+        }
+    }
+}
+
+static bool s_is_wifi_connected = false;
+
+bool is_wifi_connected_status(void)
+{
+    return s_is_wifi_connected;
+}
 
 static void ip_event_cb(void *arg, esp_event_base_t event_base, int32_t event_id, void *event_data)
 {
-    //ESP_LOGI(TAG, "Handling IP event, event code 0x%" PRIx32, event_id);
-    switch (event_id)
-    {
-    case (IP_EVENT_STA_GOT_IP):
-        //ip_event_got_ip_t *event_ip = (ip_event_got_ip_t *)event_data;
-        //ESP_LOGI(TAG, "Got IP: " IPSTR, IP2STR(&event_ip->ip_info.ip));
+    if (event_id == IP_EVENT_STA_GOT_IP) {
         wifi_retry_count = 0;
+        s_is_wifi_connected = true;
         xEventGroupSetBits(s_wifi_event_group, WIFI_CONNECTED_BIT);
-        break;
-    case (IP_EVENT_STA_LOST_IP):
-        //ESP_LOGI(TAG, "Lost IP");
-        break;
-    case (IP_EVENT_GOT_IP6):
-        //ip_event_got_ip6_t *event_ip6 = (ip_event_got_ip6_t *)event_data;
-        //ESP_LOGI(TAG, "Got IPv6: " IPV6STR, IPV62STR(event_ip6->ip6_info.ip));
-        wifi_retry_count = 0;
-        xEventGroupSetBits(s_wifi_event_group, WIFI_CONNECTED_BIT);
-        break;
-    default:
-        //ESP_LOGI(TAG, "IP event not handled");
-        break;
     }
 }
 
 static void wifi_event_cb(void *arg, esp_event_base_t event_base, int32_t event_id, void *event_data)
 {
-    //ESP_LOGI(TAG, "Handling Wi-Fi event, event code 0x%" PRIx32, event_id);
-
-    switch (event_id)
-    {
-    case (WIFI_EVENT_WIFI_READY):
-        //ESP_LOGI(TAG, "Wi-Fi ready");
-        break;
-    case (WIFI_EVENT_SCAN_DONE):
-        //ESP_LOGI(TAG, "Wi-Fi scan done");
-        break;
-    case (WIFI_EVENT_STA_START):
-        ESP_LOGI(TAG, "Wi-Fi started, connecting to AP...");
+    switch (event_id) {
+    case WIFI_EVENT_STA_START:
+        ESP_LOGI(TAG, "Wi-Fi started, connecting...");
         esp_wifi_connect();
         break;
-    case (WIFI_EVENT_STA_STOP):
-        //ESP_LOGI(TAG, "Wi-Fi stopped");
+    case WIFI_EVENT_STA_CONNECTED:
+        ESP_LOGI(TAG, "Wi-Fi connected successfully!");
         break;
-    case (WIFI_EVENT_STA_CONNECTED):
-        ESP_LOGI(TAG, "Wi-Fi connected");
-        break;
-    case (WIFI_EVENT_STA_DISCONNECTED):
-        //ESP_LOGI(TAG, "Wi-Fi disconnected");
+    case WIFI_EVENT_STA_DISCONNECTED:
+        ESP_LOGW(TAG, "Wi-Fi disconnected! Retrying...");
+        s_is_wifi_connected = false;
+        xEventGroupClearBits(s_wifi_event_group, WIFI_CONNECTED_BIT);
         if (wifi_retry_count < WIFI_RETRY_ATTEMPT) {
-            //ESP_LOGI(TAG, "Retrying to connect to Wi-Fi network...");
-            esp_wifi_connect();
             wifi_retry_count++;
+            esp_wifi_connect();
         } else {
-            //ESP_LOGI(TAG, "Failed to connect to Wi-Fi network");
             xEventGroupSetBits(s_wifi_event_group, WIFI_FAIL_BIT);
         }
         break;
-    case (WIFI_EVENT_STA_AUTHMODE_CHANGE):
-        //ESP_LOGI(TAG, "Wi-Fi authmode changed");
-        break;
     default:
-        //ESP_LOGI(TAG, "Wi-Fi event not handled");
         break;
     }
 }
-
 
 esp_err_t tutorial_init(void)
 {
-    // Initialize Non-Volatile Storage (NVS)
     esp_err_t ret = nvs_flash_init();
     if (ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND) {
         nvs_flash_erase();
-        //ESP_ERROR_CHECK(nvs_flash_erase());
         ret = nvs_flash_init();
     }
 
-    s_wifi_event_group = xEventGroupCreate();
-
-    ret = esp_netif_init();
-    if (ret != ESP_OK) {
-        //ESP_LOGE(TAG, "Failed to initialize TCP/IP network stack");
-        return ret;
+    if (s_wifi_event_group == NULL) {
+        s_wifi_event_group = xEventGroupCreate();
     }
 
-    ret = esp_event_loop_create_default();
-    if (ret != ESP_OK) {
-        //ESP_LOGE(TAG, "Failed to create default event loop");
-        return ret;
-    }
+    esp_netif_init();
+    esp_event_loop_create_default();
+    esp_wifi_set_default_wifi_sta_handlers();
 
-    ret = esp_wifi_set_default_wifi_sta_handlers();
-    if (ret != ESP_OK) {
-        //ESP_LOGE(TAG, "Failed to set default handlers");
-        return ret;
-    }
-
-    tutorial_netif = esp_netif_create_default_wifi_sta();
     if (tutorial_netif == NULL) {
-        //ESP_LOGE(TAG, "Failed to create default WiFi STA interface");
-        return ESP_FAIL;
+        tutorial_netif = esp_netif_create_default_wifi_sta();
     }
 
-    // Wi-Fi stack configuration parameters
     wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
     esp_wifi_init(&cfg);
-    //ESP_ERROR_CHECK(esp_wifi_init(&cfg));
-    esp_event_handler_instance_register(WIFI_EVENT,
-                                                        ESP_EVENT_ANY_ID,
-                                                        &wifi_event_cb,
-                                                        NULL,
-                                                        &wifi_event_handler);
-    esp_event_handler_instance_register(IP_EVENT,
-                                                        ESP_EVENT_ANY_ID,
-                                                        &ip_event_cb,
-                                                        NULL,
-                                                        &ip_event_handler);
-    // ESP_ERROR_CHECK(esp_event_handler_instance_register(WIFI_EVENT,
-    //                                                     ESP_EVENT_ANY_ID,
-    //                                                     &wifi_event_cb,
-    //                                                     NULL,
-    //                                                     &wifi_event_handler));
-    // ESP_ERROR_CHECK(esp_event_handler_instance_register(IP_EVENT,
-    //                                                     ESP_EVENT_ANY_ID,
-    //                                                     &ip_event_cb,
-    //                                                     NULL,
-    //                                                     &ip_event_handler));
+
+    esp_event_handler_instance_register(WIFI_EVENT, ESP_EVENT_ANY_ID, &wifi_event_cb, NULL, &wifi_event_handler);
+    esp_event_handler_instance_register(IP_EVENT, ESP_EVENT_ANY_ID, &ip_event_cb, NULL, &ip_event_handler);
+
     return ret;
 }
 
-esp_err_t tutorial_connect(char* wifi_ssid, char* wifi_password)
+// Hàm đọc thông tin Wi-Fi Private & Public từ bộ nhớ Flash NVS
+esp_err_t load_wifi_credentials(char *priv_ssid, size_t priv_ssid_len, char *priv_pass, size_t priv_pass_len,
+                                char *pub_ssid, size_t pub_ssid_len, char *pub_pass, size_t pub_pass_len)
 {
-    wifi_config_t wifi_config = {
-        .sta = {
-            // this sets the weakest authmode accepted in fast scan mode (default)
-            .threshold.authmode = WIFI_AUTHMODE,
-        },
+    nvs_handle_t my_handle;
+    esp_err_t err = nvs_open(NVS_NAMESPACE, NVS_READONLY, &my_handle);
+    if (err != ESP_OK) {
+        ESP_LOGW(TAG, "NVS Flash empty! Loading default Wi-Fi credentials.");
+        strncpy(priv_ssid, DEFAULT_PRIV_SSID, priv_ssid_len);
+        strncpy(priv_pass, DEFAULT_PRIV_PASS, priv_pass_len);
+        strncpy(pub_ssid, DEFAULT_PUB_SSID, pub_ssid_len);
+        strncpy(pub_pass, DEFAULT_PUB_PASS, pub_pass_len);
+        return ESP_OK;
+    }
+
+    size_t required_size = priv_ssid_len;
+    if (nvs_get_str(my_handle, KEY_PRIV_SSID, priv_ssid, &required_size) != ESP_OK) {
+        strncpy(priv_ssid, DEFAULT_PRIV_SSID, priv_ssid_len);
+    }
+    required_size = priv_pass_len;
+    if (nvs_get_str(my_handle, KEY_PRIV_PASS, priv_pass, &required_size) != ESP_OK) {
+        strncpy(priv_pass, DEFAULT_PRIV_PASS, priv_pass_len);
+    }
+    required_size = pub_ssid_len;
+    if (nvs_get_str(my_handle, KEY_PUB_SSID, pub_ssid, &required_size) != ESP_OK) {
+        strncpy(pub_ssid, DEFAULT_PUB_SSID, pub_ssid_len);
+    }
+    required_size = pub_pass_len;
+    if (nvs_get_str(my_handle, KEY_PUB_PASS, pub_pass, &required_size) != ESP_OK) {
+        strncpy(pub_pass, DEFAULT_PUB_PASS, pub_pass_len);
+    }
+
+    nvs_close(my_handle);
+    ESP_LOGI(TAG, "Loaded Wi-Fi Config from NVS -> Private: %s, Public: %s", priv_ssid, pub_ssid);
+    return ESP_OK;
+}
+
+// Hàm lưu thông tin Wi-Fi Private / Public vào NVS Flash
+esp_err_t save_wifi_credentials(const char *priv_ssid, const char *priv_pass,
+                                const char *pub_ssid, const char *pub_pass)
+{
+    nvs_handle_t my_handle;
+    esp_err_t err = nvs_open(NVS_NAMESPACE, NVS_READWRITE, &my_handle);
+    if (err != ESP_OK) return err;
+
+    if (priv_ssid != NULL) {
+        nvs_set_str(my_handle, KEY_PRIV_SSID, priv_ssid);
+    }
+    if (priv_pass != NULL) {
+        nvs_set_str(my_handle, KEY_PRIV_PASS, priv_pass);
+    }
+    if (pub_ssid != NULL) {
+        nvs_set_str(my_handle, KEY_PUB_SSID, pub_ssid);
+    }
+    if (pub_pass != NULL) {
+        nvs_set_str(my_handle, KEY_PUB_PASS, pub_pass);
+    }
+
+    err = nvs_commit(my_handle);
+    nvs_close(my_handle);
+    ESP_LOGI(TAG, "Saved new Wi-Fi credentials to NVS Flash!");
+    return err;
+}
+
+// Bắt đầu dịch vụ BLE Provisioning qua Bluetooth Smart (Giữ phát Bluetooth liên tục)
+esp_err_t start_ble_provisioning(void)
+{
+    if (ble_prov_active) return ESP_OK;
+
+    wifi_prov_mgr_config_t config = {
+        .scheme = wifi_prov_scheme_ble,
+        .scheme_event_handler = WIFI_PROV_EVENT_HANDLER_NONE
     };
 
-    strncpy((char*)wifi_config.sta.ssid, wifi_ssid, sizeof(wifi_config.sta.ssid));
-    strncpy((char*)wifi_config.sta.password, wifi_password, sizeof(wifi_config.sta.password));
+    wifi_prov_mgr_init(config);
+    wifi_prov_mgr_reset_provisioning();
 
+    esp_event_handler_register(WIFI_PROV_EVENT, ESP_EVENT_ANY_ID, &get_prov_event_handler, NULL);
+
+    // Dùng Security 1 (Xác thực an toàn với Proof of Possession: pharma123)
+    const char *pop = "pharma123";
+    wifi_prov_mgr_start_provisioning(WIFI_PROV_SECURITY_1, pop, PROV_BLE_DEV_NAME, NULL);
+    wifi_prov_mgr_disable_auto_stop(1000);
+    ble_prov_active = true;
+
+    ESP_LOGI(TAG, "BLE Provisioning Service Started PERMANENTLY: %s (PoP: %s)", PROV_BLE_DEV_NAME, pop);
+    return ESP_OK;
+}
+
+esp_err_t tutorial_connect(const char* wifi_ssid, const char* wifi_password)
+{
+    wifi_config_t wifi_config = { 0 };
+
+    if (wifi_password != NULL && strlen(wifi_password) > 0) {
+        wifi_config.sta.threshold.authmode = WIFI_AUTH_WPA2_PSK;
+        strncpy((char*)wifi_config.sta.password, wifi_password, sizeof(wifi_config.sta.password));
+    } else {
+        wifi_config.sta.threshold.authmode = WIFI_AUTH_OPEN;
+    }
+
+    strncpy((char*)wifi_config.sta.ssid, wifi_ssid, sizeof(wifi_config.sta.ssid));
+
+    wifi_retry_count = 0;
+    xEventGroupClearBits(s_wifi_event_group, WIFI_CONNECTED_BIT | WIFI_FAIL_BIT);
+
+    esp_wifi_stop();
     esp_wifi_set_ps(WIFI_PS_NONE);
     esp_wifi_set_storage(WIFI_STORAGE_RAM);
     esp_wifi_set_mode(WIFI_MODE_STA);
     esp_wifi_set_config(WIFI_IF_STA, &wifi_config);
     esp_wifi_start();
 
-    // ESP_ERROR_CHECK(esp_wifi_set_ps(WIFI_PS_NONE)); // default is WIFI_PS_MIN_MODEM
-    // ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM)); // default is WIFI_STORAGE_FLASH
-
-    // ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
-    // ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi_config));
-
-    // ESP_LOGI(TAG, "Connecting to Wi-Fi network: %s", wifi_config.sta.ssid);
-    // ESP_ERROR_CHECK(esp_wifi_start());
-
     EventBits_t bits = xEventGroupWaitBits(s_wifi_event_group, WIFI_CONNECTED_BIT | WIFI_FAIL_BIT,
         pdFALSE, pdFALSE, portMAX_DELAY);
 
     if (bits & WIFI_CONNECTED_BIT) {
-        //ESP_LOGI(TAG, "Connected to Wi-Fi network: %s", wifi_config.sta.ssid);
         return ESP_OK;
-    } else if (bits & WIFI_FAIL_BIT) {
-        //ESP_LOGE(TAG, "Failed to connect to Wi-Fi network: %s", wifi_config.sta.ssid);
-        return ESP_FAIL;
     }
 
-    //ESP_LOGE(TAG, "Unexpected Wi-Fi error");
     return ESP_FAIL;
 }
 
-// esp_err_t tutorial_disconnect(void)
-// {
-//     if (s_wifi_event_group) {
-//         vEventGroupDelete(s_wifi_event_group);
-//     }
+// Kết nối Wi-Fi thông minh 2 cấp (Private -> Public -> Bật BLE nếu thất bại)
+esp_err_t connect_wifi_smart(bool *is_wifi_online)
+{
+    tutorial_init();
 
-//     return esp_wifi_disconnect();
-// }
+    char priv_ssid[32] = {0};
+    char priv_pass[64] = {0};
+    char pub_ssid[32]  = {0};
+    char pub_pass[64]  = {0};
 
-// esp_err_t tutorial_deinit(void)
-// {
-//     esp_err_t ret = esp_wifi_stop();
-//     if (ret == ESP_ERR_WIFI_NOT_INIT) {
-//         ESP_LOGE(TAG, "Wi-Fi stack not initialized");
-//         return ret;
-//     }
+    // 1. Đọc Wi-Fi từ NVS Flash
+    load_wifi_credentials(priv_ssid, sizeof(priv_ssid), priv_pass, sizeof(priv_pass),
+                          pub_ssid, sizeof(pub_ssid), pub_pass, sizeof(pub_pass));
 
-//     ESP_ERROR_CHECK(esp_wifi_deinit());
-//     ESP_ERROR_CHECK(esp_wifi_clear_default_wifi_driver_and_handlers(tutorial_netif));
-//     esp_netif_destroy(tutorial_netif);
+    // 2. Thử kết nối Private Wi-Fi (Chính / Slot 1)
+    ESP_LOGI(TAG, "Connecting to Primary Private Wi-Fi: %s...", priv_ssid);
+    if (tutorial_connect(priv_ssid, priv_pass) == ESP_OK) {
+        ESP_LOGI(TAG, "Connected to Primary Private Wi-Fi (%s)!", priv_ssid);
+        *is_wifi_online = true;
+        return ESP_OK;
+    }
 
-//     ESP_ERROR_CHECK(esp_event_handler_instance_unregister(IP_EVENT, ESP_EVENT_ANY_ID, ip_event_handler));
-//     ESP_ERROR_CHECK(esp_event_handler_instance_unregister(WIFI_EVENT, ESP_EVENT_ANY_ID, wifi_event_handler));
+    // 3. Thử kết nối Public Wi-Fi (Phụ / Slot 2)
+    ESP_LOGW(TAG, "Primary Wi-Fi failed. Trying Secondary Public Wi-Fi: %s...", pub_ssid);
+    if (tutorial_connect(pub_ssid, pub_pass) == ESP_OK) {
+        ESP_LOGI(TAG, "Connected to Secondary Public Wi-Fi (%s)!", pub_ssid);
+        *is_wifi_online = true;
+        return ESP_OK;
+    }
 
-//     return ESP_OK;
-// }
+    // 4. Nếu cả 2 Wi-Fi đều thất bại: Tắt Wi-Fi radio ngắt retry ngầm & bật 4G SIM Fallback
+    esp_wifi_stop();
+    ESP_LOGE(TAG, "Failed to connect to any Wi-Fi network!");
+    ESP_LOGW(TAG, "1) Activated 4G SIM Fallback Mode.");
+    ESP_LOGW(TAG, "2) Started BLE Provisioning Service (%s). Use Phone App to re-configure Wi-Fi.", PROV_BLE_DEV_NAME);
+    *is_wifi_online = false;
+
+    // Kích hoạt dịch vụ Bluetooth Provisioning trong nền để người dùng có thể đổi Wi-Fi bất kỳ lúc nào từ điện thoại
+    start_ble_provisioning();
+
+    return ESP_FAIL;
+}

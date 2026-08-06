@@ -10,7 +10,8 @@
 
 typedef void (*subcribe_callback_t) (int,bool);
 void connect_mqtt(char* mqtt_uri, int mqtt_port, char* mqtt_username);
-void mqtt_send_task(char* mqtt_topic, char* mqtt_message);
+void stop_mqtt(void);
+int mqtt_send_task(char* mqtt_topic, char* mqtt_message);
 void subcribe_set_callback(void *cb);
 #endif
 

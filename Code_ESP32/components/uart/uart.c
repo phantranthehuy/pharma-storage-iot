@@ -1,32 +1,30 @@
+#include <stdio.h>
+#include <string.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-
-#include <string.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include "esp_log.h"
 #include "driver/uart.h"
-#include "driver/gpio.h" // Thêm thư viện GPIO
+#include "driver/gpio.h"
+#include "esp_log.h"
+
 #include "uart.h"
 
-#define SIM_UART_NUM UART_NUM_1     // Sử dụng UART1 cho module SIM
-#define UART_SIM_TX_PIN (17)   // TX của ESP32 nối với RX của module SIM
-#define UART_SIM_RX_PIN (16)   // RX của ESP32 nối với TX của module SIM
-#define SIM_PWR_PIN     (15)   // Chân POWER ENABLE (IO15 - DC DC Power)
-#define SIM_DTR_PIN     (4)    // Chân DTR (IO4) - Không dùng để Reset
-#define UART_SIM_BAUD_RATE (115200) // Baud rate của SIM A7680C
+// CẤU HÌNH SƠ ĐỒ CHÂN KIT TDM2402 (ESP32 + SIM A7680C)
+#define SIM_UART_NUM        UART_NUM_1     // UART1
+#define UART_SIM_TX_PIN     (17)           // ESP32 TX (GPIO17) -> SIM RX
+#define UART_SIM_RX_PIN     (16)           // ESP32 RX (GPIO16) -> SIM TX
+#define SIM_PWR_PIN         (15)           // Chân PWRKEY / Enable (IO15 trên Kit TDM2402)
+#define SIM_PWR_ALT_PIN     (4)            // Chân PWRKEY phụ (IO4)
+#define UART_SIM_BAUD_RATE  (115200)       // Baud Rate 115200
 
-#define BUF_SIZE (1024)
+#define BUF_SIZE            (1024)
 
 static const char *TAG = "SIM_A7680C";
 func_ptr isr1 = NULL;
 
-// Hàm Power Cycle cho Module SIM (Tắt nguồn rồi bật lại)
-// Theo quy trình chuẩn: Tắt -> Bật -> Chờ khởi động
+// Hàm kích nguồn SIM theo chuẩn LinhKienThuDuc (IO15 LOW, chờ 8s)
 void SIM_reset() {
-    ESP_LOGW(TAG, "Process: SIM_reset (Power Cycle)...");
+    ESP_LOGW(TAG, "Process: SIM_reset (Power Enable IO15 LOW)...");
     
-    // Cấu hình chân PWR (IO15)
     gpio_config_t io_conf = {
         .pin_bit_mask = (1ULL << SIM_PWR_PIN),
         .mode = GPIO_MODE_OUTPUT,
@@ -36,216 +34,327 @@ void SIM_reset() {
     };
     gpio_config(&io_conf);
 
-    // B1: Tắt nguồn (Low) nếu đang bật
+    // Kéo IO15 xuống LOW để kích nguồn module SIM A7680C (Theo chuẩn linhkienthuduc)
     gpio_set_level(SIM_PWR_PIN, 0); 
-    vTaskDelay(pdMS_TO_TICKS(1000)); 
-
-    // B2: Bật nguồn (High) - Kích hoạt LDO/DC-DC
-    gpio_set_level(SIM_PWR_PIN, 1); 
-    ESP_LOGI(TAG, "SIM Power ON. Waiting 10s for boot...");
     
-    // B3: Đợi module khởi động hoàn toàn (Quan trọng)
-    vTaskDelay(pdMS_TO_TICKS(10000)); 
+    ESP_LOGI(TAG, "IO15 set to LOW. Waiting 8s for SIM module to power on...");
+    vTaskDelay(pdMS_TO_TICKS(8000)); 
 }
-
 
 // Gửi lệnh AT đến module SIM
 void send_at_command(const char *command) {
+    uart_flush_input(SIM_UART_NUM);
     uart_write_bytes(SIM_UART_NUM, command, strlen(command));
     uart_write_bytes(SIM_UART_NUM, "\r\n", 2);
     ESP_LOGI(TAG, "Sent command: %s", command);
-    vTaskDelay(pdMS_TO_TICKS(1000)); // Chờ module xử lý
+    vTaskDelay(pdMS_TO_TICKS(300));
 }
-void make_call(const char *phone_number) {
-    char command[32];
-    snprintf(command, sizeof(command), "ATD%s;", phone_number);
-    ESP_LOGI(TAG, "Sent command: %s", command);
-    uart_write_bytes(SIM_UART_NUM, command, strlen(command));
-    uart_write_bytes(SIM_UART_NUM, "\r\n", 2);
-    //ESP_LOGI(TAG, "Sent command: %s", command);
-    vTaskDelay(pdMS_TO_TICKS(500));
-}
-void send_sms(const char *phone_number, const char *message) {
-    send_at_command("AT+CMGF=1");
-    // Thiết lập số điện thoại người nhận
-    char cmd[50];
-    snprintf(cmd, sizeof(cmd), "AT+CMGS=\"%s\"", phone_number);
-    send_at_command(cmd);
 
-    // Gửi nội dung tin nhắn
-    uart_write_bytes(SIM_UART_NUM, message, strlen(message));
-    uart_write_bytes(SIM_UART_NUM, "\x1A", 1); // Ký tự Ctrl+Z để kết thúc tin nhắn
+// Chờ phản hồi "OK" hoặc trạng thái thành công từ module SIM
+int wait_for_ok(uint32_t timeout_ms) {
+    uint8_t data[BUF_SIZE];
+    int length = 0;
+    uint32_t elapsed = 0;
 
-    ESP_LOGI(TAG, "SMS sent to %s: %s", phone_number, message);
-}
-// Xử lý phản hồi từ module SIM
-void process_sms_response(const char *response) {
-    ESP_LOGI(TAG, "SMS Response: %s", response);
-
-    // Kiểm tra nếu có tiêu đề tin nhắn SMS (+CMT:)
-    char *cmt_ptr = strstr(response, "+CMT:");
-    if (cmt_ptr != NULL) {
-        char phone_number[32] = {0};
-        char message[128] = {0};
-
-        // Trích xuất số điện thoại nằm giữa cặp dấu ngoặc kép đầu tiên
-        char *p1 = strchr(cmt_ptr, '"');
-        if (p1 != NULL) {
-            char *p2 = strchr(p1 + 1, '"');
-            if (p2 != NULL) {
-                int p_len = p2 - (p1 + 1);
-                if (p_len > 0 && p_len < sizeof(phone_number)) {
-                    strncpy(phone_number, p1 + 1, p_len);
-                    phone_number[p_len] = '\0';
-                }
+    while (elapsed < timeout_ms) {
+        int rx_bytes = uart_read_bytes(SIM_UART_NUM, data + length, BUF_SIZE - length - 1, pdMS_TO_TICKS(100));
+        if (rx_bytes > 0) {
+            length += rx_bytes;
+            data[length] = '\0';
+            ESP_LOGI(TAG, "SIM RX: %s", (char*)data);
+            if (strstr((char *)data, "OK") != NULL || 
+                strstr((char *)data, "PB DONE") != NULL || 
+                strstr((char *)data, "+CPIN: READY") != NULL ||
+                strstr((char *)data, "+CMQTTCONNECT: 0,0") != NULL ||
+                strstr((char *)data, "+NETOPEN: 1") != NULL ||
+                strstr((char *)data, "+NETOPEN: 0") != NULL ||
+                strstr((char *)data, "+CMQTTSTART: 1") != NULL ||
+                strstr((char *)data, "+CMQTTSTART: 0") != NULL ||
+                strstr((char *)data, "+CGATT: 1") != NULL ||
+                strstr((char *)data, ">") != NULL) {
+                return 1;
             }
         }
-
-        // Tìm ký tự xuống dòng '\n' để lấy dòng nội dung tin nhắn phía dưới tiêu đề +CMT:
-        char *line2 = strchr(cmt_ptr, '\n');
-        if (line2 != NULL) {
-            line2++; // Chuyển sang đầu dòng nội dung
-            // Đọc dòng nội dung, loại bỏ \r và \n ở cuối
-            int msg_idx = 0;
-            while (*line2 != '\0' && *line2 != '\r' && *line2 != '\n' && msg_idx < sizeof(message) - 1) {
-                message[msg_idx++] = *line2++;
-            }
-            message[msg_idx] = '\0';
-        }
-
-        ESP_LOGI(TAG, "Received SMS from: %s", phone_number);
-        ESP_LOGI(TAG, "Message: %s", message);
-
-        send_at_command("AT+CMGD=1,4");
-
-        if (isr1 != NULL && strlen(message) > 0) {
-            isr1(message);
-        }
+        elapsed += 100;
     }
+    return 0;
 }
 
-// Task nhận dữ liệu từ module SIM
-void rx_task(void *arg) {
-    uint8_t* data = (uint8_t*) malloc(BUF_SIZE);
-    while (1) {
-        int len = uart_read_bytes(SIM_UART_NUM, data, BUF_SIZE - 1, pdMS_TO_TICKS(1000));
-        if (len > 0) {
-            data[len] = '\0'; // Kết thúc chuỗi
-            ESP_LOGI(TAG, "Received: %s", data);
-
-            // Nếu phát hiện +CMT: nhưng dữ liệu chưa có dấu xuống dòng chứa nội dung tin nhắn,
-            // đợi thêm 300ms để đọc nốt phần nội dung SMS bị phân mảnh.
-            if (strstr((char*)data, "+CMT:") != NULL && strchr((char*)data, '\n') == strrchr((char*)data, '\n')) {
-                vTaskDelay(pdMS_TO_TICKS(300));
-                int len2 = uart_read_bytes(SIM_UART_NUM, data + len, BUF_SIZE - 1 - len, pdMS_TO_TICKS(500));
-                if (len2 > 0) {
-                    len += len2;
-                    data[len] = '\0';
-                    ESP_LOGI(TAG, "Accumulated SMS data: %s", data);
-                }
-            }
-
-            process_sms_response((char*) data);
-        }
-    }
-    free(data);
-}
-
-//Kiểm tra phản hồi AT command
-static bool wait_for_ok(int timeout_ms) {
-    uint8_t data[128];
-    int len = uart_read_bytes(SIM_UART_NUM, data, sizeof(data)-1, pdMS_TO_TICKS(timeout_ms));
-    if (len > 0) {
-        data[len] = 0;
-        return strstr((char*)data, "OK") != NULL;
-    }
-    return false;
-}
-
-void module_sim(void) {
-    // 1. Reset & Power Up SIM trước khi làm gì khác
-    SIM_reset();
-
-    // 2. Cấu hình UART
-    const uart_config_t uart_config = {
-        .baud_rate = UART_SIM_BAUD_RATE,
+// Khởi tạo UART cho SIM A7680C
+void init_uart_with_baud(int baud_rate) {
+    uart_config_t uart_config = {
+        .baud_rate = baud_rate,
         .data_bits = UART_DATA_8_BITS,
-        .parity = UART_PARITY_DISABLE,
+        .parity    = UART_PARITY_DISABLE,
         .stop_bits = UART_STOP_BITS_1,
-        .flow_ctrl = UART_HW_FLOWCTRL_DISABLE
+        .flow_ctrl = UART_HW_FLOWCTRL_DISABLE,
+        .source_clk = UART_SCLK_DEFAULT,
     };
-    
-    ESP_ERROR_CHECK(uart_param_config(SIM_UART_NUM, &uart_config));
-    ESP_ERROR_CHECK(uart_set_pin(SIM_UART_NUM, UART_SIM_TX_PIN, UART_SIM_RX_PIN, 
-                                UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE));
-    ESP_ERROR_CHECK(uart_driver_install(SIM_UART_NUM, BUF_SIZE, 0, 0, NULL, 0));
 
-    // 3. Sync - Gửi lệnh AT để kiểm tra kết nối (Thử 10 lần)
-    bool detected = false;
-    for (int i = 0; i < 10; i++) {
-        send_at_command("AT");
-        if (wait_for_ok(1000)) {
-            ESP_LOGI(TAG, "Sync: Module SIM Detected!");
-            detected = true;
+    uart_driver_delete(SIM_UART_NUM);
+    ESP_ERROR_CHECK(uart_driver_install(SIM_UART_NUM, BUF_SIZE * 2, 0, 0, NULL, 0));
+    ESP_ERROR_CHECK(uart_param_config(SIM_UART_NUM, &uart_config));
+    ESP_ERROR_CHECK(uart_set_pin(SIM_UART_NUM, UART_SIM_TX_PIN, UART_SIM_RX_PIN, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE));
+
+    ESP_LOGI(TAG, "UART1 initialized at %d baud for SIM A7680C (TX: %d, RX: %d)", baud_rate, UART_SIM_TX_PIN, UART_SIM_RX_PIN);
+}
+
+void init_uart() {
+    init_uart_with_baud(UART_SIM_BAUD_RATE);
+}
+
+// Gửi tin nhắn SMS qua SIM A7680C (Có retry & flush UART đệm)
+void send_sms(const char *phone_number, const char *message) {
+    ESP_LOGI(TAG, "Starting SMS task to %s...", phone_number);
+
+    // Cho modem xả sạch luồng dữ liệu UART vừa nhận (+CMT)
+    vTaskDelay(pdMS_TO_TICKS(500));
+
+    bool text_mode_ok = false;
+    for (int retry = 0; retry < 3; retry++) {
+        uart_flush_input(SIM_UART_NUM);
+        send_at_command("AT+CMGF=1");
+        if (wait_for_ok(2000)) {
+            text_mode_ok = true;
             break;
         }
-        ESP_LOGW(TAG, "Syncing... (%d/10)", i+1);
-        vTaskDelay(pdMS_TO_TICKS(1000));
+        vTaskDelay(pdMS_TO_TICKS(500));
     }
+
+    if (!text_mode_ok) {
+        ESP_LOGE(TAG, "Failed to set text mode (AT+CMGF=1)");
+        return;
+    }
+
+    send_at_command("AT+CSCS=\"GSM\"");
+    wait_for_ok(1500);
+
+    char command[64];
+    snprintf(command, sizeof(command), "AT+CMGS=\"%s\"", phone_number);
+    uart_flush_input(SIM_UART_NUM);
+    send_at_command(command);
+    vTaskDelay(pdMS_TO_TICKS(500));
+
+    uart_write_bytes(SIM_UART_NUM, message, strlen(message));
+    uint8_t ctrl_z = 26; // Ctrl+Z
+    uart_write_bytes(SIM_UART_NUM, &ctrl_z, 1);
     
-    if (!detected) {
-        ESP_LOGE(TAG, "CRITICAL: SIM Module not responding after Reset!");
-        return; // Dừng lại nếu hardware lỗi
+    ESP_LOGI(TAG, "SMS payload sent, waiting confirmation...");
+    if (wait_for_ok(10000)) {
+        ESP_LOGI(TAG, "SMS sent successfully to %s!", phone_number);
+    } else {
+        ESP_LOGE(TAG, "SMS sending timeout/failed!");
     }
-
-    // 4. Tắt Echo
-    send_at_command("ATE0"); 
-    wait_for_ok(1000);
-
-    // 5. Lấy Info Module
-    send_at_command("AT+CGMM"); // Model
-    vTaskDelay(pdMS_TO_TICKS(500));
-    send_at_command("AT+CGSN"); // IMEI
-    vTaskDelay(pdMS_TO_TICKS(500));
-    
-    // 6. Kiểm tra sóng (Loop 20 lần như mẫu)
-    ESP_LOGI(TAG, "Checking Signal Quality...");
-    int rssi = 99, ber = 99;
-    for (int i = 0; i < 20; i++) {
-        // Gửi lệnh check signal
-        uint8_t data[128];
-        uart_flush(SIM_UART_NUM); // Clear buffer cũ
-        uart_write_bytes(SIM_UART_NUM, "AT+CSQ\r\n", 8);
-        
-        // Đọc phản hồi thủ công để parse
-        int len = uart_read_bytes(SIM_UART_NUM, data, sizeof(data)-1, pdMS_TO_TICKS(2000));
-        if (len > 0) {
-            data[len] = 0;
-            char *pos = strstr((char*)data, "+CSQ:");
-            if (pos) {
-                sscanf(pos, "+CSQ: %d,%d", &rssi, &ber);
-                ESP_LOGI(TAG, "Signal: rssi=%d, ber=%d", rssi, ber);
-                if (rssi != 99 && rssi != 0) {
-                    ESP_LOGI(TAG, "Signal OK!");
-                    break; 
-                }
-            }
-        }
-        vTaskDelay(pdMS_TO_TICKS(1000));
-    }
-
-    // 7. Cấu hình SMS
-    send_at_command("AT+CMGF=1");  // Text mode
-    vTaskDelay(pdMS_TO_TICKS(500));
-    send_at_command("AT+CNMI=2,2,0,0,0");  // New msg indication
-    vTaskDelay(pdMS_TO_TICKS(500));
-    send_at_command("AT+CMGD=1,4");  // Xóa SMS cũ
-    vTaskDelay(pdMS_TO_TICKS(1000));
-
-    // 8. Tạo task nhận dữ liệu
-    xTaskCreate(rx_task, "rx_task", 4096, NULL, 3, NULL);
 }
 
-void call_back_uart(void* f){
-    isr1 = f;
+// Thực hiện cuộc gọi
+void make_call(const char *phone_number) {
+    ESP_LOGI(TAG, "Initiating call to %s...", phone_number);
+
+    char command[64];
+    snprintf(command, sizeof(command), "ATD%s;", phone_number);
+    send_at_command(command);
+
+    if (wait_for_ok(5000)) {
+        ESP_LOGI(TAG, "Call ringing... Will hang up after 15s");
+        vTaskDelay(pdMS_TO_TICKS(15000)); // Đổ chuông 15s
+        
+        ESP_LOGI(TAG, "Hanging up call...");
+        send_at_command("ATH");
+        wait_for_ok(3000);
+    } else {
+        ESP_LOGE(TAG, "Failed to initiate call!");
+    }
+}
+
+// Task đọc UART từ SIM
+static void rx_task(void *arg) {
+    uint8_t data[BUF_SIZE];
+    while (1) {
+        int rx_bytes = uart_read_bytes(SIM_UART_NUM, data, BUF_SIZE - 1, pdMS_TO_TICKS(100));
+        if (rx_bytes > 0) {
+            data[rx_bytes] = '\0';
+            ESP_LOGI(TAG, "UART RX (%d bytes): %s", rx_bytes, data);
+            
+            // Gọi callback xử lý dữ liệu cho cả tin nhắn SMS (+CMT) lẫn cuộc gọi (RING)
+            if (isr1 != NULL) {
+                isr1((char*)data);
+            }
+        }
+        vTaskDelay(pdMS_TO_TICKS(50));
+    }
+}
+
+void call_back_uart(void* f) {
+    isr1 = (func_ptr)f;
+}
+
+// Hàm khởi tạo module SIM tự động quét Baud & Power Cycle
+void module_sim(func_ptr func) {
+    isr1 = func;
+    init_uart_with_baud(115200);
+    SIM_reset();
+
+    bool detected = false;
+
+    // Thử đồng bộ AT ở 115200 Baud
+    for (int retry = 0; retry < 2; retry++) {
+        for (int i = 0; i < 5; i++) {
+            send_at_command("AT");
+            if (wait_for_ok(1500)) {
+                ESP_LOGI(TAG, "Sync successful at 115200 baud! SIM A7680C is ONLINE!");
+                detected = true;
+                break;
+            }
+            vTaskDelay(pdMS_TO_TICKS(500));
+        }
+
+        if (detected) break;
+
+        // Thử đổi sang 9600 Baud nếu 115200 chưa trả lời
+        ESP_LOGW(TAG, "Testing fallback to 9600 baud...");
+        init_uart_with_baud(9600);
+        for (int i = 0; i < 3; i++) {
+            send_at_command("AT");
+            if (wait_for_ok(1500)) {
+                ESP_LOGI(TAG, "Sync successful at 9600 baud! Setting back to 115200...");
+                send_at_command("AT+IPR=115200");
+                wait_for_ok(1000);
+                init_uart_with_baud(115200);
+                detected = true;
+                break;
+            }
+            vTaskDelay(pdMS_TO_TICKS(500));
+        }
+
+        if (detected) break;
+
+        // Nếu cả 2 baud đều chưa nhận, kích lại PWRKEY 1 lần nữa
+        ESP_LOGW(TAG, "Re-triggering SIM PWRKEY pulse...");
+        init_uart_with_baud(115200);
+        SIM_reset();
+    }
+
+    if (!detected) {
+        ESP_LOGE(TAG, "SIM A7680C failed to respond to AT!");
+        ESP_LOGE(TAG, "=> Vui lòng kiểm tra: 1) Thẻ SIM đã cắm chặt chưa; 2) Công tắc nguồn SIM trên mạch; 3) Nguồn cấp USB/Adaptor.");
+        return;
+    }
+
+    // Tắt Echo (ATE0)
+    send_at_command("ATE0");
+    wait_for_ok(2000);
+
+    // Kiểm tra SIM card
+    send_at_command("AT+CPIN?");
+    wait_for_ok(3000);
+
+    // Kiểm tra chất lượng sóng (CSQ)
+    send_at_command("AT+CSQ");
+    wait_for_ok(3000);
+
+    // Kiểm tra trạng thái đăng ký mạng
+    send_at_command("AT+CREG?");
+    wait_for_ok(3000);
+
+    // Tạo task lắng nghe UART RX
+    xTaskCreate(rx_task, "sim_rx_task", 4096, NULL, 5, NULL);
+}
+
+// Chờ phản hồi "+NETOPEN: 1" hoặc thành công từ module SIM
+int wait_for_netopen(uint32_t timeout_ms) {
+    uint8_t data[BUF_SIZE];
+    int length = 0;
+    uint32_t elapsed = 0;
+
+    while (elapsed < timeout_ms) {
+        int rx_bytes = uart_read_bytes(SIM_UART_NUM, data + length, BUF_SIZE - length - 1, pdMS_TO_TICKS(100));
+        if (rx_bytes > 0) {
+            length += rx_bytes;
+            data[length] = '\0';
+            ESP_LOGI(TAG, "SIM RX: %s", (char*)data);
+            if (strstr((char *)data, "+NETOPEN: 1") != NULL || 
+                strstr((char *)data, "+NETOPEN: 0,0") != NULL || 
+                strstr((char *)data, "already opened") != NULL) {
+                return 1;
+            }
+        }
+        elapsed += 100;
+    }
+    return 0;
+}
+
+// Gửi MQTT Telemetry qua sóng 4G SIM A7680C khi không có Wi-Fi
+bool send_mqtt_4g(const char *broker_ip, int port, const char *client_id, const char *topic, const char *payload) {
+    ESP_LOGI(TAG, "[4G-SIM] Attempting 4G MQTT Publish to %s:%d...", broker_ip, port);
+    
+    // Kiểm tra loại sóng 4G và nhà mạng
+    send_at_command("AT+CPSI?");
+    wait_for_ok(1000);
+
+    // 1. Đính kèm mạng 4G GPRS/LTE Data (CGATT=1)
+    send_at_command("AT+CGATT=1");
+    wait_for_ok(2000);
+
+    // 2. Cấu hình APN mạng 4G cho SIM Vinaphone (m3-world)
+    send_at_command("AT+CGDCONT=1,\"IP\",\"m3-world\"");
+    wait_for_ok(1500);
+
+    // 3. Mở kết nối mạng 4G Data (NETOPEN) nếu chưa mở
+    send_at_command("AT+NETOPEN?");
+    if (!wait_for_netopen(1500)) {
+        send_at_command("AT+NETOPEN");
+        wait_for_netopen(5000);
+    }
+    
+    // 4. Khởi tạo dịch vụ MQTT
+    send_at_command("AT+CMQTTSTART");
+    wait_for_ok(2000);
+    
+    // 5. Đặt Client ID (Cú pháp A7680C: AT+CMQTTACCQ=client_index, client_id, server_type)
+    char at_cmd[256];
+    snprintf(at_cmd, sizeof(at_cmd), "AT+CMQTTACCQ=0,\"%s\",0", client_id);
+    send_at_command(at_cmd);
+    wait_for_ok(2000);
+    
+    // 6. Kết nối tới Broker VPS (Cú pháp A7680C: AT+CMQTTCONNECT=client_index, server_uri, keep_alive, clean_session, username)
+    snprintf(at_cmd, sizeof(at_cmd), "AT+CMQTTCONNECT=0,\"tcp://%s:%d\",60,1,\"%s\"", broker_ip, port, client_id);
+    send_at_command(at_cmd);
+    if (!wait_for_ok(15000)) {
+        ESP_LOGE(TAG, "[4G-SIM] 4G MQTT Connect failed!");
+        return false;
+    }
+    
+    // 7. Đặt Topic
+    snprintf(at_cmd, sizeof(at_cmd), "AT+CMQTTTOPIC=0,%d", (int)strlen(topic));
+    send_at_command(at_cmd);
+    vTaskDelay(pdMS_TO_TICKS(300));
+    uart_write_bytes(SIM_UART_NUM, topic, strlen(topic));
+    wait_for_ok(2000);
+    
+    // 8. Đặt Payload (JSON)
+    snprintf(at_cmd, sizeof(at_cmd), "AT+CMQTTPAYLOAD=0,%d", (int)strlen(payload));
+    send_at_command(at_cmd);
+    vTaskDelay(pdMS_TO_TICKS(300));
+    uart_write_bytes(SIM_UART_NUM, payload, strlen(payload));
+    wait_for_ok(2000);
+    
+    // 9. Publish dữ liệu
+    send_at_command("AT+CMQTTPUB=0,1,60");
+    bool success = wait_for_ok(5000);
+    if (success) {
+        ESP_LOGI(TAG, "[4G-SIM] 4G MQTT Telemetry Published successfully!");
+    } else {
+        ESP_LOGE(TAG, "[4G-SIM] 4G MQTT Publish failed!");
+    }
+    
+    // 10. Ngắt kết nối MQTT để giải phóng tài nguyên SIM
+    send_at_command("AT+CMQTTDISC=0,120");
+    wait_for_ok(1000);
+    send_at_command("AT+CMQTTREL=0");
+    wait_for_ok(1000);
+    send_at_command("AT+CMQTTSTOP");
+    wait_for_ok(1000);
+
+    return success;
 }

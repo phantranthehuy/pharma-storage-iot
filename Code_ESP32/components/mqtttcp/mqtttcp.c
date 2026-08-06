@@ -48,6 +48,8 @@ subcribe_callback_t subcribe_callback = NULL;
 
 
 
+static bool s_mqtt_connected = false;
+
 static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_t event_id, void *event_data)
 {
     ESP_LOGD(TAG, "Event dispatched from event loop base=%s, event_id=%d", base, event_id);
@@ -57,26 +59,20 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
     switch ((esp_mqtt_event_id_t)event_id) {
     case MQTT_EVENT_CONNECTED:
         ESP_LOGI(TAG, "MQTT_EVENT_CONNECTED");
+        s_mqtt_connected = true;
         msg_id = esp_mqtt_client_publish(client, "/topic/qos1", "data_3", 0, 1, 0);
         ESP_LOGI(TAG, "sent publish successful, msg_id=%d", msg_id);
 
         msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/rpc/request/+", 0);
         ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
-
-        // msg_id = esp_mqtt_client_subscribe(client, "/topic/qos1", 1);
-        // ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
-
-        // msg_id = esp_mqtt_client_unsubscribe(client, "/topic/qos1");
-        // ESP_LOGI(TAG, "sent unsubscribe successful, msg_id=%d", msg_id);
         break;
     case MQTT_EVENT_DISCONNECTED:
         ESP_LOGI(TAG, "MQTT_EVENT_DISCONNECTED");
+        s_mqtt_connected = false;
         break;
 
     case MQTT_EVENT_SUBSCRIBED:
         ESP_LOGI(TAG, "MQTT_EVENT_SUBSCRIBED, msg_id=%d", event->msg_id);
-        // msg_id = esp_mqtt_client_publish(client, "/topic/qos0", "data", 0, 0, 0);
-        // ESP_LOGI(TAG, "sent publish successful, msg_id=%d", msg_id);
         break;
     case MQTT_EVENT_UNSUBSCRIBED:
         ESP_LOGI(TAG, "MQTT_EVENT_UNSUBSCRIBED, msg_id=%d", event->msg_id);
@@ -87,13 +83,11 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
     case MQTT_EVENT_DATA:
         ESP_LOGI(TAG, "MQTT_EVENT_DATA");
         printf("TOPIC=%.*s\r\n", event->topic_len, event->topic);
-        //printf("%.*s\r\n", event->data_len, event->data);
         char abc[40];
         snprintf(abc, sizeof(abc), "%.*s\r\n", event->data_len, event->data);
         printf("%s\n", abc);
         cJSON *json = cJSON_Parse(abc);
         if (json != NULL) {
-            
             cJSON *method_item = cJSON_GetObjectItem(json, "method");
             if (method_item != NULL && cJSON_IsString(method_item)) {
                 const char *method = method_item->valuestring;
@@ -108,16 +102,12 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
             cJSON_Delete(json);
             subcribe_callback(value,params);
         }
-
         break;
     case MQTT_EVENT_ERROR:
         ESP_LOGI(TAG, "MQTT_EVENT_ERROR");
+        s_mqtt_connected = false;
         if (event->error_handle->error_type == MQTT_ERROR_TYPE_TCP_TRANSPORT) {
-            // log_error_if_nonzero("reported from esp-tls", event->error_handle->esp_tls_last_esp_err);
-            // log_error_if_nonzero("reported from tls stack", event->error_handle->esp_tls_stack_err);
-            // log_error_if_nonzero("captured as transport's socket errno",  event->error_handle->esp_transport_sock_errno);
             ESP_LOGI(TAG, "Last errno string (%s)", strerror(event->error_handle->esp_transport_sock_errno));
-
         }
         break;
     default:
@@ -126,60 +116,49 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
     }
 }
 
-
-
-
 static void mqtt_app_start(char* mqtt_uri, int mqtt_port, char* mqtt_username)
 {
-    esp_mqtt_client_config_t mqtt_cfg = {
-    .broker.address.uri = mqtt_uri,
-    .broker.address.port = mqtt_port,  // Dùng port 1883 nếu không bảo mật, hoặc 8883 nếu bảo mật.
-    .credentials.username = mqtt_username  // Thay "your_access_token" với access token của thiết bị
-};
-#if CONFIG_BROKER_URL_FROM_STDIN
-    char line[128];
-
-    if (strcmp(mqtt_cfg.broker.address.uri, "FROM_STDIN") == 0) {
-        int count = 0;
-        printf("Please enter url of mqtt broker\n");
-        while (count < 128) {
-            int c = fgetc(stdin);
-            if (c == '\n') {
-                line[count] = '\0';
-                break;
-            } else if (c > 0 && c < 127) {
-                line[count] = c;
-                ++count;
-            }
-            vTaskDelay(10 / portTICK_PERIOD_MS);
-        }
-        mqtt_cfg.broker.address.uri = line;
-        printf("Broker url: %s\n", line);
-    } else {
-        ESP_LOGE(TAG, "Configuration mismatch: wrong broker url");
-        abort();
-    }
-#endif /* CONFIG_BROKER_URL_FROM_STDIN */
+    esp_mqtt_client_config_t mqtt_cfg = { 0 };
+    mqtt_cfg.broker.address.uri = mqtt_uri;
+    mqtt_cfg.credentials.username = mqtt_username;
 
     client = esp_mqtt_client_init(&mqtt_cfg);
-    /* The last argument may be used to pass data to the event handler, in this example mqtt_event_handler */
-    esp_mqtt_client_register_event(client, ESP_EVENT_ANY_ID, mqtt_event_handler, client);
-    esp_mqtt_client_start(client);
-}
-void mqtt_send_task(char* mqtt_topic, char* mqtt_message) {
-        int msg_id;
-            
-            printf("===========1==========\n");
-            printf("%s\n",mqtt_topic);
-            printf("%s\n",mqtt_message);
-            printf("===========1==========\n");
-            msg_id = esp_mqtt_client_publish(client, mqtt_topic, mqtt_message, 0, 1, 0);
-            ESP_LOGI(TAG, "Sent message with ID: %d", msg_id);
+    if (client != NULL) {
+        esp_mqtt_client_register_event(client, ESP_EVENT_ANY_ID, mqtt_event_handler, client);
+        esp_mqtt_client_start(client);
+        ESP_LOGI(TAG, "ESP MQTT Client Started Successfully!");
+    } else {
+        ESP_LOGE(TAG, "Failed to initialize ESP MQTT Client!");
     }
+}
+
+int mqtt_send_task(char* mqtt_topic, char* mqtt_message) {
+    if (client == NULL || !s_mqtt_connected) {
+        ESP_LOGW(TAG, "Wi-Fi MQTT Client is NOT CONNECTED. Cannot publish!");
+        return -1;
+    }
+    int msg_id;
+    printf("===========1==========\n");
+    printf("%s\n", mqtt_topic);
+    printf("%s\n", mqtt_message);
+    printf("===========1==========\n");
+    msg_id = esp_mqtt_client_publish(client, mqtt_topic, mqtt_message, 0, 1, 0);
+    ESP_LOGI(TAG, "Sent message with ID: %d", msg_id);
+    return msg_id;
+}
 
 void connect_mqtt(char* mqtt_uri, int mqtt_port, char* mqtt_username)
 {
     mqtt_app_start(mqtt_uri, mqtt_port, mqtt_username);
+}
+
+void stop_mqtt(void)
+{
+    if (client != NULL) {
+        esp_mqtt_client_stop(client);
+        s_mqtt_connected = false;
+        ESP_LOGI(TAG, "Wi-Fi MQTT Client Stopped.");
+    }
 }
 void subcribe_set_callback(void *cb){
     subcribe_callback = cb;
