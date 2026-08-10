@@ -30,8 +30,8 @@
 #define WIFI_PASS_2        ""  // Wifi công cộng (Open Network)
 
 // CẤU HÌNH MQTT CHO WEBSITE (AWS CLOUD VPS)
-#define SERVER_IP        "3.107.85.79"
-#define URI              "mqtt://3.107.85.79:1883"
+#define SERVER_IP        "13.237.117.137"
+#define URI              "mqtt://13.237.117.137:1883"
 #define PORT             1883
 #define USERNAME         "ESP32_DEVICE_01" // Tên thiết bị sẽ hiển thị trên Web
 #define TOPIC            "v1/devices/me/telemetry"
@@ -49,7 +49,7 @@
  #define WATER_THRESHOLD  1
  
  // Địa chỉ API Node.js Local
- #define WEB_SERVER_URL   "http://3.107.85.79:3000/api/sensor-data"
+ #define WEB_SERVER_URL   "http://13.237.117.137:3000/api/sensor-data"
  
  static const char *TAG = "esp32";
  extern const uint8_t cacert_pem_start[] asm("_binary_cacert_pem_start");
