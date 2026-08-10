@@ -30,8 +30,8 @@
 #define WIFI_PASS_2        ""  // Wifi công cộng (Open Network)
 
 // CẤU HÌNH MQTT CHO WEBSITE (AWS CLOUD VPS)
-#define SERVER_IP        "13.239.184.114"
-#define URI              "mqtt://13.239.184.114:1883"
+#define SERVER_IP        "3.107.85.79"
+#define URI              "mqtt://3.107.85.79:1883"
 #define PORT             1883
 #define USERNAME         "ESP32_DEVICE_01" // Tên thiết bị sẽ hiển thị trên Web
 #define TOPIC            "v1/devices/me/telemetry"
@@ -49,7 +49,7 @@
  #define WATER_THRESHOLD  1
  
  // Địa chỉ API Node.js Local
- #define WEB_SERVER_URL   "http://13.239.184.114:3000/api/sensor-data"
+ #define WEB_SERVER_URL   "http://3.107.85.79:3000/api/sensor-data"
  
  static const char *TAG = "esp32";
  extern const uint8_t cacert_pem_start[] asm("_binary_cacert_pem_start");
@@ -342,9 +342,9 @@ static esp_err_t http_post_telemetry(float temperature, float humidity, int wate
      //Khởi tạo module sim với callback process_mess
      module_sim(process_mess);
 
-     // Chờ 5 giây cho Module SIM A7680C đăng ký mạng viễn thông (+CREG: 0,1)
-     vTaskDelay(pdMS_TO_TICKS(5000));
-     send_sms(NUM_PHONE, "He thong ESP32 TDM2402 Test SMS 4G thanh cong!");
+     // Tin nhắn SMS test khi khởi động đã được tắt (Chỉ gửi SMS khi vượt ngưỡng nhiệt độ/độ ẩm)
+     // vTaskDelay(pdMS_TO_TICKS(5000));
+     // send_sms(NUM_PHONE, "He thong ESP32 TDM2402 Test SMS 4G thanh cong!");
  
      connect_wifi();
  

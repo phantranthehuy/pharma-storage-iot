@@ -80,6 +80,40 @@ int wait_for_ok(uint32_t timeout_ms) {
     return 0;
 }
 
+static bool s_sim_card_ready = false;
+
+bool is_sim_inserted(void) {
+    return s_sim_card_ready;
+}
+
+static bool check_sim_card_status(uint32_t timeout_ms) {
+    uint8_t data[BUF_SIZE];
+    int length = 0;
+    uint32_t elapsed = 0;
+    send_at_command("AT+CPIN?");
+    while (elapsed < timeout_ms) {
+        int rx_bytes = uart_read_bytes(SIM_UART_NUM, data + length, BUF_SIZE - length - 1, pdMS_TO_TICKS(100));
+        if (rx_bytes > 0) {
+            length += rx_bytes;
+            data[length] = '\0';
+            ESP_LOGI(TAG, "SIM RX: %s", (char*)data);
+            if (strstr((char *)data, "+CPIN: READY") != NULL) {
+                s_sim_card_ready = true;
+                ESP_LOGI(TAG, "✅ Physical SIM Card Detected & READY!");
+                return true;
+            }
+            if (strstr((char *)data, "not inserted") != NULL || strstr((char *)data, "ERROR") != NULL) {
+                s_sim_card_ready = false;
+                ESP_LOGE(TAG, "❌ KHÔNG PHÁT HIỆN THẺ SIM TRONG KHAY SIM A7680C!");
+                return false;
+            }
+        }
+        elapsed += 100;
+    }
+    s_sim_card_ready = false;
+    return false;
+}
+
 // Khởi tạo UART cho SIM A7680C
 void init_uart_with_baud(int baud_rate) {
     uart_config_t uart_config = {
@@ -105,6 +139,10 @@ void init_uart() {
 
 // Gửi tin nhắn SMS qua SIM A7680C (Có retry & flush UART đệm)
 void send_sms(const char *phone_number, const char *message) {
+    if (!s_sim_card_ready) {
+        ESP_LOGW(TAG, "Khay SIM trống (chưa cắm thẻ SIM). Bỏ qua gửi tin nhắn SMS.");
+        return;
+    }
     ESP_LOGI(TAG, "Starting SMS task to %s...", phone_number);
 
     // Cho modem xả sạch luồng dữ liệu UART vừa nhận (+CMT)
@@ -149,6 +187,10 @@ void send_sms(const char *phone_number, const char *message) {
 
 // Thực hiện cuộc gọi
 void make_call(const char *phone_number) {
+    if (!s_sim_card_ready) {
+        ESP_LOGW(TAG, "Khay SIM trống. Bỏ qua cuộc gọi.");
+        return;
+    }
     ESP_LOGI(TAG, "Initiating call to %s...", phone_number);
 
     char command[64];
@@ -189,73 +231,45 @@ void call_back_uart(void* f) {
     isr1 = (func_ptr)f;
 }
 
-// Hàm khởi tạo module SIM tự động quét Baud & Power Cycle
+// Hàm khởi tạo module SIM siêu tốc (Giữ 8s bật nguồn phần cứng, check AT siêu ngắn gọn)
 void module_sim(func_ptr func) {
     isr1 = func;
     init_uart_with_baud(115200);
+
+    // Giữ nguyên 8s bật nguồn phần cứng (IO15 LOW)
     SIM_reset();
 
     bool detected = false;
 
-    // Thử đồng bộ AT ở 115200 Baud
-    for (int retry = 0; retry < 2; retry++) {
-        for (int i = 0; i < 5; i++) {
-            send_at_command("AT");
-            if (wait_for_ok(1500)) {
-                ESP_LOGI(TAG, "Sync successful at 115200 baud! SIM A7680C is ONLINE!");
-                detected = true;
-                break;
-            }
-            vTaskDelay(pdMS_TO_TICKS(500));
+    // Check AT siêu tốc (thử tối đa 3 lần, timeout 300ms)
+    for (int i = 0; i < 3; i++) {
+        send_at_command("AT");
+        if (wait_for_ok(300)) {
+            ESP_LOGI(TAG, "SIM A7680C Hardware Module is ONLINE!");
+            detected = true;
+            break;
         }
-
-        if (detected) break;
-
-        // Thử đổi sang 9600 Baud nếu 115200 chưa trả lời
-        ESP_LOGW(TAG, "Testing fallback to 9600 baud...");
-        init_uart_with_baud(9600);
-        for (int i = 0; i < 3; i++) {
-            send_at_command("AT");
-            if (wait_for_ok(1500)) {
-                ESP_LOGI(TAG, "Sync successful at 9600 baud! Setting back to 115200...");
-                send_at_command("AT+IPR=115200");
-                wait_for_ok(1000);
-                init_uart_with_baud(115200);
-                detected = true;
-                break;
-            }
-            vTaskDelay(pdMS_TO_TICKS(500));
-        }
-
-        if (detected) break;
-
-        // Nếu cả 2 baud đều chưa nhận, kích lại PWRKEY 1 lần nữa
-        ESP_LOGW(TAG, "Re-triggering SIM PWRKEY pulse...");
-        init_uart_with_baud(115200);
-        SIM_reset();
+        vTaskDelay(pdMS_TO_TICKS(150));
     }
 
     if (!detected) {
-        ESP_LOGE(TAG, "SIM A7680C failed to respond to AT!");
-        ESP_LOGE(TAG, "=> Vui lòng kiểm tra: 1) Thẻ SIM đã cắm chặt chưa; 2) Công tắc nguồn SIM trên mạch; 3) Nguồn cấp USB/Adaptor.");
+        ESP_LOGE(TAG, "SIM A7680C not responding to AT!");
         return;
     }
 
-    // Tắt Echo (ATE0)
+    // Tắt Echo
     send_at_command("ATE0");
-    wait_for_ok(2000);
+    wait_for_ok(300);
 
-    // Kiểm tra SIM card
-    send_at_command("AT+CPIN?");
-    wait_for_ok(3000);
+    // Kiểm tra thẻ SIM có cắm trong khay SIM không
+    check_sim_card_status(500);
 
-    // Kiểm tra chất lượng sóng (CSQ)
-    send_at_command("AT+CSQ");
-    wait_for_ok(3000);
-
-    // Kiểm tra trạng thái đăng ký mạng
-    send_at_command("AT+CREG?");
-    wait_for_ok(3000);
+    if (s_sim_card_ready) {
+        send_at_command("AT+CSQ");
+        wait_for_ok(300);
+    } else {
+        ESP_LOGW(TAG, "⚠️ Phần cứng Module SIM hoạt động OK nhưng KHÔNG CÓ THẺ SIM trong khay.");
+    }
 
     // Tạo task lắng nghe UART RX
     xTaskCreate(rx_task, "sim_rx_task", 4096, NULL, 5, NULL);
@@ -286,6 +300,10 @@ int wait_for_netopen(uint32_t timeout_ms) {
 
 // Gửi MQTT Telemetry qua sóng 4G SIM A7680C khi không có Wi-Fi
 bool send_mqtt_4g(const char *broker_ip, int port, const char *client_id, const char *topic, const char *payload) {
+    if (!s_sim_card_ready) {
+        ESP_LOGW(TAG, "[4G-SIM] Khay SIM trống (chưa cắm thẻ SIM). Bỏ qua gửi 4G MQTT.");
+        return false;
+    }
     ESP_LOGI(TAG, "[4G-SIM] Attempting 4G MQTT Publish to %s:%d...", broker_ip, port);
     
     // Kiểm tra loại sóng 4G và nhà mạng
