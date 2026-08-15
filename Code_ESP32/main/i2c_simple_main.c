@@ -37,9 +37,9 @@
 #define TOPIC            "v1/devices/me/telemetry"
 
 // Email Configuration
-#define SENDER_EMAIL     "huy.phantgk@hcmut.edu.vn"
-#define SENDER_PASSWORD  "pifnydzcfpwkkzbs"
-#define RECIPIENT_EMAIL  "huy.phantgk@hcmut.edu.vn" // Gửi cho chính mình hoặc đổi người khác
+#define SENDER_EMAIL     "phantranthehuy@gmail.com"
+#define SENDER_PASSWORD  "bhwrzfnifhcoylng"
+#define RECIPIENT_EMAIL  "phantranthehuy@gmail.com" // Gửi cho chính mình hoặc đổi người khác
 
 #define NUM_PHONE        "+84359563407"
 #define EN               GPIO_NUM_2  // Đèn LED tích hợp trên mạch ESP32 (IO2)

@@ -38,7 +38,11 @@
      size_t out_len = 0;
      int ret = mbedtls_base64_encode((unsigned char *)output, output_size, &out_len,
                                       (const unsigned char *)input, strlen(input));
-     return (ret == 0) ? ESP_OK : ESP_FAIL;
+     if (ret == 0) {
+         output[out_len] = '\0';
+         return ESP_OK;
+     }
+     return ESP_FAIL;
  }
  
  static esp_err_t smtp_send(const char *data) {
@@ -122,32 +126,33 @@
  }
  
  static esp_err_t smtp_authenticate() {
-     char buf[512], encoded[128];
- 
-     smtp_send("EHLO esp32\r\n");
-     smtp_recv(buf, sizeof(buf));
+    char buf[512], encoded[256];
+
+    smtp_send("EHLO esp32\r\n");
+    smtp_recv(buf, sizeof(buf));
     ESP_LOGI(TAG, "EHLO resp: %s", buf);
 
-    smtp_send("AUTH LOGIN\r\n");
-    smtp_recv(buf, sizeof(buf));
-    ESP_LOGI(TAG, "AUTH LOGIN resp: %s", buf);
+    // Dùng AUTH PLAIN (Gửi cả Username & Password trong 1 bước duy nhất chống trễ mạng)
+    char plain_buf[256];
+    int user_len = strlen(client.config.username);
+    int pass_len = strlen(client.config.password);
+    
+    plain_buf[0] = '\0';
+    memcpy(plain_buf + 1, client.config.username, user_len);
+    plain_buf[1 + user_len] = '\0';
+    memcpy(plain_buf + 1 + user_len + 1, client.config.password, pass_len);
+    int plain_len = 1 + user_len + 1 + pass_len;
 
-    if (strncmp(buf, "334", 3) != 0) {
-        ESP_LOGE(TAG, "Auth Login failed (not 334)");
-        return ESP_FAIL;
-    }
+    size_t out_len = 0;
+    mbedtls_base64_encode((unsigned char *)encoded, sizeof(encoded), &out_len,
+                           (const unsigned char *)plain_buf, plain_len);
+    encoded[out_len] = '\0';
 
-    smtp_base64_encode(client.config.username, encoded, sizeof(encoded));
-    strcat(encoded, "\r\n");
-    smtp_send(encoded);
+    char auth_cmd[512];
+    snprintf(auth_cmd, sizeof(auth_cmd), "AUTH PLAIN %s\r\n", encoded);
+    smtp_send(auth_cmd);
     smtp_recv(buf, sizeof(buf));
-    ESP_LOGI(TAG, "User resp: %s", buf);
-
-    smtp_base64_encode(client.config.password, encoded, sizeof(encoded));
-    strcat(encoded, "\r\n");
-    smtp_send(encoded);
-    smtp_recv(buf, sizeof(buf));
-    ESP_LOGI(TAG, "Pass resp: %s", buf);
+    ESP_LOGI(TAG, "AUTH PLAIN resp: %s", buf);
 
     return smtp_check_response(buf, "235") ? ESP_OK : ESP_FAIL;
 }
