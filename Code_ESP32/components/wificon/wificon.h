@@ -24,6 +24,7 @@ esp_err_t save_wifi_credentials(const char *priv_ssid, const char *priv_pass,
 esp_err_t start_ble_provisioning(void);
 void run_startup_ble_window(int initial_seconds);
 esp_err_t connect_wifi_smart(bool *is_wifi_online);
+esp_err_t try_reconnect_wifi(void);
 bool is_wifi_connected_status(void);
 
 #endif

@@ -303,12 +303,43 @@ esp_err_t tutorial_connect(const char* wifi_ssid, const char* wifi_password)
     esp_wifi_start();
 
     EventBits_t bits = xEventGroupWaitBits(s_wifi_event_group, WIFI_CONNECTED_BIT | WIFI_FAIL_BIT,
-        pdFALSE, pdFALSE, portMAX_DELAY);
+        pdFALSE, pdFALSE, pdMS_TO_TICKS(10000));
 
     if (bits & WIFI_CONNECTED_BIT) {
         return ESP_OK;
     }
 
+    return ESP_FAIL;
+}
+
+// Hàm cố gắng tái kết nối Wi-Fi (Private -> Public) khi thiết bị đang chạy ở chế độ 4G SIM Fallback
+esp_err_t try_reconnect_wifi(void)
+{
+    char priv_ssid[32] = {0};
+    char priv_pass[64] = {0};
+    char pub_ssid[32]  = {0};
+    char pub_pass[64]  = {0};
+
+    load_wifi_credentials(priv_ssid, sizeof(priv_ssid), priv_pass, sizeof(priv_pass),
+                          pub_ssid, sizeof(pub_ssid), pub_pass, sizeof(pub_pass));
+
+    ESP_LOGI(TAG, "[Wi-Fi Reconnect] Attempting background Wi-Fi reconnect to Primary (%s)...", priv_ssid);
+    if (tutorial_connect(priv_ssid, priv_pass) == ESP_OK) {
+        ESP_LOGI(TAG, "SUCCESS! Reconnected to Primary Wi-Fi (%s).", priv_ssid);
+        s_is_wifi_connected = true;
+        return ESP_OK;
+    }
+
+    ESP_LOGW(TAG, "[Wi-Fi Reconnect] Primary Wi-Fi failed. Attempting Secondary (%s)...", pub_ssid);
+    if (tutorial_connect(pub_ssid, pub_pass) == ESP_OK) {
+        ESP_LOGI(TAG, "SUCCESS! Reconnected to Secondary Wi-Fi (%s).", pub_ssid);
+        s_is_wifi_connected = true;
+        return ESP_OK;
+    }
+
+    ESP_LOGW(TAG, "[Wi-Fi Reconnect] Reconnection failed. Staying on 4G SIM Fallback Mode.");
+    esp_wifi_stop();
+    s_is_wifi_connected = false;
     return ESP_FAIL;
 }
 

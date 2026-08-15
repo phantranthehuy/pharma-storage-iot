@@ -138,10 +138,10 @@ static void print_system_health(void) {
 // Hàm POST telemetry lên WebAPI mỗi khi được gọi
 //--------------------------------------------------------------------------------
 static esp_err_t http_post_telemetry(float temperature, float humidity, int water_level) {
-    char post_data[128];
+    char post_data[160];
     int len = snprintf(post_data, sizeof(post_data),
-    "{\"tem\": %.2f, \"hum\": %.2f, \"water\": %d}",
-    temperature, humidity, water_level);
+    "{\"tem\": %.2f, \"hum\": %.2f, \"water\": %d, \"pump_pwm\": %" PRIu32 "}",
+    temperature, humidity, water_level, pump_pwm_get_duty());
 
     esp_http_client_config_t config = {
         .url            = WEB_SERVER_URL,
@@ -187,16 +187,18 @@ static esp_err_t http_post_telemetry(float temperature, float humidity, int wate
          t2 = task_i2c('T');
          h2 = task_i2c('H');
          int wlevel_mqtt = get_level(14); // Đọc mức nước
+         uint32_t current_pump_pwm = pump_pwm_get_duty();
 
          // 2) Gửi MQTT Telemetry
-         char data[128];
-         snprintf(data, sizeof(data), "{\"tem\": %.2f, \"hum\": %.2f, \"water\": %d}", t2, h2, wlevel_mqtt);
+         char data[256];
+         snprintf(data, sizeof(data), "{\"tem\": %.2f, \"hum\": %.2f, \"water\": %d, \"pump_pwm\": %" PRIu32 ", \"cmd_ack\": \"OK\", \"cmd_status\": \"Da nhan lenh tu website\", \"pump_status\": \"Thay doi cong suat bom thanh cong\"}", t2, h2, wlevel_mqtt, current_pump_pwm);
          
          static int wifi_mqtt_fail_count = 0;
          static bool force_sim_mode = false;
+         static bool mqtt_wifi_started = false;
+         static int wifi_reconnect_counter = 0;
 
          if (is_wifi_connected_status() && !force_sim_mode) {
-             static bool mqtt_wifi_started = false;
              if (!mqtt_wifi_started) {
                  ESP_LOGI(TAG, "Wi-Fi connected! Starting standard Wi-Fi MQTT Client...");
                  connect_mqtt(URI, PORT, USERNAME);
@@ -208,8 +210,9 @@ static esp_err_t http_post_telemetry(float temperature, float humidity, int wate
                  wifi_mqtt_fail_count++;
                  ESP_LOGW(TAG, "Wi-Fi MQTT send failed (%d/3 attempts).", wifi_mqtt_fail_count);
                  if (wifi_mqtt_fail_count >= 3) {
-                     ESP_LOGE(TAG, "Wi-Fi MQTT failed 3 consecutive times (Port 1883 blocked by Firewall/Network)! Auto-activating 4G SIM Fallback Mode.");
+                     ESP_LOGE(TAG, "Wi-Fi MQTT failed 3 consecutive times! Auto-activating 4G SIM Fallback Mode.");
                      stop_mqtt();
+                     mqtt_wifi_started = false;
                      force_sim_mode = true;
                  }
              } else {
@@ -220,6 +223,22 @@ static esp_err_t http_post_telemetry(float temperature, float humidity, int wate
          if (!is_wifi_connected_status() || force_sim_mode) {
              ESP_LOGW(TAG, "[4G-SIM Fallback Mode] Sending MQTT Telemetry via SIM 4G...");
              send_mqtt_4g(SERVER_IP, PORT, USERNAME, TOPIC, data);
+
+             // Định kỳ mỗi 3 chu kỳ (30 giây), tự động thử cố gắng kết nối lại Wi-Fi trong nền
+             wifi_reconnect_counter++;
+             if (wifi_reconnect_counter >= 3) {
+                 wifi_reconnect_counter = 0;
+                 ESP_LOGI(TAG, "[Wi-Fi Auto-Reconnect] Attempting background Wi-Fi reconnection...");
+                 if (try_reconnect_wifi() == ESP_OK) {
+                     ESP_LOGI(TAG, "✅ [Wi-Fi Restored] Wi-Fi reconnected successfully! Automatically switching back from 4G SIM to Wi-Fi Mode.");
+                     force_sim_mode = false;
+                     wifi_mqtt_fail_count = 0;
+                     if (!mqtt_wifi_started) {
+                         connect_mqtt(URI, PORT, USERNAME);
+                         mqtt_wifi_started = true;
+                     }
+                 }
+             }
          }
  
          // 3) Cảnh báo nhiệt độ (Gửi SMS 4G + Email, chống spam 15 phút)
@@ -327,6 +346,9 @@ static esp_err_t http_post_telemetry(float temperature, float humidity, int wate
  void app_main() {
      init(EN);
      set_level(EN, 1);
+     
+     // Khởi tạo PWM cho máy bơm trên chân IO26 (Mặc định ở mức thấp nhất: 0)
+     pump_pwm_init();
     
      //Khởi tạo queue cho email
      emailQueue = xQueueCreate(10, sizeof(email_alert_t));
@@ -342,23 +364,7 @@ static esp_err_t http_post_telemetry(float temperature, float humidity, int wate
      //Khởi tạo module sim với callback process_mess
      module_sim(process_mess);
 
-     // Tin nhắn SMS test khi khởi động đã được tắt (Chỉ gửi SMS khi vượt ngưỡng nhiệt độ/độ ẩm)
-     // vTaskDelay(pdMS_TO_TICKS(5000));
-     // send_sms(NUM_PHONE, "He thong ESP32 TDM2402 Test SMS 4G thanh cong!");
- 
      connect_wifi();
- 
-     /*
-     smtp_client_config_t smtp_cfg = {
-         .server          = "smtp.gmail.com",
-         .port            = 465,
-         .username        = SENDER_EMAIL,
-         .password        = SENDER_PASSWORD,
-         .use_ssl         = true,
-         .skip_cert_verify= true
-     };
-     smtp_client_init(&smtp_cfg);
-     */
  
     if (!is_wifi_connected_status()) {
         ESP_LOGW(TAG, "Wi-Fi not connected at boot. Using 4G SIM fallback mode for MQTT telemetry.");

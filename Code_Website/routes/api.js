@@ -25,6 +25,65 @@ router.delete('/sensors/:id', SensorController.delete);
 router.get('/data', ReadingController.getRecent);
 router.post('/data', ReadingController.create);
 
+// Pump PWM Control endpoint (/api/pump/control)
+router.post('/pump/control', (req, res) => {
+    try {
+        let duty = parseInt(req.body.duty);
+        if (isNaN(duty)) {
+            if (req.body.percent !== undefined) {
+                const percent = Math.max(0, Math.min(100, parseFloat(req.body.percent)));
+                duty = Math.round((percent * 255) / 100);
+            } else if (req.body.params !== undefined) {
+                duty = parseInt(req.body.params);
+            } else if (req.body.pwm !== undefined) {
+                duty = parseInt(req.body.pwm);
+            }
+        }
+
+        if (isNaN(duty)) {
+            return res.status(400).json({ success: false, error: 'Giá trị công suất PWM không hợp lệ (cần từ 0 đến 255)' });
+        }
+
+        duty = Math.max(0, Math.min(255, duty));
+        const percent = Math.round((duty * 100) / 255);
+
+        const payloadStr = JSON.stringify({
+            method: 'setPumpPwm',
+            params: duty,
+            pump_pwm: duty,
+            timestamp: new Date().toISOString()
+        });
+
+        // Broadcast qua MQTT Server
+        const startMqttServer = require('../services/mqttServer');
+        if (startMqttServer.publishMessage) {
+            startMqttServer.publishMessage('v1/devices/me/rpc/request/1', payloadStr);
+            startMqttServer.publishMessage('v1/devices/me/pump', payloadStr);
+        }
+
+        // Notify Web Clients qua Socket.IO
+        if (req.io) {
+            req.io.emit('pumpCommandSent', {
+                duty: duty,
+                percent: percent,
+                status: 'SENT',
+                message: `Đã phát gói tin MQTT tới ESP32: [setPwm=${duty} (${percent}%)]`,
+                timestamp: new Date().toISOString()
+            });
+        }
+
+        res.json({
+            success: true,
+            duty: duty,
+            percent: percent,
+            message: `Đã truyền thành công gói tin điều khiển máy bơm PWM (${duty}/255) tới ESP32!`
+        });
+    } catch (error) {
+        console.error('Error in /api/pump/control:', error);
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
 // ESP32 HTTP POST Telemetry endpoint (/api/sensor-data)
 router.post('/sensor-data', async (req, res) => {
     try {
@@ -50,6 +109,18 @@ router.post('/sensor-data', async (req, res) => {
 
         if (req.io && savedReadings.length > 0) {
             req.io.emit('sensorData', payload);
+        }
+
+        if (payload.pump_pwm !== undefined || payload.cmd_ack || payload.cmd_status || payload.pump_status) {
+            if (req.io) {
+                req.io.emit('pumpStatusUpdate', {
+                    pump_pwm: payload.pump_pwm !== undefined ? parseFloat(payload.pump_pwm) : 0,
+                    cmd_ack: payload.cmd_ack || 'OK',
+                    cmd_status: payload.cmd_status || 'Đã nhận lệnh từ website',
+                    pump_status: payload.pump_status || 'Đã thay đổi công suất bơm thành công',
+                    timestamp: new Date().toISOString()
+                });
+            }
         }
 
         res.json({ success: true, count: savedReadings.length });

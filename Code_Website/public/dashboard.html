@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
@@ -162,6 +162,94 @@
                             <div class="stat-content">
                                 <h3>Dữ liệu ghi nhận</h3>
                                 <p class="stat-value" id="totalData">0</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section Điều khiển & Giám sát Máy bơm PWM (IO26) -->
+                <section class="panel-card pump-control-section" style="margin-bottom: 24px;">
+                    <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 16px;">
+                        <h2 style="font-size: 1.25rem; font-weight: 700; color: #0f172a; margin: 0; display: flex; align-items: center; gap: 8px;">
+                            ⚡ Điều Khiển & Giám Sát Máy Bơm PWM (Chân IO26)
+                        </h2>
+                        <span class="badge badge-success" id="pumpConnBadge" style="background: #dcfce7; color: #166534; padding: 6px 12px; border-radius: 20px; font-weight: 600; font-size: 0.85rem;">
+                            ● Kết Nối MQTT Sẵn Sàng
+                        </span>
+                    </div>
+
+                    <div class="pump-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+                        <!-- Cột 1: Gửi lệnh PWM từ Website xuống ESP32 -->
+                        <div class="pump-card-box" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                            <h3 style="font-size: 1.05rem; margin-top: 0; margin-bottom: 14px; color: #1e293b; display: flex; align-items: center; gap: 8px;">
+                                📤 Gửi Gói Tin Điều Khiển Về ESP32
+                            </h3>
+                            
+                            <div style="margin-bottom: 16px;">
+                                <div style="display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 8px; color: #475569; font-size: 0.9rem;">
+                                    <span>Công suất PWM (0 - 255):</span>
+                                    <span id="pumpSliderLabel" style="color: #2563eb; font-weight: 700;">0 / 255 (0%)</span>
+                                </div>
+                                <input type="range" id="pumpPwmSlider" min="0" max="255" value="0" step="1" 
+                                       style="width: 100%; height: 8px; border-radius: 4px; accent-color: #2563eb; cursor: pointer;"
+                                       oninput="updatePumpSliderLabel(this.value)">
+                            </div>
+
+                            <!-- Mức nhanh preset -->
+                            <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px;">
+                                <button type="button" class="btn btn-sm btn-secondary" onclick="setPumpPreset(0)" style="padding: 6px 12px; font-size: 0.82rem;">Tắt (0%)</button>
+                                <button type="button" class="btn btn-sm btn-secondary" onclick="setPumpPreset(64)" style="padding: 6px 12px; font-size: 0.82rem;">25%</button>
+                                <button type="button" class="btn btn-sm btn-secondary" onclick="setPumpPreset(128)" style="padding: 6px 12px; font-size: 0.82rem;">50%</button>
+                                <button type="button" class="btn btn-sm btn-secondary" onclick="setPumpPreset(191)" style="padding: 6px 12px; font-size: 0.82rem;">75%</button>
+                                <button type="button" class="btn btn-sm btn-secondary" onclick="setPumpPreset(255)" style="padding: 6px 12px; font-size: 0.82rem;">100% (Max)</button>
+                            </div>
+
+                            <button type="button" class="btn btn-primary" id="btnSendPumpCmd" onclick="sendPumpCommand()" style="width: 100%; justify-content: center; padding: 12px; font-weight: 700; border-radius: 8px;">
+                                🚀 Gửi Lệnh MQTT Về ESP32
+                            </button>
+
+                            <div id="pumpCmdLog" style="margin-top: 14px; font-size: 0.85rem; color: #64748b; background: #f8fafc; padding: 10px 12px; border-radius: 6px; border: 1px dashed #cbd5e1; min-height: 42px; display: flex; align-items: center;">
+                                ℹ️ Nhấn "Gửi Lệnh MQTT" để truyền gói tin điều khiển xuống chân IO26 của ESP32.
+                            </div>
+                        </div>
+
+                        <!-- Cột 2: Trạng thái phản hồi từ ESP32 -->
+                        <div class="pump-card-box" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+                            <h3 style="font-size: 1.05rem; margin-top: 0; margin-bottom: 14px; color: #1e293b; display: flex; align-items: center; gap: 8px;">
+                                📥 Trạng Thái Phản Hồi Từ ESP32 (Real-time)
+                            </h3>
+
+                            <div style="display: flex; flex-direction: column; gap: 12px;">
+                                <!-- 1. Tình trạng bơm hiện tại -->
+                                <div style="background: #f8fafc; padding: 12px 16px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                                    <div style="font-size: 0.82rem; font-weight: 600; color: #64748b; margin-bottom: 6px;">1. Tình trạng bơm hiện tại:</div>
+                                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                                        <span id="pumpCurrentVal" style="font-size: 1.25rem; font-weight: 800; color: #0f172a;">0 / 255 (0%)</span>
+                                        <span id="pumpStateBadge" style="background: #e2e8f0; color: #475569; padding: 4px 10px; border-radius: 12px; font-weight: 600; font-size: 0.8rem;">Đang Tắt</span>
+                                    </div>
+                                    <div style="width: 100%; height: 8px; background: #e2e8f0; border-radius: 4px; margin-top: 8px; overflow: hidden;">
+                                        <div id="pumpProgressBar" style="width: 0%; height: 100%; background: linear-gradient(90deg, #3b82f6, #06b6d4); transition: width 0.4s ease;"></div>
+                                    </div>
+                                </div>
+
+                                <!-- 2. Tình trạng đã nhận lệnh từ website xuống chưa -->
+                                <div style="background: #f8fafc; padding: 12px 16px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                                    <div style="font-size: 0.82rem; font-weight: 600; color: #64748b; margin-bottom: 4px;">2. Tình trạng đã nhận lệnh từ Website:</div>
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <span id="pumpAckIcon" style="font-size: 1.1rem;">⏳</span>
+                                        <span id="pumpAckStatus" style="font-weight: 600; color: #334155; font-size: 0.9rem;">Chưa có lệnh mới / Đang chờ phản hồi...</span>
+                                    </div>
+                                    <div id="pumpAckTime" style="font-size: 0.75rem; color: #94a3b8; margin-top: 2px;">Thời gian phản hồi: --</div>
+                                </div>
+
+                                <!-- 3. Tình trạng đã thay đổi thành công công suất/mực nước bơm chưa -->
+                                <div style="background: #f8fafc; padding: 12px 16px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                                    <div style="font-size: 0.82rem; font-weight: 600; color: #64748b; margin-bottom: 4px;">3. Tình trạng đổi công suất bơm:</div>
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <span id="pumpChangeIcon" style="font-size: 1.1rem;">✔️</span>
+                                        <span id="pumpChangeStatus" style="font-weight: 600; color: #16a34a; font-size: 0.9rem;">Máy bơm hoạt động bình thường ở mức 0%</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>

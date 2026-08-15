@@ -25,7 +25,10 @@ const METRIC_MAPPING = {
     'IAQ': { type: 'IAQ', unit: 'index' }
 };
 
+let aedesInstance = null;
+
 function startMqttServer(io) {
+    aedesInstance = aedes;
     const server = net.createServer(aedes.handle);
 
     server.listen(MQTT_PORT, '0.0.0.0', function () {
@@ -74,6 +77,7 @@ function startMqttServer(io) {
                 const savedReadings = [];
 
                 for (const [key, rawValue] of Object.entries(data)) {
+                    if (['cmd_ack', 'cmd_status', 'pump_status'].includes(key)) continue;
                     const mapped = METRIC_MAPPING[key] || { type: key.toUpperCase(), unit: '' };
                     const value = parseFloat(rawValue);
 
@@ -102,6 +106,19 @@ function startMqttServer(io) {
                     io.emit('deviceUpdated');
                 }
 
+                // Phát sự kiện cập nhật trạng thái Máy Bơm tới Dashboard
+                if (data.pump_pwm !== undefined || data.cmd_ack || data.cmd_status || data.pump_status) {
+                    if (io) {
+                        io.emit('pumpStatusUpdate', {
+                            pump_pwm: data.pump_pwm !== undefined ? parseFloat(data.pump_pwm) : 0,
+                            cmd_ack: data.cmd_ack || 'OK',
+                            cmd_status: data.cmd_status || 'Đã nhận lệnh từ website',
+                            pump_status: data.pump_status || 'Đã thay đổi công suất bơm thành công',
+                            timestamp: new Date().toISOString()
+                        });
+                    }
+                }
+
             } catch (e) {
                 console.error('Error processing MQTT message:', e.message);
             }
@@ -121,4 +138,22 @@ function startMqttServer(io) {
     }, 10000);
 }
 
+function publishMessage(topic, payloadStr) {
+    if (aedesInstance) {
+        aedesInstance.publish({
+            topic: topic,
+            payload: payloadStr,
+            qos: 0,
+            retain: false
+        }, (err) => {
+            if (err) console.error('Error publishing MQTT packet:', err);
+            else console.log(`\x1b[35m[MQTT Server] Published packet to ${topic}:\x1b[0m`, payloadStr);
+        });
+    } else {
+        console.warn('[MQTT Server] Aedes instance not initialized yet!');
+    }
+}
+
 module.exports = startMqttServer;
+module.exports.publishMessage = publishMessage;
+

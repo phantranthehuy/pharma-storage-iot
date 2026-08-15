@@ -24,6 +24,7 @@
 
 #include "wificon.h"
 #include "mqtttcp.h"
+#include "output.h"
 #include "cJSON.h"
 
 int value;
@@ -35,18 +36,6 @@ const char payload[20];
 static const char *TAG = "MQTT_EXAMPLE";
 static esp_mqtt_client_handle_t client ;
 subcribe_callback_t subcribe_callback = NULL;
-/*
- * @brief Event handler registered to receive MQTT events
- *
- *  This function is called by the MQTT client event loop.
- *
- * @param handler_args user data registered to the event.
- * @param base Event base for the handler(always MQTT Base in this example).
- * @param event_id The id for the received event.
- * @param event_data The data for the event, esp_mqtt_event_handle_t.
- */
-
-
 
 static bool s_mqtt_connected = false;
 
@@ -64,7 +53,13 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         ESP_LOGI(TAG, "sent publish successful, msg_id=%d", msg_id);
 
         msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/rpc/request/+", 0);
-        ESP_LOGI(TAG, "sent subscribe successful, msg_id=%d", msg_id);
+        ESP_LOGI(TAG, "Subscribed to RPC request topic: v1/devices/me/rpc/request/+, msg_id=%d", msg_id);
+
+        msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/attributes", 0);
+        ESP_LOGI(TAG, "Subscribed to Attributes topic: v1/devices/me/attributes, msg_id=%d", msg_id);
+
+        msg_id = esp_mqtt_client_subscribe(client, "v1/devices/me/pump", 0);
+        ESP_LOGI(TAG, "Subscribed to Pump topic: v1/devices/me/pump, msg_id=%d", msg_id);
         break;
     case MQTT_EVENT_DISCONNECTED:
         ESP_LOGI(TAG, "MQTT_EVENT_DISCONNECTED");
@@ -81,26 +76,82 @@ static void mqtt_event_handler(void *handler_args, esp_event_base_t base, int32_
         ESP_LOGI(TAG, "MQTT_EVENT_PUBLISHED, msg_id=%d", event->msg_id);
         break;
     case MQTT_EVENT_DATA:
-        ESP_LOGI(TAG, "MQTT_EVENT_DATA");
-        printf("TOPIC=%.*s\r\n", event->topic_len, event->topic);
-        char abc[40];
-        snprintf(abc, sizeof(abc), "%.*s\r\n", event->data_len, event->data);
-        printf("%s\n", abc);
-        cJSON *json = cJSON_Parse(abc);
+        ESP_LOGI(TAG, "MQTT_EVENT_DATA received");
+        ESP_LOGI(TAG, "TOPIC=%.*s", event->topic_len, event->topic);
+        ESP_LOGI(TAG, "DATA=%.*s", event->data_len, event->data);
+
+        char buf[256];
+        int len = (event->data_len < (sizeof(buf) - 1)) ? event->data_len : (sizeof(buf) - 1);
+        memcpy(buf, event->data, len);
+        buf[len] = '\0';
+
+        int target_duty = -1;
+
+        cJSON *json = cJSON_Parse(buf);
         if (json != NULL) {
-            cJSON *method_item = cJSON_GetObjectItem(json, "method");
-            if (method_item != NULL && cJSON_IsString(method_item)) {
-                const char *method = method_item->valuestring;
-                value = atoi(method); 
-                ESP_LOGI("JSON", "Method: %d", value);
-            }
+            // 1. Dạng ThingsBoard RPC: {"method": "setPumpPwm", "params": 150} hoặc {"method": "150", "params": true}
             cJSON *params_item = cJSON_GetObjectItem(json, "params");
-            if (params_item != NULL && cJSON_IsBool(params_item)) {
-                params = cJSON_IsTrue(params_item);
-                ESP_LOGI("JSON", "Params: %d", params);
+            cJSON *method_item = cJSON_GetObjectItem(json, "method");
+
+            if (params_item != NULL) {
+                if (cJSON_IsNumber(params_item)) {
+                    target_duty = params_item->valueint;
+                } else if (cJSON_IsBool(params_item)) {
+                    target_duty = cJSON_IsTrue(params_item) ? 255 : 0;
+                } else if (cJSON_IsString(params_item) && params_item->valuestring != NULL) {
+                    target_duty = atoi(params_item->valuestring);
+                }
             }
+
+            if (target_duty < 0 && method_item != NULL) {
+                if (cJSON_IsNumber(method_item)) {
+                    target_duty = method_item->valueint;
+                } else if (cJSON_IsString(method_item) && method_item->valuestring != NULL) {
+                    // Nếu method truyền trực tiếp con số dạng chuỗi "150"
+                    target_duty = atoi(method_item->valuestring);
+                }
+            }
+
+            // 2. Dạng Key-Value JSON: {"pump_pwm": 150}, {"pump": 100}, {"pwm": 128}, {"duty": 200}
+            if (target_duty < 0) {
+                cJSON *pwm_item = cJSON_GetObjectItem(json, "pump_pwm");
+                if (!pwm_item) pwm_item = cJSON_GetObjectItem(json, "pwm");
+                if (!pwm_item) pwm_item = cJSON_GetObjectItem(json, "pump");
+                if (!pwm_item) pwm_item = cJSON_GetObjectItem(json, "duty");
+
+                if (pwm_item != NULL) {
+                    if (cJSON_IsNumber(pwm_item)) {
+                        target_duty = pwm_item->valueint;
+                    } else if (cJSON_IsBool(pwm_item)) {
+                        target_duty = cJSON_IsTrue(pwm_item) ? 255 : 0;
+                    } else if (cJSON_IsString(pwm_item) && pwm_item->valuestring != NULL) {
+                        target_duty = atoi(pwm_item->valuestring);
+                    }
+                }
+            }
+
             cJSON_Delete(json);
-            subcribe_callback(value,params);
+        } else {
+            // 3. Chuỗi thuần túy dạng "150" hoặc "0"
+            if (len > 0) {
+                target_duty = atoi(buf);
+            }
+        }
+
+        if (target_duty >= 0) {
+            ESP_LOGI(TAG, ">>> Controlled Pump PWM via MQTT: %d / 255 <<<", target_duty);
+            pump_pwm_set_duty((uint32_t)target_duty);
+
+            // Gửi ngay gói tin phản hồi ACK lên Web để báo đã nhận lệnh và thay đổi thành công
+            char ack_payload[256];
+            snprintf(ack_payload, sizeof(ack_payload),
+                "{\"pump_pwm\": %d, \"cmd_ack\": \"OK\", \"cmd_status\": \"Da nhan lenh tu website\", \"pump_status\": \"Thay doi cong suat bom thanh cong\"}",
+                target_duty);
+            esp_mqtt_client_publish(client, "v1/devices/me/telemetry", ack_payload, 0, 1, 0);
+
+            if (subcribe_callback != NULL) {
+                subcribe_callback(target_duty, target_duty > 0);
+            }
         }
         break;
     case MQTT_EVENT_ERROR:

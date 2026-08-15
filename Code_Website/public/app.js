@@ -341,6 +341,21 @@ function setupWebSocket() {
         handleSensorData(data);
     });
 
+    socket.on('pumpStatusUpdate', (data) => {
+        console.log('Received pumpStatusUpdate:', data);
+        if (typeof updatePumpUIFromMQTT === 'function') {
+            updatePumpUIFromMQTT(data);
+        }
+    });
+
+    socket.on('pumpCommandSent', (data) => {
+        console.log('Received pumpCommandSent:', data);
+        const logEl = document.getElementById('pumpCmdLog');
+        if (logEl) {
+            logEl.innerHTML = `<span style="color: #2563eb; font-weight: 600;">📤 [${new Date(data.timestamp).toLocaleTimeString()}]</span> ${data.message}`;
+        }
+    });
+
     socket.on('error', (error) => {
         console.error('Socket error:', error);
         showNotification('Lỗi kết nối: ' + error, 'error');
@@ -1283,6 +1298,146 @@ function setupAlertsPanel() {
     }
 }
 
+// ==================== PUMP CONTROL FUNCTIONS ====================
+
+function updatePumpSliderLabel(val) {
+    const label = document.getElementById('pumpSliderLabel');
+    if (label) {
+        const percent = Math.round((val * 100) / 255);
+        label.textContent = `${val} / 255 (${percent}%)`;
+    }
+}
+
+function setPumpPreset(val) {
+    const slider = document.getElementById('pumpPwmSlider');
+    if (slider) {
+        slider.value = val;
+        updatePumpSliderLabel(val);
+    }
+}
+
+async function sendPumpCommand() {
+    const slider = document.getElementById('pumpPwmSlider');
+    const btn = document.getElementById('btnSendPumpCmd');
+    const logEl = document.getElementById('pumpCmdLog');
+    if (!slider || !btn) return;
+
+    const duty = parseInt(slider.value);
+    const percent = Math.round((duty * 100) / 255);
+    btn.disabled = true;
+    btn.textContent = '⏳ Đang truyền gói tin...';
+
+    if (logEl) {
+        logEl.innerHTML = `<span style="color: #ea580c; font-weight: 600;">⏳ Đang gửi gói tin MQTT [setPwm=${duty} (${percent}%)] tới ESP32...</span>`;
+    }
+
+    try {
+        const response = await fetch('/api/pump/control', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ duty: duty })
+        });
+        const result = await response.json();
+
+        if (result.success) {
+            if (logEl) {
+                logEl.innerHTML = `<span style="color: #16a34a; font-weight: 600;">✅ [Đã gửi gói tin]</span> ${result.message}`;
+            }
+            showNotification(`Đã truyền gói tin PWM=${duty} (${percent}%) xuống ESP32`, 'success');
+
+            // Cập nhật trạng thái chờ nhận lệnh
+            const ackStatus = document.getElementById('pumpAckStatus');
+            const ackIcon = document.getElementById('pumpAckIcon');
+            if (ackStatus && ackIcon) {
+                ackIcon.textContent = '⏳';
+                ackStatus.textContent = `Đã gửi gói tin (PWM=${duty}), đang chờ ESP32 phản hồi ACK...`;
+                ackStatus.style.color = '#ea580c';
+            }
+        } else {
+            if (logEl) {
+                logEl.innerHTML = `<span style="color: #dc2626; font-weight: 600;">❌ Lỗi:</span> ${result.error || 'Gửi thất bại'}`;
+            }
+            showNotification(result.error || 'Gửi lệnh thất bại', 'error');
+        }
+    } catch (err) {
+        console.error('Send pump command error:', err);
+        if (logEl) {
+            logEl.innerHTML = `<span style="color: #dc2626; font-weight: 600;">❌ Lỗi kết nối:</span> ${err.message}`;
+        }
+        showNotification('Lỗi kết nối tới Web Server: ' + err.message, 'error');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '🚀 Gửi Lệnh MQTT Về ESP32';
+    }
+}
+
+function updatePumpUIFromMQTT(data) {
+    const duty = data.pump_pwm !== undefined ? Math.round(data.pump_pwm) : 0;
+    const percent = Math.round((duty * 100) / 255);
+
+    // 1. Tình trạng bơm hiện tại
+    const currentVal = document.getElementById('pumpCurrentVal');
+    const stateBadge = document.getElementById('pumpStateBadge');
+    const progressBar = document.getElementById('pumpProgressBar');
+
+    if (currentVal) currentVal.textContent = `${duty} / 255 (${percent}%)`;
+    if (progressBar) progressBar.style.width = `${percent}%`;
+    if (stateBadge) {
+        if (duty === 0) {
+            stateBadge.textContent = 'Đang Tắt (0%)';
+            stateBadge.style.background = '#e2e8f0';
+            stateBadge.style.color = '#475569';
+        } else if (duty < 128) {
+            stateBadge.textContent = `Tốc Độ Thấp (${percent}%)`;
+            stateBadge.style.background = '#dbeafe';
+            stateBadge.style.color = '#1e40af';
+        } else {
+            stateBadge.textContent = `Tốc Độ Cao (${percent}%)`;
+            stateBadge.style.background = '#dcfce7';
+            stateBadge.style.color = '#166534';
+        }
+    }
+
+    // 2. Tình trạng đã nhận lệnh từ website xuống chưa
+    const ackIcon = document.getElementById('pumpAckIcon');
+    const ackStatus = document.getElementById('pumpAckStatus');
+    const ackTime = document.getElementById('pumpAckTime');
+
+    if (ackIcon && ackStatus) {
+        if (data.cmd_ack === 'OK') {
+            ackIcon.textContent = '✅';
+            ackStatus.textContent = `ESP32 đã nhận lệnh thành công (${data.cmd_status || 'Ack OK'})`;
+            ackStatus.style.color = '#16a34a';
+        } else {
+            ackIcon.textContent = 'ℹ️';
+            ackStatus.textContent = data.cmd_status || 'Đang kết nối bình thường';
+            ackStatus.style.color = '#334155';
+        }
+    }
+    if (ackTime) {
+        const t = data.timestamp ? new Date(data.timestamp) : new Date();
+        ackTime.textContent = `Thời gian ESP32 phản hồi: ${t.toLocaleTimeString()}`;
+    }
+
+    // 3. Tình trạng đã thay đổi thành công mực nước/công suất bơm chưa
+    const changeIcon = document.getElementById('pumpChangeIcon');
+    const changeStatus = document.getElementById('pumpChangeStatus');
+
+    if (changeIcon && changeStatus) {
+        changeIcon.textContent = '🎉';
+        changeStatus.textContent = `ESP32 đã cập nhật thành công công suất máy bơm lên mức ${duty}/255 (${percent}%)`;
+        changeStatus.style.color = '#16a34a';
+    }
+}
+
+// Expose pump functions globally
+window.updatePumpSliderLabel = updatePumpSliderLabel;
+window.setPumpPreset = setPumpPreset;
+window.sendPumpCommand = sendPumpCommand;
+window.updatePumpUIFromMQTT = updatePumpUIFromMQTT;
+
 // ==================== INITIALIZATION ====================
 
 // Expose helpers for inline scripts that register search handlers
@@ -1312,3 +1467,4 @@ if (document.readyState === 'loading') {
 } else {
     startApp();
 }
+
