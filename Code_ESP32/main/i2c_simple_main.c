@@ -248,12 +248,13 @@ static esp_err_t http_post_telemetry(float temperature, float humidity, int wate
              }
          }
  
-         // 3) Cảnh báo nhiệt độ (Gửi SMS 4G + Email, chống spam 15 phút)
+         // 3) Cảnh báo nhiệt độ (Gửi SMS 4G + Gọi điện + Email, chống spam 15 phút)
          if (t2 > TEMP_THRESHOLD) {
              if (!temp_alert_sent || temp_alert_counter >= 90) {
                  char alert_msg[128];
                  snprintf(alert_msg, sizeof(alert_msg), "CANH BAO: Nhiet do vuot nguong! Hien tai: %.2f *C", t2);
                  send_sms(NUM_PHONE, alert_msg);
+                 make_call(NUM_PHONE); // Tự động quay số gọi điện thoại đổ chuông 15s
                  email_alert_t alert = {"Temperature Alert", "Nhiet do vuot nguong an toan!"};
                  xQueueSend(emailQueue, &alert, 0);
                  temp_alert_sent = true;
@@ -313,7 +314,7 @@ static esp_err_t http_post_telemetry(float temperature, float humidity, int wate
  
  //--------------------------------------------------------------------------------
  // Task đọc mức nước, tự động bật máy bơm khi nước >= 1, tắt sau 5 phút khi nước = 0
- // Gửi SMS/Email và phát thông báo khẩn cấp lên Web qua MQTT
+ // Gửi SMS, Gọi Điện Thoại, Email và phát thông báo khẩn cấp lên Web qua MQTT
  //--------------------------------------------------------------------------------
  void sensor(void* arg) {
     int water_level;
@@ -350,10 +351,11 @@ static esp_err_t http_post_telemetry(float temperature, float humidity, int wate
             }
 
             if (!water_alert_sent || alert_counter >= 900) { // 900 lần lặp x 1s = 15 phút (900s)
-                ESP_LOGW(TAG, "WATER BREACH DETECTED: %d! Sending 4G SMS alert...", water_level);
+                ESP_LOGW(TAG, "WATER BREACH DETECTED: %d! Sending 4G SMS + Voice Call alert...", water_level);
                 char alert_msg[128];
                 snprintf(alert_msg, sizeof(alert_msg), "CANH BAO: Muc nuoc vuot nguong! Muc hien tai: %d. May bom da tu dong bat 100%%.", water_level);
                 send_sms(NUM_PHONE, alert_msg);
+                make_call(NUM_PHONE); // Tự động quay số gọi điện thoại đổ chuông 15s
                 email_alert_t alert = {
                     .subject = "Water Level Alert",
                     .message = "Canh bao: Muc nuoc da vuot nguong an toan (Muc 1)! May bom da duoc he thong tu dong kich hoat 100% cong suat."
