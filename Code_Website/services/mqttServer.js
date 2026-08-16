@@ -114,8 +114,76 @@ function startMqttServer(io) {
                             cmd_ack: data.cmd_ack || 'OK',
                             cmd_status: data.cmd_status || 'Đã nhận lệnh từ website',
                             pump_status: data.pump_status || 'Đã thay đổi công suất bơm thành công',
+                            alert_type: data.alert_type || null,
+                            alert_title: data.alert_title || null,
+                            alert_msg: data.alert_msg || null,
                             timestamp: new Date().toISOString()
                         });
+                    }
+                }
+
+                // Phát sự kiện CẢNH BÁO VƯỢT NGƯỠNG trực tiếp lên Website
+                if (data.alert_type) {
+                    if (io) {
+                        io.emit('systemAlert', {
+                            id: Date.now(),
+                            type: data.alert_type,
+                            title: data.alert_title || '🚨 CẢNH BÁO HỆ THỐNG',
+                            message: data.alert_msg || data.pump_status || 'Phát hiện sự cố vượt ngưỡng!',
+                            level: data.alert_level || (data.alert_type === 'WATER_RESTORED' ? 'success' : 'danger'),
+                            data: data,
+                            timestamp: new Date().toISOString()
+                        });
+                    }
+                } else {
+                    // Tự động quét kiểm tra ngưỡng thông số
+                    const tempVal = parseFloat(data.tem ?? data.temperature);
+                    const humVal = parseFloat(data.hum ?? data.humidity);
+                    const waterVal = parseFloat(data.water ?? data.waterLevel);
+
+                    if (!isNaN(tempVal) && tempVal > 30.0) {
+                        if (io) {
+                            io.emit('systemAlert', {
+                                id: Date.now() + 1,
+                                type: 'TEMP_THRESHOLD',
+                                title: '⚠️ CẢNH BÁO NHIỆT ĐỘ CAO',
+                                message: `Nhiệt độ môi trường đạt ${tempVal.toFixed(1)}°C (Vượt ngưỡng 30.0°C)!`,
+                                level: 'warning',
+                                metric: 'TEMP',
+                                value: tempVal,
+                                timestamp: new Date().toISOString()
+                            });
+                        }
+                    }
+
+                    if (!isNaN(humVal) && humVal > 70.0) {
+                        if (io) {
+                            io.emit('systemAlert', {
+                                id: Date.now() + 2,
+                                type: 'HUM_THRESHOLD',
+                                title: '⚠️ CẢNH BÁO ĐỘ ẨM CAO',
+                                message: `Độ ẩm môi trường đạt ${humVal.toFixed(1)}% (Vượt ngưỡng 70.0%)!`,
+                                level: 'warning',
+                                metric: 'HUM',
+                                value: humVal,
+                                timestamp: new Date().toISOString()
+                            });
+                        }
+                    }
+
+                    if (!isNaN(waterVal) && waterVal >= 1) {
+                        if (io) {
+                            io.emit('systemAlert', {
+                                id: Date.now() + 3,
+                                type: 'WATER_BREACH',
+                                title: '🚨 CẢNH BÁO MỰC NƯỚC (MỨC 1)',
+                                message: 'Phát hiện ngập nước vượt ngưỡng an toàn (Mức 1)! Máy bơm đã tự động bật 100%.',
+                                level: 'danger',
+                                metric: 'WATER',
+                                value: waterVal,
+                                timestamp: new Date().toISOString()
+                            });
+                        }
                     }
                 }
 

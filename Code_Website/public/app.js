@@ -356,6 +356,13 @@ function setupWebSocket() {
         }
     });
 
+    socket.on('systemAlert', (alert) => {
+        console.log('Received systemAlert:', alert);
+        if (typeof handleIncomingSystemAlert === 'function') {
+            handleIncomingSystemAlert(alert);
+        }
+    });
+
     socket.on('error', (error) => {
         console.error('Socket error:', error);
         showNotification('Lỗi kết nối: ' + error, 'error');
@@ -1229,9 +1236,14 @@ function renderAlertsList() {
             'device_offline': '⚠️',
             'sensor_threshold': '📊',
             'sensor_error': '❌',
-            'sensor_normal': '✓'
+            'sensor_normal': '✓',
+            'WATER_BREACH': '🚨',
+            'WATER_ALERT': '🚨',
+            'WATER_RESTORED': '✅',
+            'TEMP_THRESHOLD': '🌡️',
+            'HUM_THRESHOLD': '💧'
         };
-        const icon = iconMap[alert.type] || 'ℹ️';
+        const icon = iconMap[alert.type] || '⚠️';
         
         return `
             <div class="alert-item type-${alert.type}">
@@ -1432,6 +1444,112 @@ function updatePumpUIFromMQTT(data) {
     }
 }
 
+// ==================== SYSTEM ALERT HANDLERS ====================
+
+function handleIncomingSystemAlert(alert) {
+    if (!alert) return;
+
+    // 1. Thêm vào hệ thống quản lý cảnh báo (alertSystem + storage + unread badge)
+    addAlert(alert.type, alert.title, alert.message, alert.data || alert);
+
+    // 2. Hiển thị thông báo Toast nổi (Slide-in Notification)
+    let notifType = 'info';
+    if (alert.level === 'danger' || alert.level === 'critical' || alert.type === 'WATER_BREACH' || alert.type === 'WATER_ALERT') {
+        notifType = 'error';
+    } else if (alert.level === 'warning' || (alert.type && alert.type.includes('THRESHOLD'))) {
+        notifType = 'warning';
+    } else if (alert.level === 'success' || alert.type === 'WATER_RESTORED') {
+        notifType = 'success';
+    }
+    showNotification(`${alert.title}: ${alert.message}`, notifType);
+
+    // 3. Hiển thị Banner Cảnh Báo Khẩn Cấp trên Dashboard (nếu đang ở trang Dashboard)
+    updateDashboardAlertBanner(alert);
+
+    // 4. Phát âm thanh cảnh báo âm bíp nhẹ nhàng (Web Audio API)
+    playAlertSound(notifType);
+}
+
+function updateDashboardAlertBanner(alert) {
+    const banner = document.getElementById('activeAlertBanner');
+    const bannerTitle = document.getElementById('activeAlertTitle');
+    const bannerMsg = document.getElementById('activeAlertMsg');
+    const bannerTime = document.getElementById('activeAlertTime');
+    if (!banner || !bannerTitle || !bannerMsg) return;
+
+    if (alert.type === 'WATER_RESTORED') {
+        banner.className = 'active-alert-banner alert-banner-success';
+        bannerTitle.textContent = '✅ MỰC NƯỚC ĐÃ VỀ 0 - AN TOÀN';
+        bannerMsg.textContent = alert.message;
+        if (bannerTime) bannerTime.textContent = `Cập nhật lúc: ${new Date().toLocaleTimeString()}`;
+        banner.style.display = 'flex';
+
+        setTimeout(() => {
+            if (banner.classList.contains('alert-banner-success')) {
+                banner.style.display = 'none';
+            }
+        }, 15000);
+        return;
+    }
+
+    if (alert.level === 'danger' || alert.type === 'WATER_BREACH' || alert.type === 'WATER_ALERT') {
+        banner.className = 'active-alert-banner alert-banner-danger';
+        bannerTitle.textContent = alert.title || '🚨 CẢNH BÁO NGUY HIỂM';
+        bannerMsg.textContent = alert.message;
+        if (bannerTime) bannerTime.textContent = `Phát hiện lúc: ${new Date().toLocaleTimeString()}`;
+        banner.style.display = 'flex';
+    } else if (alert.level === 'warning') {
+        banner.className = 'active-alert-banner alert-banner-warning';
+        bannerTitle.textContent = alert.title || '⚠️ CẢNH BÁO VƯỢT NGƯỠNG';
+        bannerMsg.textContent = alert.message;
+        if (bannerTime) bannerTime.textContent = `Phát hiện lúc: ${new Date().toLocaleTimeString()}`;
+        banner.style.display = 'flex';
+    }
+}
+
+function dismissAlertBanner() {
+    const banner = document.getElementById('activeAlertBanner');
+    if (banner) {
+        banner.style.display = 'none';
+    }
+}
+
+function playAlertSound(type = 'error') {
+    try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'error') {
+            osc.frequency.setValueAtTime(880, ctx.currentTime); // A5
+            osc.frequency.setValueAtTime(440, ctx.currentTime + 0.15); // A4
+            gain.gain.setValueAtTime(0.15, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+            osc.start(ctx.currentTime);
+            osc.stop(ctx.currentTime + 0.35);
+        } else if (type === 'warning') {
+            osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+            gain.gain.setValueAtTime(0.1, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.25);
+            osc.start(ctx.currentTime);
+            osc.stop(ctx.currentTime + 0.25);
+        }
+    } catch (e) {
+        // Audio playback may be restricted until user gesture
+    }
+}
+
+// Expose alert functions globally
+window.handleIncomingSystemAlert = handleIncomingSystemAlert;
+window.updateDashboardAlertBanner = updateDashboardAlertBanner;
+window.dismissAlertBanner = dismissAlertBanner;
+window.playAlertSound = playAlertSound;
+
 // Expose pump functions globally
 window.updatePumpSliderLabel = updatePumpSliderLabel;
 window.setPumpPreset = setPumpPreset;
@@ -1467,4 +1585,5 @@ if (document.readyState === 'loading') {
 } else {
     startApp();
 }
+
 

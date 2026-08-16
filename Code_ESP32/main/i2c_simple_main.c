@@ -190,8 +190,15 @@ static esp_err_t http_post_telemetry(float temperature, float humidity, int wate
          uint32_t current_pump_pwm = pump_pwm_get_duty();
 
          // 2) Gửi MQTT Telemetry
-         char data[256];
-         snprintf(data, sizeof(data), "{\"tem\": %.2f, \"hum\": %.2f, \"water\": %d, \"pump_pwm\": %" PRIu32 ", \"cmd_ack\": \"OK\", \"cmd_status\": \"Da nhan lenh tu website\", \"pump_status\": \"Thay doi cong suat bom thanh cong\"}", t2, h2, wlevel_mqtt, current_pump_pwm);
+         char data[512];
+         char alert_fields[200] = "";
+         if (t2 > TEMP_THRESHOLD) {
+             snprintf(alert_fields, sizeof(alert_fields), ", \"alert_type\": \"TEMP_THRESHOLD\", \"alert_title\": \"⚠️ CẢNH BÁO NHIỆT ĐỘ CAO\", \"alert_msg\": \"Nhiet do vuot nguong: %.2f *C (> 30.0 *C)!\", \"alert_level\": \"warning\"", t2);
+         } else if (h2 > HUM_THRESHOLD) {
+             snprintf(alert_fields, sizeof(alert_fields), ", \"alert_type\": \"HUM_THRESHOLD\", \"alert_title\": \"⚠️ CẢNH BÁO ĐỘ ẨM CAO\", \"alert_msg\": \"Do am vuot nguong: %.2f %% (> 70.0 %%)!\", \"alert_level\": \"warning\"", h2);
+         }
+
+         snprintf(data, sizeof(data), "{\"tem\": %.2f, \"hum\": %.2f, \"water\": %d, \"pump_pwm\": %" PRIu32 ", \"cmd_ack\": \"OK\", \"cmd_status\": \"Da nhan lenh tu website\", \"pump_status\": \"Dang hoat dong\"%s}", t2, h2, wlevel_mqtt, current_pump_pwm, alert_fields);
          
          static int wifi_mqtt_fail_count = 0;
          static bool force_sim_mode = false;
@@ -305,11 +312,14 @@ static esp_err_t http_post_telemetry(float temperature, float humidity, int wate
  }
  
  //--------------------------------------------------------------------------------
- // Task đọc mức nước, gọi SMS/Email khi vượt ngưỡng (Anti-spam 15 phút)
+ // Task đọc mức nước, tự động bật máy bơm khi nước >= 1, tắt sau 5 phút khi nước = 0
+ // Gửi SMS/Email và phát thông báo khẩn cấp lên Web qua MQTT
  //--------------------------------------------------------------------------------
  void sensor(void* arg) {
     int water_level;
     int alert_counter = 0;
+    int water_off_timer = 0;
+    bool auto_pump_active = false;
 
     // Đợi 10 giây cho Module SIM 4G hoàn tất đăng ký mạng viễn thông trước khi bắt đầu quét cảnh báo
     vTaskDelay(pdMS_TO_TICKS(10000));
@@ -317,14 +327,36 @@ static esp_err_t http_post_telemetry(float temperature, float humidity, int wate
     while (1) {
         water_level = get_level(14);
         if (water_level >= WATER_THRESHOLD) {
+            // 1. Khi nước chạm ngưỡng 1: Tự động BẬT máy bơm 100% PWM và bắn thông báo lên Web
+            if (!auto_pump_active) {
+                auto_pump_active = true;
+                water_off_timer = 300; // Thiết lập đếm lùi 5 phút (300 giây)
+                pump_pwm_set_duty(255);
+                ESP_LOGW(TAG, "🚨 [AUTO PUMP] Water level = %d! Auto-starting pump at 100%% PWM...", water_level);
+
+                // Bắn gói tin MQTT cảnh báo khẩn cấp lên Web
+                char alert_payload[384];
+                snprintf(alert_payload, sizeof(alert_payload),
+                    "{\"tem\": %.2f, \"hum\": %.2f, \"water\": %d, \"pump_pwm\": 255, \"cmd_ack\": \"OK\", \"cmd_status\": \"Tu dong BAT may bom (Muc nuoc = 1)\", \"pump_status\": \"CANH BAO NGUY HIEM: Muc nuoc = 1! May bom da tu dong BAT 100%% cong suat!\", \"alert_type\": \"WATER_BREACH\", \"alert_title\": \"🚨 CẢNH BÁO MỰC NƯỚC (MỨC 1)\", \"alert_msg\": \"Phat hien ngap nuoc (Muc 1)! May bom da tu dong BAT 100%% cong suat de xa nuoc.\", \"alert_level\": \"danger\"}",
+                    t2, h2, water_level);
+                if (is_wifi_connected_status()) {
+                    mqtt_send_task(TOPIC, alert_payload);
+                } else {
+                    send_mqtt_4g(SERVER_IP, PORT, USERNAME, TOPIC, alert_payload);
+                }
+            } else {
+                // Nếu đang chạy mà nước vẫn là 1 -> Luôn duy trì bộ đếm ở mức 300 giây
+                water_off_timer = 300;
+            }
+
             if (!water_alert_sent || alert_counter >= 900) { // 900 lần lặp x 1s = 15 phút (900s)
                 ESP_LOGW(TAG, "WATER BREACH DETECTED: %d! Sending 4G SMS alert...", water_level);
                 char alert_msg[128];
-                snprintf(alert_msg, sizeof(alert_msg), "CANH BAO: Muc nuoc vuot nguong! Muc hien tai: %d", water_level);
+                snprintf(alert_msg, sizeof(alert_msg), "CANH BAO: Muc nuoc vuot nguong! Muc hien tai: %d. May bom da tu dong bat 100%%.", water_level);
                 send_sms(NUM_PHONE, alert_msg);
                 email_alert_t alert = {
                     .subject = "Water Level Alert",
-                    .message = "Canh bao: Muc nuoc da vuot nguong an toan!"
+                    .message = "Canh bao: Muc nuoc da vuot nguong an toan (Muc 1)! May bom da duoc he thong tu dong kich hoat 100% cong suat."
                 };
                 xQueueSend(emailQueue, &alert, 0);
                 water_alert_sent = true;
@@ -333,8 +365,33 @@ static esp_err_t http_post_telemetry(float temperature, float humidity, int wate
                 alert_counter++;
             }
         } else {
+            // Mực nước đã về 0
             water_alert_sent = false;
             alert_counter = 0;
+
+            if (auto_pump_active) {
+                if (water_off_timer > 0) {
+                    water_off_timer--;
+                    if (water_off_timer % 30 == 0 || water_off_timer <= 5) {
+                        ESP_LOGI(TAG, "⏳ [AUTO PUMP] Water level is 0. Pump will turn off in %d seconds (5 mins cooldown)...", water_off_timer);
+                    }
+                } else {
+                    // Đã hết 5 phút (300s) kể từ khi nước về 0 -> Tự động TẮT máy bơm và thông báo lên Web
+                    auto_pump_active = false;
+                    pump_pwm_set_duty(0);
+                    ESP_LOGI(TAG, "✅ [AUTO PUMP] 5 minutes passed with water = 0. Auto-stopped pump!");
+
+                    char clear_payload[384];
+                    snprintf(clear_payload, sizeof(clear_payload),
+                        "{\"tem\": %.2f, \"hum\": %.2f, \"water\": 0, \"pump_pwm\": 0, \"cmd_ack\": \"OK\", \"cmd_status\": \"Tu dong TAT may bom sau 5 phut muc nuoc ve 0\", \"pump_status\": \"Muc nuoc da an toan ve 0. May bom da tu dong tat sau 5 phut duy tri.\", \"alert_type\": \"WATER_RESTORED\", \"alert_title\": \"✅ MỰC NƯỚC ĐÃ VỀ 0 - AN TOÀN\", \"alert_msg\": \"Muc nuoc da ve muc an toan (0). May bom da tu dong TAT sau 5 phut duy tri xa nuoc.\", \"alert_level\": \"success\"}",
+                        t2, h2);
+                    if (is_wifi_connected_status()) {
+                        mqtt_send_task(TOPIC, clear_payload);
+                    } else {
+                        send_mqtt_4g(SERVER_IP, PORT, USERNAME, TOPIC, clear_payload);
+                    }
+                }
+            }
         }
         vTaskDelay(pdMS_TO_TICKS(1000));
     }

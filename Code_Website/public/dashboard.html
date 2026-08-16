@@ -119,6 +119,19 @@
 
             <!-- Page Content -->
             <div class="page-content">
+                <!-- Banner Cảnh Báo Vượt Ngưỡng Khẩn Cấp (Real-time Alert Banner) -->
+                <div id="activeAlertBanner" class="active-alert-banner alert-banner-danger" style="display: none;">
+                    <div class="alert-banner-icon">🚨</div>
+                    <div class="alert-banner-content">
+                        <div class="alert-banner-header">
+                            <span id="activeAlertTitle" class="alert-banner-title">CẢNH BÁO VƯỢT NGƯỠNG</span>
+                            <span id="activeAlertTime" class="alert-banner-time">--:--:--</span>
+                        </div>
+                        <p id="activeAlertMsg" class="alert-banner-msg">Phát hiện thông số vượt ngưỡng an toàn!</p>
+                    </div>
+                    <button type="button" class="alert-banner-close" onclick="dismissAlertBanner()" title="Đóng cảnh báo">✕</button>
+                </div>
+
                 <!-- Welcome Section -->
                 <section class="welcome-section">
                     <h2>Chào mừng bạn đã trở lại!</h2>
