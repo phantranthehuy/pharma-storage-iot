@@ -42,19 +42,12 @@ Giao diện Web Dashboard được tổ chức khoa học với các khu vực c
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.85\textwidth]{images/Canh_bao_t_do_am.png}
-	\caption{Giao diện Banner cảnh báo sự cố phân cấp màu sắc GSP và các thẻ thống kê tổng quan}
+	\includegraphics[width=0.85\textwidth]{images/dashboard.png}
+	\caption{Giao diện dashboard web giám sát thời gian thực}
 	\label{fig:web_dashboard_cards}
 \end{figure}
 
-Đồ thị động biến thiên theo thời gian, tích hợp thư viện Chart.js cho phép theo dõi diễn biến nhiệt độ và độ ẩm liên tục trong 24 giờ qua. Dữ liệu điểm đo mới nhất từ ESP32 đẩy qua Socket.IO được tự động cập nhật ngay trên biểu đồ mà không cần tải lại trang (*No-reload Refresh*).
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.85\textwidth]{images/Giam_sat_truyen_10s.png}
-	\caption{Đồ thị động chuỗi thời gian thực theo dõi biến thiên nhiệt độ và độ ẩm kho thuốc}
-	\label{fig:web_dashboard_chart}
-\end{figure}
+Đồ thị động biến thiên theo thời gian, tích hợp thư viện Chart.js cho phép theo dõi diễn biến nhiệt độ và độ ẩm liên tục trong 24 giờ qua. Dữ liệu điểm đo mới nhất từ ESP32 đẩy qua Socket.IO được tự động cập nhật ngay trên biểu đồ mà không cần tải lại trang.
 
 \subsection{Giao diện điều khiển máy bơm và quản lý thiết bị từ xa}
 
@@ -67,7 +60,7 @@ Web Dashboard cung cấp khu vực điều khiển động lực cho phép ngư�
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.7\textwidth]{images/Dieu_chinh_bom.png}
+	\includegraphics[width=0.7\textwidth]{images/giao_dien_pwm.png}
 	\caption{Khu vực điều khiển thanh trượt công suất PWM máy bơm từ xa trên giao diện Web}
 	\label{fig:web_pump_control}
 \end{figure}
@@ -98,9 +91,7 @@ Hệ thống được đặt trong môi trường thử nghiệm nâng nhiệt �
 
 \begin{figure}[H]
 	\centering
-	\fbox{\begin{minipage}[c][5cm][c]{0.8\textwidth}
-		\centering \Large \bfseries [Hình ảnh Email cảnh báo nhận được trên ứng dụng Gmail]
-	\end{minipage}}
+	\includegraphics[width=0.7\textwidth]{images/email.png}
 	\caption{Email cảnh báo sự cố vi phạm ngưỡng vi khí hậu an toàn gửi tự động qua SMTP Gmail SSL}
 	\label{fig:email_alert_result}
 \end{figure}
