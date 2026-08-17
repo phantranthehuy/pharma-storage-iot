@@ -20,6 +20,7 @@
 
 static const char *TAG = "SIM_A7680C";
 func_ptr isr1 = NULL;
+static TaskHandle_t s_rx_task_handle = NULL;
 
 // Hàm kích nguồn SIM theo chuẩn LinhKienThuDuc (IO15 LOW, chờ 8s)
 void SIM_reset() {
@@ -145,8 +146,14 @@ void send_sms(const char *phone_number, const char *message) {
     }
     ESP_LOGI(TAG, "Starting SMS task to %s...", phone_number);
 
+    // Tạm dừng rx_task để tránh tranh chấp đọc UART khi gửi lệnh AT
+    if (s_rx_task_handle != NULL) {
+        vTaskSuspend(s_rx_task_handle);
+    }
+
     // Cho modem xả sạch luồng dữ liệu UART vừa nhận (+CMT)
-    vTaskDelay(pdMS_TO_TICKS(500));
+    vTaskDelay(pdMS_TO_TICKS(300));
+    uart_flush_input(SIM_UART_NUM);
 
     bool text_mode_ok = false;
     for (int retry = 0; retry < 3; retry++) {
@@ -161,6 +168,9 @@ void send_sms(const char *phone_number, const char *message) {
 
     if (!text_mode_ok) {
         ESP_LOGE(TAG, "Failed to set text mode (AT+CMGF=1)");
+        if (s_rx_task_handle != NULL) {
+            vTaskResume(s_rx_task_handle);
+        }
         return;
     }
 
@@ -183,6 +193,11 @@ void send_sms(const char *phone_number, const char *message) {
     } else {
         ESP_LOGE(TAG, "SMS sending timeout/failed!");
     }
+
+    // Khôi phục rx_task sau khi gửi SMS xong
+    if (s_rx_task_handle != NULL) {
+        vTaskResume(s_rx_task_handle);
+    }
 }
 
 // Thực hiện cuộc gọi
@@ -192,6 +207,10 @@ void make_call(const char *phone_number) {
         return;
     }
     ESP_LOGI(TAG, "Initiating call to %s...", phone_number);
+
+    if (s_rx_task_handle != NULL) {
+        vTaskSuspend(s_rx_task_handle);
+    }
 
     char command[64];
     snprintf(command, sizeof(command), "ATD%s;", phone_number);
@@ -206,6 +225,10 @@ void make_call(const char *phone_number) {
         wait_for_ok(3000);
     } else {
         ESP_LOGE(TAG, "Failed to initiate call!");
+    }
+
+    if (s_rx_task_handle != NULL) {
+        vTaskResume(s_rx_task_handle);
     }
 }
 
@@ -272,7 +295,7 @@ void module_sim(func_ptr func) {
     }
 
     // Tạo task lắng nghe UART RX
-    xTaskCreate(rx_task, "sim_rx_task", 4096, NULL, 5, NULL);
+    xTaskCreate(rx_task, "sim_rx_task", 4096, NULL, 5, &s_rx_task_handle);
 }
 
 // Chờ phản hồi "+NETOPEN: 1" hoặc thành công từ module SIM
@@ -306,6 +329,11 @@ bool send_mqtt_4g(const char *broker_ip, int port, const char *client_id, const 
     }
     ESP_LOGI(TAG, "[4G-SIM] Attempting 4G MQTT Publish to %s:%d...", broker_ip, port);
     
+    if (s_rx_task_handle != NULL) {
+        vTaskSuspend(s_rx_task_handle);
+    }
+    uart_flush_input(SIM_UART_NUM);
+
     // Kiểm tra loại sóng 4G và nhà mạng
     send_at_command("AT+CPSI?");
     wait_for_ok(1000);
@@ -340,6 +368,9 @@ bool send_mqtt_4g(const char *broker_ip, int port, const char *client_id, const 
     send_at_command(at_cmd);
     if (!wait_for_ok(15000)) {
         ESP_LOGE(TAG, "[4G-SIM] 4G MQTT Connect failed!");
+        if (s_rx_task_handle != NULL) {
+            vTaskResume(s_rx_task_handle);
+        }
         return false;
     }
     
@@ -373,6 +404,10 @@ bool send_mqtt_4g(const char *broker_ip, int port, const char *client_id, const 
     wait_for_ok(1000);
     send_at_command("AT+CMQTTSTOP");
     wait_for_ok(1000);
+
+    if (s_rx_task_handle != NULL) {
+        vTaskResume(s_rx_task_handle);
+    }
 
     return success;
 }
