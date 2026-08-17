@@ -27,14 +27,14 @@
 \end{frame}
 
 \begin{frame}
-\frametitle{Kết quả thử nghiệm Cảnh báo đa kênh \& Điều khiển từ xa}
+\frametitle{Kết quả thử nghiệm Cảnh báo trực tuyến \& Điều khiển từ xa}
 \begin{columns}[T,onlytextwidth]
   \begin{column}{0.48\textwidth}
     \textbf{1. Cảnh báo phân cấp chuẩn GSP:}
     \begin{itemize}
-      \item \textbf{\color{red}Đỏ (Ngập nước):} Bật bơm $100\%$, gọi điện $15\text{s}$, SMS, Email \& Web bíp $880\text{Hz}$.
-      \item \textbf{\color{orange}Vàng (Quá nhiệt/ẩm):} Email SSL, SMS \& Web bíp $587\text{Hz}$.
-      \item \textbf{\color{green!60!black}Xanh (An toàn):} Thông báo khôi phục.
+      \item \textbf{\color{red}Đỏ (Ngập nước):} Bật bơm $100\%$, gửi Email SSL \& Web bíp $880\text{Hz}$.
+      \item \textbf{\color{orange}Vàng (Quá nhiệt/ẩm):} Email SSL \& Web bíp $587\text{Hz}$.
+      \item \textbf{\color{green!60!black}Xanh (An toàn):} Thông báo khôi phục bình thường.
     \end{itemize}
     \vspace{0.1cm}
     \centering
@@ -63,10 +63,10 @@
     \textbf{Chỉ số đánh giá} & \textbf{Giá trị thực nghiệm} & \textbf{Đánh giá} \\
     \midrule
     Phản hồi ngắt phao $\to$ Kích mở bơm PWM $100\%$ & \textbf{$< 0.5$ giây} & Tức thời, an toàn tuyệt đối \\
-    Thời gian gửi Email cảnh báo (SMTP SSL) & \textbf{$2.8$ giây} & Nhanh, đầy đủ nội dung \\
-    Thời gian gửi tin nhắn SMS cảnh báo & \textbf{$3.5$ giây} & Đạt chuẩn mạng viễn thông \\
-    Độ trễ cuộc gọi thoại khẩn cấp & \textbf{$4.2$ giây} & Đổ chuông $15\text{s}$ tức thì \\
-    Phản hồi tra cứu ngoại tuyến (SMS \texttt{"check"}) & \textbf{$4.2$ giây} & Chính xác, không cần Internet \\
+    Thời gian gửi Email cảnh báo (SMTP SSL) & \textbf{$2.85$ giây} & Nhanh, đầy đủ nội dung \\
+    Thời gian duy trì xả cạn Cooldown chống ngập & \textbf{$300$ giây ($5\text{p}$)} & Xả cạn đáy, chống chattering \\
+    Độ trễ điều khiển máy bơm từ xa (Web PWM) & \textbf{$< 0.5$ giây} & Phản hồi \texttt{"cmd\_ack: OK"} \\
+    Xuất báo cáo dữ liệu định dạng CSV/Excel & \textbf{$< 0.5$ giây} & Tải về tức thời, chuẩn GSP \\
     Độ trễ cập nhật Web qua WebSocket & \textbf{$< 50$ ms} & Mượt mà, thời gian thực \\
     Tỷ lệ truyền tin thành công Wi-Fi MQTT & \textbf{$100\%$} & Toàn vẹn chuỗi thời gian GSP \\
     \bottomrule

@@ -17,8 +17,8 @@
     \begin{itemize}
       \item Giám sát nhiệt ẩm định kỳ $10\text{s}$ liên tục qua Wi-Fi MQTT.
       \item Giả lập ngập nước, kiểm tra Cooldown $5\text{ phút}$.
-      \item Cảnh báo đa kênh (Email, SMS, Call) khi quá nhiệt/ngập.
-      \item Cắt Wi-Fi kiểm tra Cảnh báo ngoại tuyến \& Tra cứu SMS.
+      \item Cảnh báo vi phạm GSP/ngập qua Email SMTP SSL \& Web Audio.
+      \item Điều khiển máy bơm từ xa qua Web và xuất file báo cáo.
     \end{itemize}
   \end{column}
   
@@ -39,10 +39,10 @@
     \textbf{Chỉ số đánh giá} & \textbf{Giá trị thực nghiệm} & \textbf{Đánh giá} \\
     \midrule
     Phản hồi ngắt phao $\to$ Kích mở bơm PWM $100\%$ & \textbf{$< 0.5$ giây} & Tức thời, an toàn tuyệt đối \\
-    Thời gian gửi Email cảnh báo (SMTP SSL) & \textbf{$2.8$ giây} & Nhanh, đầy đủ nội dung \\
-    Thời gian gửi tin nhắn SMS cảnh báo & \textbf{$3.5$ giây} & Đạt chuẩn mạng viễn thông \\
-    Độ trễ cuộc gọi thoại khẩn cấp & \textbf{$4.2$ giây} & Đổ chuông $15\text{s}$ tức thì \\
-    Phản hồi tra cứu ngoại tuyến (SMS \texttt{"check"}) & \textbf{$4.2$ giây} & Chính xác, không cần Internet \\
+    Thời gian gửi Email cảnh báo (SMTP SSL) & \textbf{$2.85$ giây} & Nhanh, đầy đủ nội dung \\
+    Thời gian duy trì xả cạn Cooldown chống ngập & \textbf{$300$ giây ($5\text{p}$)} & Xả cạn đáy, chống chattering \\
+    Độ trễ điều khiển máy bơm từ xa (Web PWM) & \textbf{$< 0.5$ giây} & Phản hồi \texttt{"cmd\_ack: OK"} \\
+    Xuất báo cáo dữ liệu định dạng CSV/Excel & \textbf{$< 0.5$ giây} & Tải về tức thời, chuẩn GSP \\
     Độ trễ cập nhật Web qua WebSocket & \textbf{$< 50$ ms} & Mượt mà, thời gian thực \\
     Tỷ lệ truyền tin thành công Wi-Fi MQTT & \textbf{$100\%$} & Toàn vẹn chuỗi thời gian GSP \\
     \bottomrule

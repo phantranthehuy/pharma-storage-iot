@@ -8,7 +8,7 @@
   \item \texttt{sensor} (Priority 2): Quét cảm biến phao mỗi $1\text{s}$, kích hoạt bơm \& cảnh báo khẩn cấp tức thời.
   \item \texttt{send\_mqtt} (Priority 1): Đọc cảm biến SHT30, đóng gói chuỗi JSON và gửi MQTT lên AWS EC2 mỗi $10\text{s}$.
   \item \texttt{email\_task} (Priority 1): Nhận sự kiện từ hàng đợi \texttt{emailQueue} gửi thư SMTP SSL nền (bất đồng bộ, không chặn luồng).
-  \item \texttt{rx\_task} (Priority 1): Lắng nghe UART SIM nhận tin nhắn SMS tra cứu ngoại tuyến \texttt{"check"}.
+  \item \texttt{rx\_task} (Priority 1): Lắng nghe lệnh điều khiển và xử lý giao tiếp mở rộng qua UART.
 \end{itemize}
 \vspace{0.25cm}
 \textbf{2. Quản lý tài nguyên và an toàn luồng:}
@@ -25,7 +25,7 @@
     \textbf{Quy trình điều khiển 3 giai đoạn:}
     \begin{enumerate}
       \item \textbf{Kích hoạt tức thời ($< 0.5\text{s}$):}
-      Nước dâng $\ge 1 \rightarrow$ Bật xung LEDC PWM $100\%$ (\texttt{duty = 255}), phát MQTT \texttt{WATER\_BREACH}, gửi SMS, gọi điện $15\text{s}$ \& Email.
+      Nước dâng $\ge 1 \rightarrow$ Bật xung LEDC PWM $100\%$ (\texttt{duty = 255}), phát MQTT \texttt{WATER\_BREACH}, gửi Email SSL \& Web bíp $880\text{Hz}$.
       \item \textbf{Cơ chế duy trì xả cạn (đếm ngược $300\text{s}$):}
       Nước rút về $0 \rightarrow$ \textbf{Không tắt bơm ngay}, đếm lùi $5\text{ phút}$ hút cạn triệt để nước tù đọng đáy kho, chống hiện tượng đóng ngắt liên tục.
       \item \textbf{Ngắt an toàn \& Khôi phục:}
@@ -41,7 +41,7 @@
 \end{frame}
 
 \begin{frame}
-\frametitle{Truyền thông MQTT \& Cảnh báo ngoại tuyến qua SIM}
+\frametitle{Truyền thông MQTT \& Dữ liệu Telemetry thời gian thực}
 \begin{columns}[T]
   \begin{column}{0.50\textwidth}
     \textbf{Giao thức MQTT \& Gói tin JSON:}
@@ -51,10 +51,10 @@
       \item Cơ chế LWT phát hiện thiết bị mất kết nối đột ngột.
     \end{itemize}
     \vspace{0.15cm}
-    \textbf{Dự phòng mất mạng:}
+    \textbf{Điều khiển máy bơm 2 chiều:}
     \begin{itemize}
-      \item Khi mất Wi-Fi $\rightarrow$ Kích hoạt kênh ngoại tuyến SMS \& Cuộc gọi khẩn cấp qua module SIM A7680C.
-      \item Thử kết nối lại Wi-Fi mỗi $30\text{s}$ và tự động kết nối lại khi có sóng.
+      \item Lắng nghe lệnh PWM từ Web qua topic MQTT \texttt{v1/devices/me/pump}.
+      \item Phản hồi xác nhận \texttt{"cmd\_ack: OK"}.
     \end{itemize}
   \end{column}
   
@@ -72,8 +72,8 @@
       \}
     \end{block}
     \vspace{0.15cm}
-    \textbf{Tra cứu ngoại tuyến qua SMS:}
-    Nhắn tin \texttt{"check"} $\rightarrow$ Nhận ngay thông số qua SMS mà không cần Internet.
+    \textbf{Xuất báo cáo dữ liệu GSP:}
+    Xuất file CSV/Excel chuỗi thời gian trực tiếp từ cơ sở dữ liệu SQLite3 trên AWS EC2.
   \end{column}
 \end{columns}
 \end{frame}

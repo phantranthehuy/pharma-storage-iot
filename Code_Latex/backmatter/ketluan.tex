@@ -23,22 +23,19 @@ Qua quá trình thực nghiệm và kiểm thử hệ thống, đề tài đã �
 	\item \textbf{Kiến trúc phần mềm nhúng FreeRTOS đa nhiệm và bất đồng bộ:}
 	Phân chia các tác vụ độc lập với quyền ưu tiên khoa học, loại bỏ hoàn toàn hiện tượng nghẽn luồng xử lý nhờ mô hình Producer-Consumer kết hợp hàng đợi \texttt{emailQueue}. Hệ thống phản ứng tức thời với sự cố ngập nước trong thời gian $< 0.5\text{ giây}$, kích hoạt bơm $100\%$ công suất và áp dụng cơ chế đếm lùi Cooldown $5\text{ phút}$ ($300\text{ giây}$) xả cạn triệt để lượng nước tù đọng dưới đáy sàn trước khi tự động ngắt.
 
-	\item \textbf{Cơ chế cảnh báo khẩn cấp và tra cứu ngoại tuyến qua mạng di động:}
-	Tích hợp module SIMCom A7680C 4G LTE đảm bảo khả năng phát cảnh báo độc lập khi mạng Wi-Fi gặp sự cố (gửi tin nhắn SMS cảnh báo và gọi điện thoại tự động đổ chuông). Đồng thời, hệ thống hỗ trợ cơ chế tra cứu thông số kho ngoại tuyến bằng tin nhắn SMS cú pháp \texttt{"check"} ngay cả khi mất toàn bộ kết nối Internet.
-
-	\item \textbf{Cảnh báo khẩn cấp đa kênh đồng thời và chống spam hiệu quả:}
-	Tích hợp chuỗi cảnh báo 3 kênh: gửi Email SMTP mã hóa SSL (cổng 465), gửi tin nhắn SMS trực tiếp và thực hiện cuộc gọi thoại tự động khẩn cấp đổ chuông $15\text{ giây}$ về số điện thoại người quản lý. Thuật toán khóa bộ đếm $15\text{ phút}$ ngăn chặn triệt để tình trạng bão tin nhắn khi thông số dao động quanh ngưỡng.
+	\item \textbf{Cơ chế cảnh báo trực tuyến tức thời và chống spam hiệu quả:}
+	Tích hợp cảnh báo thời gian thực qua giao thức Email SMTP mã hóa SSL (cổng 465) và cảnh báo âm thanh/hình ảnh trên Web Dashboard qua WebSocket ngay khi phát hiện sự cố ngập nước hoặc vi phạm ngưỡng nhiệt ẩm GSP. Thuật toán khóa bộ đếm $15\text{ phút}$ ngăn chặn triệt để tình trạng bão cảnh báo khi thông số dao động quanh ngưỡng.
 
 	\item \textbf{Nền tảng Web Dashboard và dịch vụ Đám mây hiện đại:}
-	Triển khai hạ tầng Web Server Node.js/Express trên máy chủ đám mây AWS EC2, cập nhật dữ liệu vi khí hậu và cảnh báo phân cấp màu sắc chuẩn GSP tức thời qua WebSocket/Socket.IO, hiển thị đồ thị động chuỗi thời gian Chart.js, cho phép kéo thanh trượt điều khiển công suất bơm từ xa và trích xuất báo cáo đo lường định dạng CSV/Excel phục vụ công tác kiểm định y tế.
+	Triển khai hạ tầng Web Server Node.js/Express trên máy chủ đám mây AWS EC2, cập nhật dữ liệu vi khí hậu và cảnh báo phân cấp màu sắc chuẩn GSP tức thời qua WebSocket/Socket.IO, hiển thị đồ thị động chuỗi thời gian Chart.js, cho phép kéo thanh trượt điều khiển công suất bơm từ xa bằng lệnh MQTT và trích xuất báo cáo đo lường định dạng CSV/Excel phục vụ công tác kiểm định y tế.
 \end{enumerate}
 
 \section*{3. Những hạn chế còn tồn tại}
 
-Mặc dù đã hoàn thành tốt các mục tiêu nghiên cứu về mặt thuật toán và phần mềm, đề tài vẫn còn một số hạn chế nhất định cần tiếp tục hoàn thiện:
+Mặc dù đã hoàn thành tốt các mục tiêu nghiên cứu về mặt thuật toán điều khiển và giám sát trực tuyến, đề tài vẫn còn một số hạn chế nhất định về mặt phần cứng cần tiếp tục hoàn thiện:
 \begin{itemize}
-	\item \textbf{Về phần cứng thực tế:} Bo mạch phần cứng PCB tích hợp nguyên khối (*All-in-one PCB*) và mạch nguồn chuyên dụng tự thiết kế chưa kịp gia công, chế tạo thực tế; mô hình thực nghiệm hiện đang sử dụng Kit phát triển ESP32 4G LTE kết hợp với module nguồn pin DC có sẵn để kiểm chứng chức năng.
-	\item \textbf{Về truyền thông 4G MQTT trực tiếp:} Tính năng truyền dòng dữ liệu telemetry định kỳ trực tiếp qua giao thức MQTT sử dụng mạng dữ liệu 4G LTE của module SIM A7680C (\texttt{AT+CMQTT}) chưa thể hoàn thiện do tính bất định của dịch vụ mạng di động khi duy trì socket TCP dài hạn; hệ thống hiện tại đảm bảo việc cảnh báo sự cố ngoại tuyến qua SMS và cuộc gọi thoại khẩn cấp.
+	\item \textbf{Về phần cứng thực tế:} Bo mạch phần cứng PCB tích hợp nguyên khối (*All-in-one PCB*) và mạch nguồn chuyên dụng tự thiết kế chưa kịp gia công, chế tạo thực tế; mô hình thực nghiệm hiện đang sử dụng Kit phát triển ESP32 kết hợp với module nguồn pin DC có sẵn để kiểm chứng chức năng.
+	\item \textbf{Về khối truyền thông di động qua SIM A7680C:} Do nguồn cấp thử nghiệm chưa đáp ứng đủ dòng đỉnh tức thời $2.0\text{A}$ khi kích hoạt bộ thu phát cao tần của module SIMCom A7680C và giới hạn nhận diện dịch vụ nhà mạng trên kit rời, các tính năng gửi tin nhắn SMS cảnh báo, cuộc gọi thoại khẩn cấp, tra cứu ngoại tuyến và truyền dữ liệu 4G MQTT trực tiếp chưa thể vận hành ổn định trên mô hình phần cứng thực nghiệm hiện tại.
 	\item \textbf{Về môi trường thử nghiệm:} Hệ thống mới chỉ được kiểm thử trên mô hình mô phỏng quy mô nhỏ tại phòng thí nghiệm; chưa trải qua quá trình đo kiểm dài hạn trong điều kiện môi trường công nghiệp thực tế có độ ẩm cao và bụi bẩn liên tục.
 	\item \textbf{Về cấu hình tham số:} Các ngưỡng thông số vi khí hậu an toàn ($15 - 30^\circ\text{C}$, $\le 70\%$) và danh bạ điện thoại khẩn cấp hiện đang được thiết lập tĩnh trong mã nguồn firmware, chưa hỗ trợ cấu hình động từ xa qua giao diện Web.
 \end{itemize}
@@ -48,10 +45,10 @@ Mặc dù đã hoàn thành tốt các mục tiêu nghiên cứu về mặt thu�
 Trên cơ sở các kết quả đã đạt được, nhóm tác giả định hướng tiếp tục phát triển đề tài thành Đồ án tốt nghiệp chuyên sâu với các mục tiêu nâng cấp trọng tâm sau:
 \begin{enumerate}
 	\item \textbf{Thiết kế, gia công bo mạch PCB tích hợp hoàn chỉnh và khối nguồn AC-DC chuyên dụng:}
-	Thiết kế layout mạch in PCB 2 lớp chuẩn công nghiệp, tích hợp nguyên khối vi điều khiển ESP32, module 4G LTE, khối nguồn xung AC-DC hạ áp cách ly từ điện lưới $220\text{V} \to 5\text{V}$ và mạch công suất điều khiển máy bơm trên cùng một bo mạch duy nhất; gia công vỏ hộp in 3D/đúc khuôn đạt chuẩn chống bụi và nước IP65.
+	Thiết kế layout mạch in PCB 2 lớp chuẩn công nghiệp, tích hợp nguyên khối vi điều khiển ESP32, module 4G LTE, khối nguồn xung AC-DC hạ áp cách ly từ điện lưới $220\text{V} \to 5\text{V}$ có khả năng cấp dòng đỉnh $> 3\text{A}$ cho module SIM và động cơ máy bơm trên cùng một bo mạch duy nhất; gia công vỏ hộp in 3D/đúc khuôn đạt chuẩn chống bụi và nước IP65.
 
-	\item \textbf{Hoàn thiện ngăn xếp truyền thông 4G MQTT và quản lý năng lượng di động:}
-	Tối ưu hóa trình điều khiển ngăn xếp TCP/IP và giao thức MQTT trên module 4G LTE SIMCom A7680C, kết hợp cơ chế quản lý năng lượng (PSM/eDRX) để duy trì luồng truyền dữ liệu chuỗi thời gian liên tục lên máy chủ đám mây ngay cả khi mất hoàn toàn kết nối Wi-Fi.
+	\item \textbf{Hoàn thiện toàn diện khối viễn thông qua SIM A7680C (SMS, Cuộc gọi thoại, 4G MQTT):}
+	Thiết kế mạch nguồn chuyên biệt ổn định điện áp cho SIM A7680C, tối ưu hóa giao tiếp AT Commands qua FreeRTOS để hiện thực hóa tin nhắn SMS cảnh báo độc lập, cuộc gọi thoại tự động khẩn cấp, tra cứu thông số ngoại tuyến và truyền dòng dữ liệu 4G MQTT dự phòng khi mất kết nối Wi-Fi.
 
 	\item \textbf{Tích hợp mạch chuyển nguồn tự động ATS và Rơ-le ngắt nguồn điện lưới $220\text{V}$:}
 	Lắp đặt cụm rơ-le công suất cao ($220\text{V}/10\text{A}$) kết hợp mạch chuyển nguồn tự động (ATS) giữa điện lưới $220\text{V}$ và pin dự phòng UPS. Khi cảm biến phát hiện sự cố ngập nước, hệ thống sẽ tự động ngắt tức thời nguồn điện lưới $220\text{V}$ tổng của kho thuốc để loại trừ triệt để nguy cơ giật điện và chập cháy nổ, đồng thời tự động kích hoạt nguồn pin dự phòng duy trì hoạt động cho mạch IoT và máy bơm tiếp tục hút xả nước cứu hộ.
