@@ -1,5 +1,5 @@
 % LTeX: language=vi-VN
-\chapter{KẾT QUẢ THỰC HIỆN VÀ ĐÁNH GIÁ}
+\chapter{Kết quả thực hiện}
 \label{chap:ketquathuchien}
 
 Chương này trình bày toàn bộ kết quả thực nghiệm đạt được của đề tài, bao gồm mô hình phần cứng thực tế, giao diện phần mềm Web Dashboard giám sát và điều khiển trên máy chủ đám mây AWS EC2, kết quả thử nghiệm các tính năng cảnh báo đa kênh (Email SSL, tin nhắn SMS, cuộc gọi thoại tự động), cơ chế xả nước chống ngập tự động, khả năng chuyển mạch mạng dự phòng Wi-Fi/4G LTE, cũng như các đánh giá định lượng về hiệu năng và độ tin cậy của hệ thống.
@@ -8,9 +8,7 @@ Chương này trình bày toàn bộ kết quả thực nghiệm đạt được
 
 \begin{figure}[H]
 	\centering
-	\fbox{\begin{minipage}[c][6cm][c]{0.8\textwidth}
-		\centering \Large \bfseries [Hình ảnh mô hình phần cứng thực tế hoàn chỉnh]
-	\end{minipage}}
+	\includegraphics[width=0.85\textwidth]{images/mo_hinh.jpg}
 	\caption{Mô hình thực tế của thiết bị IoT giám sát kho dược phẩm và chống ngập lụt}
 	\label{fig:hardware_actual_prototype}
 \end{figure}
@@ -44,9 +42,7 @@ Giao diện Web Dashboard được tổ chức khoa học với các khu vực c
 
 \begin{figure}[H]
 	\centering
-	\fbox{\begin{minipage}[c][5.5cm][c]{0.8\textwidth}
-		\centering \Large \bfseries [Hình ảnh Banner cảnh báo phân cấp GSP và Thẻ thống kê tổng quan trên Web]
-	\end{minipage}}
+	\includegraphics[width=0.85\textwidth]{images/Canh_bao_t_do_am.png}
 	\caption{Giao diện Banner cảnh báo sự cố phân cấp màu sắc GSP và các thẻ thống kê tổng quan}
 	\label{fig:web_dashboard_cards}
 \end{figure}
@@ -55,9 +51,7 @@ Giao diện Web Dashboard được tổ chức khoa học với các khu vực c
 
 \begin{figure}[H]
 	\centering
-	\fbox{\begin{minipage}[c][5.5cm][c]{0.8\textwidth}
-		\centering \Large \bfseries [Hình ảnh Đồ thị động chuỗi thời gian Chart.js theo dõi nhiệt độ và độ ẩm]
-	\end{minipage}}
+	\includegraphics[width=0.85\textwidth]{images/Giam_sat_truyen_10s.png}
 	\caption{Đồ thị động chuỗi thời gian thực theo dõi biến thiên nhiệt độ và độ ẩm kho thuốc}
 	\label{fig:web_dashboard_chart}
 \end{figure}
@@ -73,9 +67,7 @@ Web Dashboard cung cấp khu vực điều khiển động lực cho phép ngư�
 
 \begin{figure}[H]
 	\centering
-	\fbox{\begin{minipage}[c][5.5cm][c]{0.8\textwidth}
-		\centering \Large \bfseries [Hình ảnh Giao diện điều khiển công suất máy bơm từ xa trên Web Dashboard]
-	\end{minipage}}
+	\includegraphics[width=0.7\textwidth]{images/Dieu_chinh_bom.png}
 	\caption{Khu vực điều khiển thanh trượt công suất PWM máy bơm từ xa trên giao diện Web}
 	\label{fig:web_pump_control}
 \end{figure}
@@ -179,9 +171,7 @@ Thực hiện ngắt cả Wi-Fi và mạng 4G dữ liệu di động của trạ
 
 \begin{figure}[H]
 	\centering
-	\fbox{\begin{minipage}[c][5cm][c]{0.8\textwidth}
-		\centering \Large \bfseries [Hình ảnh Tin nhắn SMS gửi lệnh check và tin nhắn phản hồi từ ESP32]
-	\end{minipage}}
+	\includegraphics[width=0.7\textwidth]{images/SMS_ngoai_tuyen.png}
 	\caption{Tin nhắn SMS gửi cú pháp tra cứu ngoại tuyến và tin nhắn phản hồi thông số vi khí hậu}
 	\label{fig:sms_offline_check}
 \end{figure}

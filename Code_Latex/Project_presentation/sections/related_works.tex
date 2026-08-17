@@ -1,51 +1,92 @@
-\section{Hai chế độ giải}
-
-\newcommand{\BKImgProdPairH}{0.46\textheight}
-\newcommand{\bkProductionPairImages}{%
-\begin{center}
-\begin{minipage}{0.44\textwidth}
-\centering
-\bkimageboxwh{0.98\textwidth}{\BKImgProdPairH}{images/Hình 5.7.png}
-\end{minipage}\hfill
-\begin{minipage}{0.44\textwidth}
-\centering
-\bkimageboxwh{0.98\textwidth}{\BKImgProdPairH}{images/Hình 5.8.png}
-\end{minipage}
-\end{center}
-}
+% !TeX program = lualatex
+\section{Phần mềm nhúng và Truyền thông IoT}
 
 \begin{frame}
-\frametitle{Chế độ học tập (Learning Mode)}
-\textbf{Mục tiêu:} Minh bạch toàn bộ quá trình biến đổi đại số.
-\vspace{0.3cm}
-\begin{itemize}
-	\item Hiển thị từng bảng Simplex theo mỗi vòng lặp.
-	\item Chỉ rõ biến vào, biến ra và pivot element.
-	\item Có khối diễn giải bằng chữ để hỗ trợ quá trình học.
-\end{itemize}
-\vspace{0.3cm}
-\begin{center}
-\begin{minipage}{0.44\textwidth}
-\centering
-\bkimageboxwh{0.98\textwidth}{\BKImgPairH}{images/Hình 5.3.png}
-\end{minipage}\hfill
-\begin{minipage}{0.44\textwidth}
-\centering
-\bkimageboxwh{0.98\textwidth}{\BKImgPairH}{images/Hình 5.6.png}
-\end{minipage}
-\end{center}
+\frametitle{Kiến trúc phần mềm nhúng FreeRTOS đa nhiệm}
+\begin{columns}[T]
+  \begin{column}{0.54\textwidth}
+    \textbf{Phân bổ tác vụ độc lập (RTOS Tasks):}
+    \begin{itemize}
+      \item \texttt{sensor} (Priority 2): Quét phao ngập mỗi $1\text{s}$, kích hoạt bơm \& cảnh báo khẩn cấp tức thời.
+      \item \texttt{send\_mqtt} (Priority 1): Đọc SHT30, đóng gói JSON và gửi MQTT lên AWS EC2 mỗi $10\text{s}$.
+      \item \texttt{email\_task} (Priority 1): Nhận sự kiện từ \texttt{emailQueue} gửi thư SMTP SSL nền (bất đồng bộ, không chặn luồng).
+      \item \texttt{rx\_task} (Priority 1): Lắng nghe UART SIM nhận SMS tra cứu ngoại tuyến \texttt{"check"}.
+    \end{itemize}
+    \vspace{0.15cm}
+    \textbf{Bảo vệ tài nguyên:} Sử dụng \texttt{i2c\_mutex} ngăn chặn xung đột bus I2C giữa các task.
+  \end{column}
+  
+  \begin{column}{0.44\textwidth}
+    \begin{block}{Mô hình Producer - Consumer}
+      \centering
+      \begin{tikzpicture}[node distance=1.1cm, auto, >=stealth, scale=0.8, every node/.style={transform shape}]
+        \node [draw, fill=blue!15, rectangle, rounded corners, text width=2.4cm, text centered] (sensor) {\textbf{sensor\_task}\\(Phát hiện ngập)};
+        \node [draw, fill=orange!20, rectangle, rounded corners, text width=2.4cm, text centered, below of=sensor] (queue) {\textbf{Hàng đợi}\\emailQueue};
+        \node [draw, fill=green!20, rectangle, rounded corners, text width=2.4cm, text centered, below of=queue] (email) {\textbf{email\_task}\\(Gửi SMTP SSL)};
+        \draw [->, thick] (sensor) -- node[right] {\tiny Non-blocking Push} (queue);
+        \draw [->, thick] (queue) -- node[right] {\tiny Async Pop} (email);
+      \end{tikzpicture}
+    \end{block}
+  \end{column}
+\end{columns}
 \end{frame}
 
 \begin{frame}
-\frametitle{Chế độ vận hành (Production Mode)}
-\textbf{Mục tiêu:} Tốc độ cao, tinh gọn, phục vụ ứng dụng thực tế.
-\vspace{0.2cm}
-Sử dụng thuật toán \textbf{Revised Simplex} để bỏ qua trung gian không cần thiết.
-\vspace{0.3cm}
-\begin{itemize}
-	\item Trả nghiệm tối ưu và số vòng lặp nhanh.
-	\item Cung cấp báo cáo độ nhạy (Sensitivity Report).
-\end{itemize}
-\vspace{0.3cm}
-\bkProductionPairImages
+\frametitle{Thuật toán điều khiển chống ngập \& Cooldown 5 phút}
+\begin{columns}[T]
+  \begin{column}{0.60\textwidth}
+    \textbf{Quy trình điều khiển 3 giai đoạn:}
+    \begin{enumerate}
+      \item \textbf{Kích hoạt tức thời ($< 0.5\text{s}$):}
+      Nước dâng $\ge 1 \rightarrow$ Bật xung LEDC PWM $100\%$ (\texttt{duty = 255}), phát MQTT \texttt{WATER\_BREACH}, gửi SMS, gọi điện $15\text{s}$ \& Email.
+      \item \textbf{Cơ chế duy trì xả cạn (Cooldown $300\text{s}$):}
+      Nước rút về $0 \rightarrow$ \textbf{Không tắt bơm ngay}, đếm lùi $5\text{ phút}$ hút cạn triệt để nước tù đọng đáy kho, chống hiện tượng đóng ngắt liên tục (chattering).
+      \item \textbf{Ngắt an toàn \& Khôi phục:}
+      Hết $300\text{s} \rightarrow$ Ngắt bơm (\texttt{duty = 0}), phát thông báo an toàn \texttt{WATER\_RESTORED} lên Web.
+    \end{enumerate}
+  \end{column}
+  
+  \begin{column}{0.38\textwidth}
+    \centering
+    \bkimageboxwh{\textwidth}{0.7\textheight}{images/chong_ngap.png}
+  \end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Truyền thông MQTT \& Tự động chuyển mạng 4G (Failover)}
+\begin{columns}[T]
+  \begin{column}{0.50\textwidth}
+    \textbf{Giao thức MQTT \& Gói tin JSON:}
+    \begin{itemize}
+      \item Máy chủ AWS EC2 chạy Aedes Broker (QoS 1).
+      \item Gói tin JSON tối ưu: Nhiệt độ, độ ẩm, mực nước, duty PWM, RSSI, cờ cảnh báo.
+      \item Cơ chế Di chúc LWT phát hiện thiết bị mất kết nối đột ngột.
+    \end{itemize}
+    \vspace{0.15cm}
+    \textbf{Dự phòng mạng kép (Auto-Failover):}
+    \begin{itemize}
+      \item Wi-Fi lỗi 3 lần liên tiếp $\rightarrow$ tự động chuyển sang \texttt{4G-SIM Fallback Mode}.
+      \item Thử kết nối lại Wi-Fi mỗi $30\text{s}$ và tự động hoàn nguyên khi có sóng.
+    \end{itemize}
+  \end{column}
+  
+  \begin{column}{0.48\textwidth}
+    \begin{block}{Cấu trúc gói tin JSON Telemetry}
+      \fontsize{7.5pt}{9pt}\selectfont\ttfamily
+      \{\\
+      ~~"tem": 24.50,\\
+      ~~"hum": 58.20,\\
+      ~~"water": 0,\\
+      ~~"pump\_pwm": 0,\\
+      ~~"rssi": -65,\\
+      ~~"alert\_type": "NORMAL",\\
+      ~~"device\_id": "ESP32\_01"\\
+      \}
+    \end{block}
+    \vspace{0.15cm}
+    \textbf{Tra cứu ngoại tuyến qua SMS:}
+    Nhắn tin \texttt{"check"} $\rightarrow$ Nhận ngay thông số qua SMS mà không cần Internet.
+  \end{column}
+\end{columns}
 \end{frame}

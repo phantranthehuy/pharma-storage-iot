@@ -1,24 +1,64 @@
-% LTeX: language=vi-VN
-\section{Công nghệ và lõi thuật toán}
+% !TeX program = lualatex
+\section{Thiết kế phần cứng và Kiến trúc hệ thống}
 
 \begin{frame}
-\frametitle{Công nghệ và kiến trúc hệ thống}
-\begin{itemize}
-	\item \textbf{Frontend:} Dash, Bootstrap, KaTeX (render công thức toán học).
-	\item \textbf{Backend:} FastAPI (xử lý đa luồng, nhanh, hỗ trợ tài liệu API).
-	\item \textbf{Lõi thuật toán:} Python, NumPy (xử lý ma trận và phép biến đổi).
-\end{itemize}
-\vspace{0.3cm}
+\frametitle{Kiến trúc hệ thống tổng thể (3-Tier Architecture)}
 \begin{center}
-\bkimageboxh{\BKImgTallH}{images/Hình 4.2.png}
+  \bkimageboxwh{0.95\textwidth}{\BKImgSingleH}{images/Chuc_nang.png}
 \end{center}
 \end{frame}
 
 \begin{frame}
-\frametitle{Lõi thuật toán: Đảm bảo tính chính xác}
-\begin{itemize}
-	\item \textbf{Khởi tạo nghiệm:} Dùng \textbf{Two-Phase} thay cho Big-M để hạn chế sai số số học.
-	\item \textbf{Chống lặp vô hạn:} Tích hợp \textbf{Bland's Rule} để xử lý suy biến ổn định.
-	\item \textbf{Bảo vệ hệ thống:} Guardrails giới hạn kích thước bài toán và soft-timeout.
-\end{itemize}
+\frametitle{Khối xử lý trung tâm và Cảm biến đo lường}
+\begin{columns}[T]
+  \begin{column}{0.54\textwidth}
+    \textbf{1. Vi điều khiển ESP32-WROOM-32E:}
+    \begin{itemize}
+      \item CPU Xtensa Dual-Core 32-bit $240\text{ MHz}$, $520\text{ KB}$ SRAM.
+      \item \textbf{Lõi 0 (Core 0):} Tác vụ mạng (Wi-Fi, 4G, MQTT, SMTP).
+      \item \textbf{Lõi 1 (Core 1):} Thu thập cảm biến, PWM, ngắt ngập lụt.
+    \end{itemize}
+    \vspace{0.1cm}
+    \textbf{2. Cảm biến kỹ thuật số SHT30 (Sensirion):}
+    \begin{itemize}
+      \item Giao tiếp I2C ($400\text{ kHz}$), sai số $\pm 0.3^\circ\text{C}$, $\pm 2\%\text{ RH}$.
+    \end{itemize}
+    \vspace{0.1cm}
+    \textbf{3. Cảm biến phao điện từ mini:}
+    \begin{itemize}
+      \item Phát hiện mực nước ngập tức thời $\ge 5\text{mm}$.
+      \item Tiếp điểm lưỡi gà kích hoạt ngắt ngoài GPIO.
+    \end{itemize}
+  \end{column}
+  
+  \begin{column}{0.44\textwidth}
+    \centering
+    \bkimageboxwh{0.95\textwidth}{0.28\textheight}{images/sht30.jpg}\\[0.15cm]
+    \bkimageboxwh{0.95\textwidth}{0.28\textheight}{images/phao.jpg}
+  \end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Mạch công suất máy bơm PWM \& Module SIM 4G}
+\begin{columns}[T]
+  \begin{column}{0.46\textwidth}
+    \textbf{Mạch động lực máy bơm 5V DC:}
+    \begin{itemize}
+      \item \textbf{N-MOSFET 2N7000:} Kích mở bão hòa trực tiếp từ mức $3.3\text{V}$ của ESP32 qua khối LEDC PWM $5\text{ kHz}$.
+      \item \textbf{Diode Schottky 1N5822:} Dập xung ngược cảm ứng từ cuộn dây động cơ, triệt tiêu nhiễu dội nguồn.
+    \end{itemize}
+    \vspace{0.2cm}
+    \textbf{Module 4G LTE SIM A7680C:}
+    \begin{itemize}
+      \item Giao tiếp UART1 ($115200\text{ bps}$, AT Command).
+      \item Hỗ trợ gửi SMS, gọi thoại cảnh báo \& dữ liệu 4G LTE dự phòng.
+    \end{itemize}
+  \end{column}
+  
+  \begin{column}{0.52\textwidth}
+    \centering
+    \bkimageboxwh{\textwidth}{0.68\textheight}{images/Schematic_power.png}
+  \end{column}
+\end{columns}
 \end{frame}

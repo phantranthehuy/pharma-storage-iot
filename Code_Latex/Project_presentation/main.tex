@@ -1,23 +1,30 @@
 % !TeX program = lualatex
 \documentclass{bkpresentation}
 
-% ============================================================
-% TITLE PAGE INFO  ← chỉnh sửa phần này cho mỗi báo cáo mới
-% ============================================================
-\title[Web app đơn hình]
-{\textbf{PHÁT TRIỂN WEB APP PHƯƠNG PHÁP ĐƠN HÌNH ỨNG DỤNG CHO HỌC TẬP}}
+%------------------------------------------------------------
+% This block of code defines the information to appear in the Title page
+\title[IoT Giám sát kho dược phẩm \& Chống ngập] %optional
+{\vspace*{0.7cm}\\\textbf{ĐỒ ÁN MÔN HỌC (EE4011)}\\[0.25cm]{\fontsize{11.5pt}{14.5pt}\selectfont\textbf{Hệ thống IoT giám sát nhiệt độ, độ ẩm và cảnh báo, chống ngập lụt tạm thời
+thời gian thực cho kho dược phẩm quy mô nhỏ}}}
 
 \subtitle{}
 
-\author[Phan Trần Thế Huy]{
-  \texorpdfstring{GVHD: Hồ Thanh Phương\\SVTH: Phan Trần Thế Huy - 2211259}{GVHD: Hồ Thanh Phương; SVTH: Phan Trần Thế Huy - 2211259}
+\author[Phan Trần Thế Huy] % (optional)
+{GVHD: ThS. Nguyễn Xuân Xinh\\
+SVTH: Phan Trần Thế Huy - 2211259}
+
+\institute[HCMUT] % (optional)
+{
+  Khoa Điện - Điện tử\\
+  Trường Đại học Bách Khoa\\
+  Đại học Quốc gia Thành phố Hồ Chí Minh
 }
 
-\institute[HCMUT]{
-  \texorpdfstring{Bộ môn Cung cấp điện\\Khoa Điện - Điện tử}{Bộ môn Cung cấp điện, Khoa Điện - Điện tử}
-}
+\date[Ngày 17 tháng 8 năm 2026] % (optional)
+{Ngày 17 tháng 8 năm 2026}
 
-\date[Tháng 4 năm 2026]{Tháng 4 năm 2026}
+% End of title page configuration block
+%------------------------------------------------------------
 
 \pdfstringdefDisableCommands{%
   \def\\{ }%
@@ -34,7 +41,6 @@
 % --- Title slide ---
 \setfrontbackground
 \begin{frame}[plain]
-  \vspace{1.5cm}
   \titlepage
 \end{frame}
 
@@ -48,12 +54,12 @@
 \end{frame}
 \setmainbackground
 
-% --- Sections ---
+% --- Sections (Tương ứng 6 phần của Báo cáo) ---
 \input{sections/introduction}
-\input{sections/preliminaries}
-\input{sections/related_works}
-\input{sections/proposed_method}
-\input{sections/experiments}
+\input{sections/theory}
+\input{sections/hardware}
+\input{sections/software}
+\input{sections/results}
 \input{sections/conclusion}
 
 % --- End slide ---
@@ -64,9 +70,9 @@
   \centering
   \vspace{1cm}
   \textbf{\Huge{- THE END -}}\\
-  \vspace{0.3cm}
-  \textit{\Large{Cảm ơn cô và các bạn đã lắng nghe}}\\
-  \vspace{0.5cm}
-  \Large{Mời cô và các bạn đặt câu hỏi.}
+  \vspace{0.4cm}
+  \textit{\Large{Cảm ơn thầy và các bạn đã lắng nghe}}\\
+  \vspace{0.6cm}
+  \Large{Kính mời thầy và các bạn đặt câu hỏi.}
 \end{frame}
 \end{document}

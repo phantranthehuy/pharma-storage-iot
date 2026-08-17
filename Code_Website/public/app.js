@@ -1514,33 +1514,67 @@ function dismissAlertBanner() {
     }
 }
 
+let sharedAudioCtx = null;
+
+function getAudioContext() {
+    if (!sharedAudioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+            sharedAudioCtx = new AudioCtx();
+        }
+    }
+    if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume().catch(() => {});
+    }
+    return sharedAudioCtx;
+}
+
+// Tự động mở khóa AudioContext ngay khi người dùng click/chạm vào trang web
+['click', 'keydown', 'touchstart'].forEach(eventType => {
+    window.addEventListener(eventType, () => {
+        getAudioContext();
+    }, { once: false, passive: true });
+});
+
 function playAlertSound(type = 'error') {
     try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        if (ctx.state === 'suspended') {
+            ctx.resume();
+        }
+
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
 
         osc.connect(gain);
         gain.connect(ctx.destination);
 
-        if (type === 'error') {
-            osc.frequency.setValueAtTime(880, ctx.currentTime); // A5
-            osc.frequency.setValueAtTime(440, ctx.currentTime + 0.15); // A4
-            gain.gain.setValueAtTime(0.15, ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
-            osc.start(ctx.currentTime);
-            osc.stop(ctx.currentTime + 0.35);
-        } else if (type === 'warning') {
-            osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
-            gain.gain.setValueAtTime(0.1, ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.25);
-            osc.start(ctx.currentTime);
-            osc.stop(ctx.currentTime + 0.25);
+        const now = ctx.currentTime;
+
+        if (type === 'error' || type === 'danger') {
+            // Âm báo động nguy hiểm (2 nốt bíp dồn dập A5 -> A4)
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(880, now);
+            osc.frequency.setValueAtTime(440, now + 0.15);
+            gain.gain.setValueAtTime(0.4, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+            osc.start(now);
+            osc.stop(now + 0.4);
+            console.log('🔊 [Alert Sound] Đã phát chuông báo động NGUY HIỂM (Danger Beep)');
+        } else {
+            // Âm cảnh báo vượt ngưỡng GSP (1 tiếng bíp tít rõ ràng 750Hz)
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(750, now);
+            gain.gain.setValueAtTime(0.35, now);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+            osc.start(now);
+            osc.stop(now + 0.3);
+            console.log('🔊 [Alert Sound] Đã phát tiếng bíp CẢNH BÁO VƯỢT NGƯỠNG (Warning Beep)');
         }
     } catch (e) {
-        // Audio playback may be restricted until user gesture
+        console.warn('Audio playback restriction:', e.message);
     }
 }
 

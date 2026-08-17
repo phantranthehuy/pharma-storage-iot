@@ -3,24 +3,63 @@
 
 \begin{frame}
 \frametitle{Đặt vấn đề}
+\textbf{1. Tiêu chuẩn GSP ngành Dược (Thông tư 36/2018/TT-BYT):}
 \begin{itemize}
-    \item Giải tay quy hoạch tuyến tính (LP) mất thời gian, dễ tính sai ma trận.
-    \item Dùng phần mềm chuyên nghiệp thường là "black-box", chỉ ra kết quả mà không rõ các bước.
-    \item Điều này gây khó khăn cho việc dạy và học phương pháp đơn hình.
+  \item Dược phẩm, vắc-xin cực kỳ nhạy cảm với vi khí hậu: Nhiệt độ ($15^\circ\text{C} - 25^\circ\text{C}$), độ ẩm ($\le 70\%$).
+  \item Yêu cầu ghi chép liên tục (Data Logging) \& minh bạch hồ sơ kiểm tra chất lượng (Audit Trail).
 \end{itemize}
-\vspace{0.4cm}
-\textbf{Cần một công cụ vừa minh bạch các bước để học, vừa chạy nhanh để ứng dụng thực tế.}
+\vspace{0.3cm}
+\textbf{2. Nguy cơ ngập lụt đô thị tại TP.HCM:}
+\begin{itemize}
+  \item $41.8\%$ diện tích thành phố có cao độ $\le 1\text{m}$, sụt lún $2 - 8\text{ cm/năm}$; dự báo $70\%$ diện tích ngập vào năm 2050.
+  \item Kho thuốc tầng trệt đối mặt rủi ro ngập nước, chập cháy điện, hư hỏng toàn bộ hàng hóa.
+\end{itemize}
 \end{frame}
 
 \begin{frame}
-\frametitle{Giải pháp đề xuất: Kiến trúc hai chế độ}
-Hệ thống phân định tuyến 2 chế độ giải (Mode Routing) để phục vụ hai mục tiêu:
+\frametitle{Mục tiêu và Phạm vi nghiên cứu}
 \begin{itemize}
-    \item \textbf{Chế độ học tập (Learning Mode):} Giải thích đầy đủ từng bước biến đổi đại số.
-    \item \textbf{Chế độ vận hành (Production Mode):} Tối ưu tốc độ, trả kết quả nhanh gọn.
+  \item \textbf{Mục tiêu tổng quát:} Thiết kế và chế tạo hoàn chỉnh hệ thống nhúng IoT giám sát tự động 24/7 nhiệt độ, độ ẩm và chủ động bơm chống ngập nước tạm thời thời gian thực cho kho dược phẩm quy mô nhỏ.
 \end{itemize}
-\vspace{0.3cm}
+\vspace{0.2cm}
+\begin{columns}[T]
+  \begin{column}{0.3\textwidth}
+    \begin{block}{\small Phần cứng \& Động lực}
+      \small
+      \begin{itemize}
+        \item Vi điều khiển ESP32.
+        \item Cảm biến SHT30 I2C \& Phao từ ngập lụt.
+        \item Mạch N-MOSFET 2N7000 PWM máy bơm 5V DC.
+      \end{itemize}
+    \end{block}
+  \end{column}
+  
+  \begin{column}{0.3\textwidth}
+    \begin{block}{\small Firmware \& Mạng IoT}
+      \small
+      \begin{itemize}
+        \item FreeRTOS đa nhiệm thời gian thực.
+        \item MQTT QoS 1 trên AWS EC2.
+        \item Dự phòng mạng 4G LTE (SIM A7680C).
+      \end{itemize}
+    \end{block}
+  \end{column}
+  
+  \begin{column}{0.3\textwidth}
+    \begin{block}{\small Đám mây \& Cảnh báo}
+      \small
+      \begin{itemize}
+        \item Web Dashboard trực quan, CSDL SQLite3.
+        \item Cảnh báo đa kênh: Web Audio, Email SSL, SMS, Cuộc gọi thoại.
+      \end{itemize}
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Quy trình thiết lập kho thuốc chuẩn GSP}
 \begin{center}
-\bkimageboxwh{\BKImgSingleW}{\BKImgSingleH}{images/Hình 4.1.png}
+  \bkimageboxwh{\BKImgSingleW}{\BKImgSingleH}{images/GSP.png}
 \end{center}
 \end{frame}

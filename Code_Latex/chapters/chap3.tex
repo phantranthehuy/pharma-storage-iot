@@ -655,6 +655,40 @@ Dựa trên sơ đồ nguyên lý trong Hình \ref{fig:schematic_power}, các t�
 	Tích hợp diode Schottky có độ sụt áp thuận thấp trên đường nguồn vào để bảo vệ chống cắm ngược cực nguồn pin, kết hợp cuộn cảm lọc nhiễu EMI giúp nâng cao độ tin cậy và tuổi thọ vận hành dài hạn cho toàn bộ hệ thống.
 \end{enumerate}
 
+\subsection{Sơ đồ nguyên lý mạch động lực điều khiển máy bơm PWM}
+
+Để thực thi tính năng hút xả nước chống ngập lụt tạm thời và điều chỉnh linh hoạt lưu lượng bơm theo lệnh từ xa, hệ thống sử dụng mạch động lực chuyển mạch bán dẫn công suất thấp dựa trên transistor hiệu ứng trường kênh N (N-Channel MOSFET). Sơ đồ nguyên lý chi tiết của mạch động lực điều khiển máy bơm nước chìm 5V DC bằng xung PWM được minh họa trong Hình \ref{fig:schematic_pwm}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\textwidth]{images/Schematic_pwm.png}
+	\caption{Sơ đồ nguyên lý chi tiết mạch động lực điều khiển máy bơm PWM (Schematic PWM)}
+	\label{fig:schematic_pwm}
+\end{figure}
+
+Nguyên lý vận hành và vai trò của các linh kiện trong mạch động lực PWM bao gồm:
+\begin{enumerate}
+	\item \textbf{Transistor chuyển mạch công suất N-MOSFET:}
+	Đóng vai trò là khóa điện tử tốc độ cao nối giữa cực âm của động cơ máy bơm (chân Drain) và mass chung của hệ thống (chân Source). Do tín hiệu ngõ ra từ chân GPIO26 của ESP32 có mức điện áp logic $3.3\text{V}$, MOSFET được lựa chọn thuộc dòng Logic-Level với điện áp ngưỡng mở cực cổng $V_{GS(th)}$ nhỏ ($1.0\text{V} - 2.0\text{V}$) và điện trở dẫn $R_{DS(on)}$ cực bé ($\approx 0.05\Omega - 0.2\Omega$), giúp MOSFET dẫn bão hòa hoàn toàn, giảm thiểu tối đa tổn hao công suất dưới dạng nhiệt trên thân linh kiện.
+
+	\item \textbf{Mạng điện trở phân cực cực cổng ($R_G$ và $R_{GS}$):}
+	\begin{itemize}
+		\item \textit{Điện trở hạn dòng cực cổng $R_G$ ($100\Omega - 1\text{k}\Omega$):} Mắc nối tiếp giữa chân GPIO26 và cực Gate nhằm giới hạn dòng nạp/xả tức thời cho điện dung ký sinh đầu vào $C_{iss}$ của MOSFET, bảo vệ cổng I/O của vi điều khiển ESP32 không bị quá dòng khi chuyển mạch ở tần số cao.
+		\item \textit{Điện trở kéo xuống mass $R_{GS}$ ($10\text{k}\Omega$):} Mắc song song giữa cực Gate và cực Source (GND), có nhiệm vụ cố định trạng thái logic của cực Gate luôn ở mức $0\text{V}$ khi vi điều khiển đang trong giai đoạn khởi động (Bootloader), Reset hoặc chân GPIO ở trạng thái trở kháng cao (High-Z). Điều này loại trừ triệt để hiện tượng cực Gate bị trôi điện áp khiến máy bơm vô tình bị kích hoạt ngoài ý muốn.
+	\end{itemize}
+
+	\item \textbf{Diode dập xung điện áp ngược cảm ứng (Flyback Schottky Diode):}
+	Động cơ máy bơm chìm 5V DC là tải thuần cảm (Inductive Load) có cuộn dây bên trong. Theo định luật cảm ứng điện từ Faraday, khi MOSFET ngắt đột ngột, dòng điện qua cuộn dây biến thiên cực nhanh ($\frac{di}{dt} \to -\infty$) sẽ sinh ra một xung suất điện động ngược $V_{L} = -L \frac{di}{dt}$ với biên độ điện áp rất cao tại cực Drain. Diode dập xung Schottky được mắc song song ngược cực qua hai đầu động cơ máy bơm sẽ lập tức phân cực thuận và triệt tiêu năng lượng cảm ứng này qua vòng lặp kín, ngăn ngừa hiện tượng đánh thủng tiếp giáp bán dẫn của MOSFET và chống nhiễu xung nhọn lan truyền ngược lại hệ thống điều khiển.
+
+	\item \textbf{Phương pháp điều chế độ rộng xung (PWM Control):}
+	Vi điều khiển ESP32 sử dụng bộ phát xung phần cứng LEDC với tần số định mức $5\text{ kHz}$ và độ phân giải 8-bit (giá trị thanh ghi từ $0$ đến $255$). Bằng cách điều chỉnh tỷ lệ chu kỳ nhiệm vụ (Duty Cycle $D = \frac{T_{ON}}{T}$), điện áp hiệu dụng trung bình cấp cho động cơ $V_{avg} = D \times 5\text{V}$ biến thiên tuyến tính từ $0\text{V}$ đến $5\text{V}$, cho phép hệ thống vận hành linh hoạt ở các chế độ:
+	\begin{itemize}
+		\item $D = 0\%$ (\texttt{duty = 0}): Khóa MOSFET hoàn toàn, máy bơm dừng hoạt động.
+		\item $D = 20\% - 80\%$ (\texttt{duty = 50 - 200}): Điều chỉnh lưu lượng bơm từ xa qua Web Dashboard để thoát ẩm hoặc duy trì tuần hoàn nước nhẹ nhàng.
+		\item $D = 100\%$ (\texttt{duty = 255}): Mở bão hòa MOSFET, máy bơm hoạt động hết công suất định mức để hút xả nước khẩn cấp khi xảy ra sự cố ngập lụt.
+	\end{itemize}
+\end{enumerate}
+
 
 
 

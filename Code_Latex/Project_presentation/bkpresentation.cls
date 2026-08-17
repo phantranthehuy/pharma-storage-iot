@@ -50,18 +50,17 @@
 \RequirePackage{amsmath}
 \RequirePackage{amsfonts}
 \RequirePackage{mathtools}
-\RequirePackage{dsfont}
-\RequirePackage{stmaryrd}
-\RequirePackage{nicefrac}
+\IfFileExists{dsfont.sty}{\RequirePackage{dsfont}}{}
+\IfFileExists{stmaryrd.sty}{\RequirePackage{stmaryrd}}{}
+\IfFileExists{nicefrac.sty}{\RequirePackage{nicefrac}}{}
 
 % ============================================================
 % GRAPHICS & FIGURES
 % ============================================================
 \RequirePackage{graphicx}
 \RequirePackage{tikz}
-\RequirePackage{pgfplots}
-\pgfplotsset{compat=1.18}
-\RequirePackage{subcaption}
+\IfFileExists{pgfplots.sty}{\RequirePackage{pgfplots}\pgfplotsset{compat=1.18}}{}
+\IfFileExists{subcaption.sty}{\RequirePackage{subcaption}}{}
 \RequirePackage{xcolor}
 \RequirePackage{colortbl}
 
@@ -69,22 +68,21 @@
 % TABLES
 % ============================================================
 \RequirePackage{booktabs}
-\RequirePackage{diagbox}
+\IfFileExists{diagbox.sty}{\RequirePackage{diagbox}}{}
 \RequirePackage{multicol}
 
 % ============================================================
 % ALGORITHMS
 % ============================================================
-\RequirePackage[linesnumbered, ruled]{algorithm2e}
+\IfFileExists{algorithm2e.sty}{\RequirePackage[linesnumbered, ruled]{algorithm2e}}{}
 
 % ============================================================
 % MISC
 % ============================================================
 \RequirePackage{url}
-\RequirePackage{comment}
-\RequirePackage{forest}
-\RequirePackage{natbib}
-\bibliographystyle{plainnat}
+\IfFileExists{comment.sty}{\RequirePackage{comment}}{}
+\IfFileExists{forest.sty}{\RequirePackage{forest}}{}
+\IfFileExists{natbib.sty}{\RequirePackage{natbib}\bibliographystyle{plainnat}}{}
 
 % ============================================================
 % CUSTOM COMMANDS
@@ -144,7 +142,11 @@
 
 \newcommand{\setendbackground}{
   \setbeamertemplate{background canvas}{
-    \includegraphics[width=\paperwidth, height=\paperheight]{images/End.pdf}
+    \IfFileExists{images/End.pdf}{%
+      \includegraphics[width=\paperwidth, height=\paperheight]{images/End.pdf}%
+    }{%
+      \includegraphics[width=\paperwidth, height=\paperheight]{images/end.pdf}%
+    }
   }
 }
 

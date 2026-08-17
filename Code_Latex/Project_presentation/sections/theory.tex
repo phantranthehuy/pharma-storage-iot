@@ -1,0 +1,59 @@
+% !TeX program = lualatex
+\section{Cơ sở lý thuyết}
+
+\begin{frame}
+\frametitle{Kiến trúc hệ thống phân lớp 3 tầng (3-Tier Architecture)}
+\begin{columns}[T]
+  \begin{column}{0.52\textwidth}
+    \textbf{1. Lớp Thiết bị (Perception \& Control):}
+    \begin{itemize}
+      \item ESP32 FreeRTOS, SHT30, Phao từ, Mạch N-MOSFET 2N7000 PWM, SIM A7680C.
+    \end{itemize}
+    \vspace{0.1cm}
+    \textbf{2. Lớp Mạng (Network \& Transport):}
+    \begin{itemize}
+      \item MQTT (QoS 1), WebSocket (Socket.IO), SMTP SSL, 4G LTE.
+    \end{itemize}
+    \vspace{0.1cm}
+    \textbf{3. Lớp Ứng dụng (Application \& Data):}
+    \begin{itemize}
+      \item AWS EC2 (t2.micro), Backend Node.js/Express, SQLite3, Web Dashboard.
+    \end{itemize}
+  \end{column}
+  
+  \begin{column}{0.46\textwidth}
+    \centering
+    \bkimageboxwh{\textwidth}{0.68\textheight}{images/so_do_khoi.png}
+  \end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Hệ điều hành FreeRTOS \& Các giao thức truyền thông}
+\begin{columns}[T]
+  \begin{column}{0.48\textwidth}
+    \begin{block}{FreeRTOS trên ESP32}
+      \begin{itemize}
+        \item \textbf{Lập lịch ưu tiên} CPU luôn phục vụ tác vụ quan trọng nhất.
+        \item \textbf{Phân bổ 2 Core:}
+          \begin{itemize}
+            \item \textbf{Core 0:} Tác vụ mạng (Wi-Fi, 4G, MQTT, SMTP).
+            \item \textbf{Core 1:} Tác vụ cảm biến, tính toán PWM \& ngắt ngập lụt.
+          \end{itemize}
+        \item \textbf{Non-blocking:} Tác vụ mạng không làm treo tác vụ điều khiển.
+      \end{itemize}
+    \end{block}
+  \end{column}
+  
+  \begin{column}{0.48\textwidth}
+    \begin{block}{Các giao thức tích hợp}
+      \begin{itemize}
+        \item \textbf{I2C (Fast-mode $400\text{kHz}$):} Đọc số liệu nhiệt ẩm từ SHT30, tích hợp CRC-8.
+        \item \textbf{UART ($115200\text{bps}$):} Giao tiếp AT Command với SIM A7680C.
+        \item \textbf{LEDC PWM ($5\text{kHz}, 8\text{-bit}$):} Điều chỉnh công suất máy bơm nước 5V.
+        \item \textbf{MQTT (QoS 1) \& WebSocket:} Đẩy dữ liệu thời gian thực lên đám mây AWS.
+      \end{itemize}
+    \end{block}
+  \end{column}
+\end{columns}
+\end{frame}

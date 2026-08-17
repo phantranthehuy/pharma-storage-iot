@@ -1,0 +1,79 @@
+% !TeX program = lualatex
+\section{Thiết kế và thi công phần mềm}
+
+\begin{frame}
+\frametitle{Kiến trúc phần mềm nhúng FreeRTOS đa nhiệm}
+\textbf{1. Phân bổ các tác vụ độc lập (RTOS Tasks):}
+\begin{itemize}
+  \item \textbf{\texttt{sensor} (Priority 2):} Quét cảm biến phao mỗi $1\text{s}$, kích hoạt bơm \& cảnh báo khẩn cấp tức thời.
+  \item \textbf{\texttt{send\_mqtt} (Priority 1):} Đọc cảm biến SHT30, đóng gói chuỗi JSON và gửi MQTT lên AWS EC2 mỗi $10\text{s}$.
+  \item \textbf{\texttt{email\_task} (Priority 1):} Nhận sự kiện từ hàng đợi \texttt{emailQueue} gửi thư SMTP SSL nền (bất đồng bộ, không chặn luồng).
+  \item \textbf{\texttt{rx\_task} (Priority 1):} Lắng nghe UART SIM nhận tin nhắn SMS tra cứu ngoại tuyến \texttt{"check"}.
+\end{itemize}
+\vspace{0.25cm}
+\textbf{2. Quản lý tài nguyên và an toàn luồng:}
+\begin{itemize}
+  \item Sử dụng khóa \texttt{i2c\_mutex} bảo vệ an toàn bus I2C giữa các task khi truy xuất SHT30.
+  \item Cơ chế hàng đợi bất đồng bộ ngăn chặn hiện tượng tắc nghẽn luồng xử lý.
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Thuật toán điều khiển chống ngập \& đếm ngược 5 phút}
+\begin{columns}[T]
+  \begin{column}{0.60\textwidth}
+    \textbf{Quy trình điều khiển 3 giai đoạn:}
+    \begin{enumerate}
+      \item \textbf{Kích hoạt tức thời ($< 0.5\text{s}$):}
+      Nước dâng $\ge 1 \rightarrow$ Bật xung LEDC PWM $100\%$ (\texttt{duty = 255}), phát MQTT \texttt{WATER\_BREACH}, gửi SMS, gọi điện $15\text{s}$ \& Email.
+      \item \textbf{Cơ chế duy trì xả cạn (đếm ngược $300\text{s}$):}
+      Nước rút về $0 \rightarrow$ \textbf{Không tắt bơm ngay}, đếm lùi $5\text{ phút}$ hút cạn triệt để nước tù đọng đáy kho, chống hiện tượng đóng ngắt liên tục.
+      \item \textbf{Ngắt an toàn \& Khôi phục:}
+      Hết $300\text{s} \rightarrow$ Ngắt bơm (\texttt{duty = 0}), phát thông báo an toàn \texttt{WATER\_RESTORED} lên Web.
+    \end{enumerate}
+  \end{column}
+  
+  \begin{column}{0.38\textwidth}
+    \centering
+    \bkimageboxwh{\textwidth}{0.8\textheight}{images/chong_ngap.png}
+  \end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Truyền thông MQTT \& Tự động chuyển mạng 4G}
+\begin{columns}[T]
+  \begin{column}{0.50\textwidth}
+    \textbf{Giao thức MQTT \& Gói tin JSON:}
+    \begin{itemize}
+      \item Máy chủ AWS EC2 chạy Aedes Broker (QoS 1).
+      \item Gói tin JSON tối ưu: Nhiệt độ, độ ẩm, mực nước, duty PWM, RSSI, cờ cảnh báo.
+      \item Cơ chế LWT phát hiện thiết bị mất kết nối đột ngột.
+    \end{itemize}
+    \vspace{0.15cm}
+    \textbf{Dự phòng mất mạng:}
+    \begin{itemize}
+      \item Wi-Fi lỗi 3 lần liên tiếp $\rightarrow$ tự động chuyển sang \texttt{4G-SIM Fallback Mode}.
+      \item Thử kết nối lại Wi-Fi mỗi $30\text{s}$ và tự động kết nối lại khi có sóng.
+    \end{itemize}
+  \end{column}
+  
+  \begin{column}{0.48\textwidth}
+    \begin{block}{Cấu trúc gói tin JSON Telemetry}
+      \fontsize{7.5pt}{9pt}\selectfont\ttfamily
+      \{\\
+      ~~"tem": 24.50,\\
+      ~~"hum": 58.20,\\
+      ~~"water": 0,\\
+      ~~"pump\_pwm": 0,\\
+      ~~"rssi": -65,\\
+      ~~"alert\_type": "NORMAL",\\
+      ~~"device\_id": "ESP32\_01"\\
+      \}
+    \end{block}
+    \vspace{0.15cm}
+    \textbf{Tra cứu ngoại tuyến qua SMS:}
+    Nhắn tin \texttt{"check"} $\rightarrow$ Nhận ngay thông số qua SMS mà không cần Internet.
+  \end{column}
+\end{columns}
+\end{frame}

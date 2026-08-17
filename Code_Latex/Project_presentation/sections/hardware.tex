@@ -1,0 +1,74 @@
+% !TeX program = lualatex
+\section{Thiết kế và thi công phần cứng}
+
+\begin{frame}
+\frametitle{Sơ đồ chức năng tổng thể}
+\vspace*{-0.15cm}
+\begin{center}
+  \bkimageboxwh{1\textwidth}{0.8\textheight}{images/Chuc_nang.png}
+\end{center}
+\end{frame}
+
+\begin{frame}
+\frametitle{Khối xử lý trung tâm và Cảm biến đo lường}
+\begin{columns}[T]
+  \begin{column}{0.54\textwidth}
+    \textbf{1. Vi điều khiển ESP32-WROOM-32E:}
+    \begin{itemize}
+      \item CPU Xtensa Dual-Core 32-bit $240\text{ MHz}$, $520\text{ KB}$ SRAM.
+      \item Tích hợp Wi-Fi 802.11 b/g/n và BLE 4.2.
+      \item Kiến trúc lõi kép bảo đảm tính thời gian thực cho cảm biến và ngắt ngập lụt.
+    \end{itemize}
+    \vspace{0.1cm}
+    \textbf{2. Cảm biến kỹ thuật số SHT30 (Sensirion):}
+    \begin{itemize}
+      \item Giao tiếp I2C ($400\text{ kHz}$), sai số $\pm 0.3^\circ\text{C}$, $\pm 2\%\text{ RH}$.
+    \end{itemize}
+    \vspace{0.1cm}
+    \textbf{3. Cảm biến phao điện từ mini:}
+    \begin{itemize}
+      \item Phát hiện mực nước ngập tức thời $\ge 5\text{mm}$.
+      \item Tiếp điểm lưỡi gà kín khí kích hoạt ngắt ngoài GPIO.
+    \end{itemize}
+  \end{column}
+  
+  \begin{column}{0.44\textwidth}
+    \centering
+    \bkimageboxwh{0.6\textwidth}{0.25\textheight}{images/truoc_esp.png}\\[0.1cm]
+    \bkimageboxwh{0.95\textwidth}{0.25\textheight}{images/sht30.jpg}\\[0.1cm]
+    \bkimageboxwh{0.95\textwidth}{0.25\textheight}{images/phao.jpg}
+  \end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Mạch công suất máy bơm PWM \& Module SIM 4G}
+\begin{columns}[T]
+  \begin{column}{0.46\textwidth}
+    \textbf{Mạch động lực máy bơm 5V DC:}
+    \begin{itemize}
+      \item \textbf{N-MOSFET 2N7000:} Kích mở bão hòa trực tiếp từ mức $3.3\text{V}$ của ESP32 qua khối LEDC PWM $5\text{ kHz}$.
+      \item \textbf{Diode Schottky 1N5822:} Dập xung ngược cảm ứng từ cuộn dây động cơ, triệt tiêu nhiễu dội nguồn.
+    \end{itemize}
+    \vspace{0.2cm}
+    \textbf{Module 4G LTE SIM A7680C:}
+    \begin{itemize}
+      \item Giao tiếp UART1 ($115200\text{ bps}$, AT Command).
+      \item Hỗ trợ gửi SMS, gọi thoại cảnh báo \& dữ liệu 4G LTE dự phòng.
+    \end{itemize}
+  \end{column}
+  
+  \begin{column}{0.52\textwidth}
+    \centering
+    \bkimageboxwh{\textwidth}{0.68\textheight}{images/Schematic_pwm.png}
+  \end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Sơ đồ kết nối linh kiện}
+\vspace*{-0.15cm}
+\begin{center}
+  \bkimageboxwh{0.98\textwidth}{0.76\textheight}{images/pin_out.png}
+\end{center}
+\end{frame}

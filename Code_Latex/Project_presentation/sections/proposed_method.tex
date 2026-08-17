@@ -1,51 +1,69 @@
-\section{Demo và đánh giá}
+% !TeX program = lualatex
+\section{Web Dashboard và Cảnh báo đa kênh}
 
 \begin{frame}
-\frametitle{Demo trực tiếp}
-\begin{center}
-\bkimageboxh{\BKImgQRH}{images/QR KTRQĐ.png}
-\end{center}
-\vspace{0.4cm}
-Mời cô và các bạn quét mã QR để truy cập hệ thống web.
+\frametitle{Web Dashboard \& Đám mây AWS EC2}
+\begin{columns}[T]
+  \begin{column}{0.48\textwidth}
+    \textbf{Hạ tầng đám mây AWS EC2 (t2.micro):}
+    \begin{itemize}
+      \item \textbf{Backend:} Node.js + Express + Aedes Broker tiếp nhận dữ liệu MQTT và REST API.
+      \item \textbf{Cơ sở dữ liệu:} SQLite3 lưu trữ chuỗi thời gian (\textit{Time-series Data}) đáp ứng Audit Trail chuẩn GSP.
+      \item \textbf{WebSocket (Socket.IO):} Đẩy dữ liệu tức thời xuống Web Dashboard với độ trễ $< 50\text{ms}$.
+      \item \textbf{Biểu đồ động Chart.js:} Giám sát trực quan diễn biến nhiệt độ, độ ẩm liên tục.
+    \end{itemize}
+  \end{column}
+  
+  \begin{column}{0.50\textwidth}
+    \centering
+    \bkimageboxwh{\textwidth}{0.68\textheight}{images/Giam_sat_truyen_10s.png}
+  \end{column}
+\end{columns}
 \end{frame}
 
 \begin{frame}
-\frametitle{Đánh giá hiệu năng}
-\begin{itemize}
-	\item Hệ thống đạt \textbf{35/35} kịch bản kiểm thử smoke tests.
-	\item Ở bài toán quy mô lớn, Production Mode nhanh hơn Learning Mode gần \textbf{3.896x}.
-	\item Kết quả xác nhận cài đặt Revised Simplex hoạt động hiệu quả.
-\end{itemize}
-\vspace{0.1cm}
-\begin{center}
-\begin{tikzpicture}
-\begin{axis}[
-    ybar=2pt,
-    bar width=18pt,
-    width=0.9\textwidth,
-    height=4.5cm,
-    enlarge x limits=0.2,
-    legend style={
-        at={(0.5,-0.25)},
-        anchor=north,
-        legend columns=-1,
-        font=\footnotesize
-    },
-    ylabel={Thời gian trung bình (ms)},
-    symbolic x coords={Small, Medium, Large},
-    xtick=data,
-    nodes near coords,
-    nodes near coords align={vertical},
-    every node near coord/.append style={font=\footnotesize},
-    ymin=0, ymax=55,
-    ]
-\addplot[fill=blue!60] coordinates {(Small,6.9) (Medium,16.6) (Large,43.7)};
-\addplot[fill=red!60] coordinates {(Small,4.0) (Medium,6.3) (Large,11.2)};
-\addlegendimage{only marks,mark=square*,mark options={fill=blue!60,draw=black},mark size=3pt}
-\addlegendentry{Learning Mode}
-\addlegendimage{only marks,mark=square*,mark options={fill=red!60,draw=black},mark size=3pt}
-\addlegendentry{Production Mode}
-\end{axis}
-\end{tikzpicture}
-\end{center}
+\frametitle{Hệ thống cảnh báo đa kênh phân cấp chuẩn GSP}
+\begin{columns}[T]
+  \begin{column}{0.52\textwidth}
+    \textbf{Phân cấp mức độ cảnh báo:}
+    \begin{itemize}
+      \item \textbf{\color{red}Màu Đỏ (Danger):} Sự cố ngập lụt $\rightarrow$ Kích hoạt bơm $100\%$, tự động gọi điện $15\text{s}$, gửi SMS, Email \& còi bíp Web $880\text{Hz}$.
+      \item \textbf{\color{orange}Màu Vàng (Warning):} Vượt ngưỡng nhiệt độ/độ ẩm ($T > 30^\circ\text{C}$ hoặc $H > 70\%$) $\rightarrow$ Gửi Email SSL, SMS \& còi bíp Web $587\text{Hz}$.
+      \item \textbf{\color{green!60!black}Màu Xanh (Success):} Nước rút về 0 an toàn $\rightarrow$ Thông báo khôi phục bình thường.
+    \end{itemize}
+    \vspace{0.15cm}
+    \textbf{Cơ chế Anti-spam 15 phút:} Khóa bộ đếm tránh spam tin nhắn/email khi thông số dao động quanh ngưỡng.
+  \end{column}
+  
+  \begin{column}{0.46\textwidth}
+    \centering
+    \bkimageboxwh{0.95\textwidth}{0.34\textheight}{images/Canh_bao_t_do_am.png}\\[0.2cm]
+    \bkimageboxwh{0.95\textwidth}{0.34\textheight}{images/SMS_ngoai_tuyen.png}
+  \end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Điều khiển từ xa \& Xuất báo cáo kiểm định GSP}
+\begin{columns}[T]
+  \begin{column}{0.48\textwidth}
+    \textbf{Điều khiển máy bơm từ xa qua Web:}
+    \begin{itemize}
+      \item Thanh trượt kéo chọn chính xác công suất PWM ($0 - 100\%$).
+      \item Nút cưỡng bức Bật/Tắt tức thời phục vụ thoát nước chủ động.
+      \item Xác nhận phản hồi lệnh \texttt{"cmd\_ack: OK"} trực quan trên giao diện.
+    \end{itemize}
+    \vspace{0.2cm}
+    \textbf{Tra cứu \& Xuất dữ liệu thẩm định:}
+    \begin{itemize}
+      \item Bộ lọc ngày giờ linh hoạt.
+      \item Xuất dữ liệu định dạng CSV/Excel phục vụ thanh tra chất lượng thuốc theo TT 36/2018/TT-BYT.
+    \end{itemize}
+  \end{column}
+  
+  \begin{column}{0.50\textwidth}
+    \centering
+    \bkimageboxwh{\textwidth}{0.68\textheight}{images/Dieu_chinh_bom.png}
+  \end{column}
+\end{columns}
 \end{frame}

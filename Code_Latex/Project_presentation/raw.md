@@ -1,58 +1,94 @@
-#### Slide 1: Tiêu đề (Copy y xì trang bìa)
-*   **Tiêu đề:** PHÁT TRIỂN WEB APP PHƯƠNG PHÁP ĐƠN HÌNH ỨNG DỤNG CHO HỌC TẬP
-*   **Thông tin:** Tên SV: Phan Trần Thế Huy, MSSV: 2211259, Tên GVHD: Hồ Thanh Phương.
-**Ngày thuyết trình:** tháng 4 năm 2026
-** Môn học:** Kỹ thuật ra quyết định, bộ môn cung cấp điện, khoa Điện - điện tử
-*   *(Mẹo: Chèn cái logo trường Bách Khoa thật to và rõ nét).*
+# KỊCH BẢN THUYẾT TRÌNH BÁO CÁO ĐỒ ÁN MÔN HỌC (EE4011)
 
-#### Slide 2: Đặt vấn đề (Tại sao lại làm đề tài này?)
-*   *Gạch đầu dòng (Ngắn gọn):*
-    *   Giải tay quy hoạch tuyến tính (LP): Mất thời gian, dễ tính sai ma trận.
-    *   Dùng phần mềm chuyên nghiệp (Solvers): Hoạt động như "Hộp đen" (Black-box), chỉ ra kết quả, không rõ các bước $\rightarrow$ Gây khó khăn cho việc dạy và học.
-*   **Chốt lại:** Cần một công cụ VỪA minh bạch các bước (để học), VỪA chạy nhanh (để thực tế).
+**Đề tài:** HỆ THỐNG IOT GIÁM SÁT NHIỆT ĐỘ, ĐỘ ẨM VÀ CẢNH BÁO, CHỐNG NGẬP LỤT TẠM THỜI THỜI GIAN THỰC CHO KHO DƯỢC PHẨM QUY MÔ NHỎ  
+**GVHD:** ThS. Nguyễn Xuân Xinh  
+**SVTH:** Phan Trần Thế Huy — MSSV: 2211259  
+**Bộ môn:** Điện tử - Viễn thông, Khoa Điện - Điện tử, Trường ĐH Bách Khoa - ĐHQG TP.HCM  
 
-#### Slide 3: Giải pháp đề xuất - Kiến trúc Dual-mode
-*   *Text:* Hệ thống phân định tuyến 2 chế độ giải (Mode Routing).
-*   *Cắt hình dán vào:* **Cắt Hình 4.1 (Lưu đồ định tuyến chế độ giải - Trang 17)** dán vào giữa slide.
+---
 
-#### Slide 4: Công nghệ & Kiến trúc hệ thống
-*   *Gạch đầu dòng:*
-    *   **Frontend:** Dash, Bootstrap, KaTeX (Render công thức toán đẹp mắt).
-    *   **Backend:** FastAPI (Xử lý đa luồng, nhanh, sinh tài liệu tự động).
-    *   **Lõi thuật toán:** Python, NumPy (Xử lý ma trận).
-*   *Cắt hình dán vào:* **Cắt Hình 4.2 (Lưu đồ tổng quan hệ thống - Trang 17)** để minh họa dòng chảy dữ liệu.
+## PHẦN 1: GIỚI THIỆU
+*   **Slide 1: Tổng quan & Tính cấp thiết**
+    *   Tiêu chuẩn GSP trong ngành Dược (Thông tư 36/2018/TT-BYT & WHO TRS 908): Yêu cầu bắt buộc kiểm soát nhiệt độ ($15^\circ\text{C} - 25^\circ\text{C}$), độ ẩm ($\le 70\%$) và tài liệu hóa chuỗi thời gian liên tục (Audit Trail).
+    *   Thực trạng ngập lụt tại TP.HCM: $41.8\%$ diện tích có cao độ $\le 1\text{m}$, sụt lún $2 - 8\text{ cm/năm}$, dự báo $70\%$ diện tích ngập năm 2050. Kho dược phẩm tầng trệt đối mặt nguy cơ ngập nước, chập cháy điện, mất trắng hàng hóa.
+*   **Slide 2: Mục tiêu & Phạm vi nghiên cứu**
+    *   Mục tiêu tổng quát: Thiết kế, chế tạo hệ thống nhúng IoT tự động giám sát 24/7 nhiệt độ, độ ẩm và chủ động bơm chống ngập nước tạm thời thời gian thực cho kho dược phẩm quy mô nhỏ.
+    *   3 trụ cột kỹ thuật: Phần cứng nhúng (ESP32 lõi kép, SHT30, Phao từ, Mạch PWM MOSFET 2N7000 máy bơm 5V) — Firmware FreeRTOS đa nhiệm \& Mạng IoT (MQTT QoS 1, Auto-failover 4G LTE A7680C) — Đám mây AWS EC2 \& Cảnh báo đa kênh (Web, Email SSL, SMS, Cuộc gọi thoại).
+*   **Slide 3: Quy trình thiết lập kho thuốc chuẩn GSP**
+    *   Minh họa quy trình lập sơ đồ kho thuốc, khảo sát nhiệt ẩm (Temperature Mapping) theo tiêu chuẩn GSP (Hình GSP).
 
-#### Slide 5: Lõi Thuật toán (Đảm bảo tính chính xác)
-*(Đầy là slide lấy điểm kỹ thuật, chỉ cần gạch 3 dòng)*
-*   **Xử lý khởi tạo:** Dùng phương pháp **Hai Pha (Two-Phase)** thay cho Big-M để tránh sai số máy tính.
-*   **Chống lặp vòng vô hạn:** Tích hợp **Quy tắc Bland (Bland’s Rule)** xử lý triệt để các bài toán suy biến.
-*   **Bảo vệ hệ thống:** Guardrails giới hạn số ô ma trận và Soft-timeout (Tránh sập Web).
+---
 
-#### Slide 6: Chế độ Học tập (Learning Mode)
-*   *Text:* Minh bạch toàn bộ quá trình biến đổi đại số.
-*   *Cắt hình dán vào:* **Cắt Hình 5.3 (Trang 38 - Kết quả hiển thị Learning Mode)** và **Hình 5.6 (Trang 41 - Khối diễn giải đại số)**.
-*   *Khi thuyết trình nói:* "Ở chế độ này, Web sẽ hiện từng bảng Simplex, chỉ rõ đâu là biến vào, biến ra (pivot) và giải thích bằng chữ để sinh viên dễ hiểu."
+## PHẦN 2: CƠ SỞ LÝ THUYẾT
+*   **Slide 4: Tiêu chuẩn GSP & Quản lý rủi ro kho dược phẩm**
+    *   Vị trí của GSP trong hệ thống chất lượng GxP (GMP $\rightarrow$ GDP $\rightarrow$ GSP).
+    *   3 yêu cầu kỹ thuật: Kiểm soát vi khí hậu, Đánh giá đồng đều không gian, Tài liệu hóa chuỗi thời gian không thể sửa xóa.
+    *   Phân loại rủi ro: Rủi ro diễn biến chậm (trôi nhiệt ẩm $\rightarrow$ SHT30) và Rủi ro cấp tính (ngập nước $\rightarrow$ Phao từ).
+*   **Slide 5: Kiến trúc hệ thống phân tầng (3-Tier Architecture)**
+    *   Lớp 1: Thiết bị (Perception \& Control) — ESP32, SHT30, Phao từ, Mạch công suất bơm, SIM A7680C.
+    *   Lớp 2: Mạng (Network \& Transport) — MQTT QoS 1, WebSocket, SMTP SSL, 4G LTE dự phòng.
+    *   Lớp 3: Ứng dụng (Application \& Data) — AWS EC2, Backend Node.js/Express, SQLite3 DB, Web Dashboard.
+    *   Sơ đồ khối hệ thống (Hình so_do_khoi).
+*   **Slide 6: Hệ điều hành FreeRTOS & Các giao thức truyền thông**
+    *   FreeRTOS: Lập lịch chiếm quyền ưu tiên, phân chia tác vụ trên ESP32 Dual-Core (Core 0: Mạng, Core 1: Cảm biến & PWM).
+    *   Giao thức phần cứng: I2C Fast-mode $400\text{kHz}$ (SHT30), UART $115200\text{bps}$ (SIM A7680C), LEDC PWM $5\text{kHz}$.
+    *   Giao thức mạng: MQTT Broker Aedes (QoS 1, LWT) \& SMTP bảo mật TLS/SSL.
 
-#### Slide 7: Chế độ Vận hành (Production Mode)
-*   *Text:* Tốc độ cao, tinh gọn, ứng dụng thực tế. Sử dụng thuật toán **Revised Simplex** (Đơn hình chỉnh lý).
-*   *Cắt hình dán vào:* **Cắt Hình 5.7 (Trang 42 - Panel trạng thái)** và **Hình 5.8 (Trang 43 - Báo cáo độ nhạy)**.
-*   *Khi thuyết trình nói:* "Chế độ này bỏ qua các bước trung gian, trả thẳng về nghiệm, số vòng lặp và báo cáo độ nhạy (Sensitivity Report) cho doanh nghiệp."
+---
 
-#### Slide 8: Demo Trực tiếp (Rất quan trọng)
-*   *Cắt hình dán vào:* **Cắt cái Mã QR (Trang 36)** dán thật to vào giữa màn hình.
-*   *Khi thuyết trình nói:* "Mời quý thầy cô quét mã QR trên màn hình để truy cập trực tiếp vào hệ thống Web đang chạy live của em." 
-*   *(Nếu có thời gian, bạn có thể escape ra khỏi slide và bấm giải thử 1 bài max nhanh trên Web cho thầy cô xem).*
+## PHẦN 3: THIẾT KẾ VÀ THI CÔNG PHẦN CỨNG
+*   **Slide 7: Đặc tả yêu cầu & Sơ đồ chức năng tổng thể**
+    *   Phân tích luồng đầu vào (SHT30, Phao từ, Lệnh MQTT/SMS) và đầu ra (Bơm PWM, Còi LED, Gói tin JSON AWS, Email, SMS, Call).
+    *   Sơ đồ khối chức năng tổng quan hệ thống (Hình Chuc_nang).
+*   **Slide 8: Khối xử lý trung tâm và Cảm biến đo lường**
+    *   Vi điều khiển ESP32-WROOM-32E: Dual-Core 240MHz, 520KB SRAM, FreeRTOS.
+    *   Cảm biến SHT30 Sensirion: Sai số $\pm 0.3^\circ\text{C}, \pm 2\%\text{ RH}$, I2C bus.
+    *   Cảm biến phao điện từ mini: Ngắt ngoài GPIO14 phát hiện ngập tức thời $\ge 5\text{mm}$.
+*   **Slide 9: Mạch công suất máy bơm PWM & Module SIM 4G**
+    *   Mạch động lực máy bơm 5V DC: N-MOSFET 2N7000 kích trực tiếp từ GPIO 3.3V với xung PWM $5\text{kHz}$ + Diode Schottky 1N5822 dập xung ngược cảm ứng.
+    *   Module SIM A7680C 4G LTE: Giao tiếp UART AT Command gửi SMS, gọi thoại khẩn cấp và truyền dữ liệu 4G LTE dự phòng.
+    *   Sơ đồ nguyên lý mạch công suất (Hình Schematic_pwm).
+*   **Slide 10: Sơ đồ kết nối linh kiện**
+    *   Sơ đồ ánh xạ chân nối (Pin-out) chi tiết giữa ESP32 với cảm biến SHT30, cảm biến phao từ, module SIM A7680C và mạch điều khiển bơm PWM (Hình pin_out).
 
-#### Slide 9: Đánh giá Hiệu năng (Chứng minh nó chạy tốt)
-*   *Gạch đầu dòng:* Đã vượt qua 35/35 kịch bản kiểm thử (Smoke tests).
-*   *Cắt hình dán vào:* **Cắt Bảng 5.3 (Kết quả benchmark - Trang 44)**.
-*   *Khi thuyết trình nói:* "Như thầy cô thấy, khi quy mô bài toán tăng lên (bài toán Large), chế độ Production chạy **nhanh hơn gần 4 lần (3.896x)** so với chế độ Learning. Điều này chứng minh thuật toán Revised Simplex đã được cài đặt tối ưu."
+---
 
-#### Slide 10: Kết luận & Hướng phát triển
-*   *Gạch đầu dòng:*
-    *   Đã hoàn thành: Xây dựng thành công kiến trúc 2 luồng giải, giao diện trực quan, thuật toán chạy đúng mọi trạng thái (Optimal, Infeasible, Unbounded).
-    *   Hướng phát triển tới: Tích hợp giải Quy hoạch nguyên (ILP) và thuật toán Điểm trong (Interior Point); Cho phép import dữ liệu từ Excel/CSV.
+## PHẦN 4: THIẾT KẾ VÀ THI CÔNG PHẦN MỀM
+*   **Slide 10: Kiến trúc phần mềm nhúng FreeRTOS đa nhiệm**
+    *   Phân chia 4 tác vụ: `sensor` (Priority 2, quét 1s), `send_mqtt` (Priority 1, gửi 10s), `email_task` (Priority 1, gửi SMTP SSL nền qua `emailQueue`), `rx_task` (Priority 1, nhận SMS `"check"`).
+    *   Khóa `i2c_mutex` bảo vệ an toàn luồng tránh xung đột bus I2C giữa các task.
+*   **Slide 11: Thuật toán điều khiển chống ngập & Cooldown 5 phút**
+    *   Kích hoạt tức thời ($< 0.5\text{s}$): Bật $100\%$ PWM (`duty = 255`), phát MQTT `WATER_BREACH`, gửi SMS + gọi điện $15\text{s}$ + Email.
+    *   Duy trì xả cạn Cooldown 5 phút ($300\text{s}$): Khi nước rút về 0, không tắt bơm ngay mà chạy tiếp 5 phút hút cạn đáy sàn và chống chattering.
+    *   Tự động ngắt an toàn \& gửi thông báo `WATER_RESTORED` lên Web Dashboard (Hình chong_ngap).
+*   **Slide 12: Truyền thông MQTT & Tự động chuyển mạng 4G (Failover)**
+    *   Gói tin JSON Telemetry tối ưu gửi qua MQTT QoS 1.
+    *   Cơ chế Auto-Failover: Wi-Fi lỗi 3 lần $\rightarrow$ tự chuyển sang `4G-SIM Fallback Mode`, thử kết nối lại Wi-Fi nền mỗi $30\text{s}$.
+    *   Tra cứu ngoại tuyến: Nhắn tin SMS cú pháp `"check"` nhận thông số kho thuốc ngay cả khi mất Internet.
 
-#### Slide 11: Q&A
-*   Ghi chữ: Cảm ơn quý thầy cô đã lắng nghe.
-*   Mời thầy cô đặt câu hỏi.
+---
+
+## PHẦN 5: KẾT QUẢ THỰC HIỆN
+*   **Slide 13: Mô hình phần cứng thực tế & Web Dashboard**
+    *   Mô hình thực nghiệm hoàn chỉnh: Kit ESP32 4G LTE SIM A7680C, cảm biến SHT30 trong buồng thử nghiệm, phao từ trong bình chứa, mạch MOSFET máy bơm 5V DC (Hình mo_hinh).
+    *   Giao diện Web Dashboard trên AWS EC2: Biểu đồ động Chart.js cập nhật qua WebSocket $< 50\text{ms}$ (Hình Giam_sat_truyen_10s).
+*   **Slide 14: Kết quả thử nghiệm Cảnh báo đa kênh & Điều khiển từ xa**
+    *   Cảnh báo phân cấp màu sắc GSP: Đỏ (Ngập nước), Vàng (Quá nhiệt/ẩm), Xanh (An toàn) kèm chuông Web Audio (Hình Canh_bao_t_do_am).
+    *   Điều khiển máy bơm từ xa qua Web: Thanh trượt PWM $0-100\%$, xác nhận lệnh và xuất file CSV/Excel thẩm định GSP (Hình Dieu_chinh_bom).
+*   **Slide 15: Đánh giá định lượng hiệu năng hệ thống**
+    *   Bảng số liệu thực nghiệm: Phản hồi phao $< 0.5\text{s}$, Email SSL $2.8\text{s}$, SMS $3.5\text{s}$, Cuộc gọi thoại $4.2\text{s}$, Auto-failover $5.2\text{s}$, Web trễ $< 50\text{ms}$, Tỷ lệ truyền thành công $100\%$ QoS 1.
+    *   Ưu thế của điều khiển PWM: Triệt tiêu dòng xung kích khởi động, bảo vệ nguồn MCU và tăng độ bền động cơ máy bơm.
+
+---
+
+## PHẦN 6: KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
+*   **Slide 16: Kết luận và Các kết quả đạt được**
+    *   Hoàn thành trọn vẹn hệ thống nhúng IoT 3 lớp đáp ứng tiêu chuẩn GSP (Thông tư 36/2018/TT-BYT).
+    *   Tự động hóa xử lý chống ngập thời gian thực và vận hành hệ thống cảnh báo đa kênh 24/7.
+*   **Slide 17: Hạn chế và Hướng phát triển lên Đồ án tốt nghiệp**
+    *   Hạn chế: Bo mạch prototype rời rạc, chưa tích hợp ngắt nguồn điện lưới tự động.
+    *   4 hướng phát triển Đồ án tốt nghiệp:
+        1. Bo mạch PCB All-in-one công nghiệp + Nguồn AC-DC hạ áp cách ly + Vỏ chuẩn IP65.
+        2. Rơ-le ATS tự động ngắt điện lưới $220\text{V}$ khi ngập nước để loại trừ nguy cơ giật điện, chập cháy.
+        3. Cấu hình động ngưỡng GSP qua Web và cập nhật phần mềm từ xa (FOTA).
+        4. Ứng dụng AI/Machine Learning (LSTM, Random Forest) dự báo nhiệt ẩm và cảnh báo sớm sự cố điều hòa.

@@ -1,0 +1,79 @@
+% !TeX program = lualatex
+\section{Kết quả thực hiện}
+
+\begin{frame}
+\frametitle{Mô hình phần cứng thực tế \& Web Dashboard}
+\begin{columns}[T]
+  \begin{column}{0.48\textwidth}
+    \textbf{Mô hình thực nghiệm phần cứng:}
+    \begin{itemize}
+      \item Kit ESP32 4G LTE SIM A7680C + SHT30 trong buồng mô phỏng + Phao từ trong bình nước.
+    \end{itemize}
+    \vspace{0.1cm}
+    \centering
+    \bkimageboxwh{\textwidth}{0.48\textheight}{images/mo_hinh.jpg}
+  \end{column}
+  
+  \begin{column}{0.48\textwidth}
+    \textbf{Web Dashboard sử dụng PORT3000:}
+    \begin{itemize}
+      \item Đồ thị động Chart.js cập nhật thời gian thực qua WebSocket $< 50\text{ms}$.
+    \end{itemize}
+    \vspace{0.1cm}
+    \centering
+    \bkimageboxwh{\textwidth}{0.48\textheight}{images/Giam_sat_truyen_10s.png}
+  \end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Kết quả thử nghiệm Cảnh báo đa kênh \& Điều khiển từ xa}
+\begin{columns}[T]
+  \begin{column}{0.50\textwidth}
+    \textbf{1. Cảnh báo phân cấp chuẩn GSP:}
+    \begin{itemize}
+      \item \textbf{\color{red}Đỏ (Ngập nước):} Bật bơm $100\%$, gọi điện $15\text{s}$, SMS, Email \& Web bíp $880\text{Hz}$.
+      \item \textbf{\color{orange}Vàng (Quá nhiệt/ẩm):} Email SSL, SMS \& Web bíp $587\text{Hz}$.
+      \item \textbf{\color{green!60!black}Xanh (An toàn):} Thông báo khôi phục.
+    \end{itemize}
+    \vspace{0.1cm}
+    \centering
+    \bkimageboxwh{0.95\textwidth}{0.30\textheight}{images/Canh_bao_t_do_am.png}
+  \end{column}
+  
+  \begin{column}{0.48\textwidth}
+    \textbf{2. Điều khiển máy bơm từ xa:}
+    \begin{itemize}
+      \item Thanh trượt PWM $0 - 100\%$, xác nhận \texttt{"cmd\_ack: OK"}, xuất file CSV/Excel.
+    \end{itemize}
+    \vspace{0.1cm}
+    \centering
+    \bkimageboxwh{0.95\textwidth}{0.48\textheight}{images/Dieu_chinh_bom.png}
+  \end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Đánh giá định lượng hiệu năng hệ thống}
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \begin{tabular}{l c c}
+    \toprule
+    \textbf{Chỉ số đánh giá} & \textbf{Giá trị thực nghiệm} & \textbf{Đánh giá} \\
+    \midrule
+    Phản hồi ngắt phao $\to$ Kích mở bơm PWM $100\%$ & \textbf{$< 0.5$ giây} & Tức thời, an toàn tuyệt đối \\
+    Thời gian gửi Email cảnh báo (SMTP SSL) & \textbf{$2.8$ giây} & Nhanh, đầy đủ nội dung \\
+    Thời gian gửi tin nhắn SMS cảnh báo & \textbf{$3.5$ giây} & Đạt chuẩn mạng viễn thông \\
+    Độ trễ cuộc gọi thoại khẩn cấp & \textbf{$4.2$ giây} & Đổ chuông $15\text{s}$ tức thì \\
+    Thời gian tự động chuyển mạng (Wi-Fi $\to$ 4G) & \textbf{$5.2$ giây} & Không gián đoạn dữ liệu \\
+    Độ trễ cập nhật Web qua WebSocket & \textbf{$< 50$ ms} & Mượt mà, thời gian thực \\
+    Tỷ lệ truyền tin thành công (MQTT QoS 1) & \textbf{$100\%$} & Toàn vẹn chuỗi thời gian GSP \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\vspace{0.05cm}
+\begin{block}{Ưu điểm của điều khiển PWM so với Rơ-le ON/OFF}
+  Triệt tiêu dòng xung kích khởi động $\rightarrow$ Bảo vệ nguồn vi điều khiển $\rightarrow$ Tăng độ bền động cơ.
+\end{block}
+\end{frame}
