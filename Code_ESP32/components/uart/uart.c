@@ -2,6 +2,7 @@
 #include <string.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "freertos/semphr.h"
 #include "driver/uart.h"
 #include "driver/gpio.h"
 #include "esp_log.h"
@@ -20,7 +21,7 @@
 
 static const char *TAG = "SIM_A7680C";
 func_ptr isr1 = NULL;
-static TaskHandle_t s_rx_task_handle = NULL;
+static SemaphoreHandle_t s_uart_mutex = NULL;
 
 // Hàm kích nguồn SIM theo chuẩn LinhKienThuDuc (IO15 LOW, chờ 8s)
 void SIM_reset() {
@@ -117,6 +118,10 @@ static bool check_sim_card_status(uint32_t timeout_ms) {
 
 // Khởi tạo UART cho SIM A7680C
 void init_uart_with_baud(int baud_rate) {
+    if (s_uart_mutex == NULL) {
+        s_uart_mutex = xSemaphoreCreateRecursiveMutex();
+    }
+
     uart_config_t uart_config = {
         .baud_rate = baud_rate,
         .data_bits = UART_DATA_8_BITS,
@@ -138,7 +143,7 @@ void init_uart() {
     init_uart_with_baud(UART_SIM_BAUD_RATE);
 }
 
-// Gửi tin nhắn SMS qua SIM A7680C (Có retry & flush UART đệm)
+// Gửi tin nhắn SMS qua SIM A7680C (Được bảo vệ bằng Mutex độc quyền)
 void send_sms(const char *phone_number, const char *message) {
     if (!s_sim_card_ready) {
         ESP_LOGW(TAG, "Khay SIM trống (chưa cắm thẻ SIM). Bỏ qua gửi tin nhắn SMS.");
@@ -146,14 +151,17 @@ void send_sms(const char *phone_number, const char *message) {
     }
     ESP_LOGI(TAG, "Starting SMS task to %s...", phone_number);
 
-    // Tạm dừng rx_task để tránh tranh chấp đọc UART khi gửi lệnh AT
-    if (s_rx_task_handle != NULL) {
-        vTaskSuspend(s_rx_task_handle);
+    // Chiếm Mutex độc quyền để rx_task không cướp dữ liệu UART
+    if (s_uart_mutex != NULL) {
+        if (xSemaphoreTakeRecursive(s_uart_mutex, pdMS_TO_TICKS(10000)) != pdTRUE) {
+            ESP_LOGE(TAG, "UART mutex busy/timeout for SMS!");
+            return;
+        }
     }
 
-    // Cho modem xả sạch luồng dữ liệu UART vừa nhận (+CMT)
-    vTaskDelay(pdMS_TO_TICKS(300));
+    // Xả sạch bộ đệm UART trước khi gửi
     uart_flush_input(SIM_UART_NUM);
+    vTaskDelay(pdMS_TO_TICKS(100));
 
     bool text_mode_ok = false;
     for (int retry = 0; retry < 3; retry++) {
@@ -168,8 +176,8 @@ void send_sms(const char *phone_number, const char *message) {
 
     if (!text_mode_ok) {
         ESP_LOGE(TAG, "Failed to set text mode (AT+CMGF=1)");
-        if (s_rx_task_handle != NULL) {
-            vTaskResume(s_rx_task_handle);
+        if (s_uart_mutex != NULL) {
+            xSemaphoreGiveRecursive(s_uart_mutex);
         }
         return;
     }
@@ -194,9 +202,9 @@ void send_sms(const char *phone_number, const char *message) {
         ESP_LOGE(TAG, "SMS sending timeout/failed!");
     }
 
-    // Khôi phục rx_task sau khi gửi SMS xong
-    if (s_rx_task_handle != NULL) {
-        vTaskResume(s_rx_task_handle);
+    // Trả lại Mutex cho rx_task
+    if (s_uart_mutex != NULL) {
+        xSemaphoreGiveRecursive(s_uart_mutex);
     }
 }
 
@@ -208,8 +216,11 @@ void make_call(const char *phone_number) {
     }
     ESP_LOGI(TAG, "Initiating call to %s...", phone_number);
 
-    if (s_rx_task_handle != NULL) {
-        vTaskSuspend(s_rx_task_handle);
+    if (s_uart_mutex != NULL) {
+        if (xSemaphoreTakeRecursive(s_uart_mutex, pdMS_TO_TICKS(10000)) != pdTRUE) {
+            ESP_LOGE(TAG, "UART mutex busy/timeout for Call!");
+            return;
+        }
     }
 
     char command[64];
@@ -227,24 +238,27 @@ void make_call(const char *phone_number) {
         ESP_LOGE(TAG, "Failed to initiate call!");
     }
 
-    if (s_rx_task_handle != NULL) {
-        vTaskResume(s_rx_task_handle);
+    if (s_uart_mutex != NULL) {
+        xSemaphoreGiveRecursive(s_uart_mutex);
     }
 }
 
-// Task đọc UART từ SIM
+// Task đọc UART từ SIM (Sử dụng Mutex để không tranh chấp với lệnh AT)
 static void rx_task(void *arg) {
     uint8_t data[BUF_SIZE];
     while (1) {
-        int rx_bytes = uart_read_bytes(SIM_UART_NUM, data, BUF_SIZE - 1, pdMS_TO_TICKS(100));
-        if (rx_bytes > 0) {
-            data[rx_bytes] = '\0';
-            ESP_LOGI(TAG, "UART RX (%d bytes): %s", rx_bytes, data);
-            
-            // Gọi callback xử lý dữ liệu cho cả tin nhắn SMS (+CMT) lẫn cuộc gọi (RING)
-            if (isr1 != NULL) {
-                isr1((char*)data);
+        if (s_uart_mutex != NULL && xSemaphoreTakeRecursive(s_uart_mutex, pdMS_TO_TICKS(50)) == pdTRUE) {
+            int rx_bytes = uart_read_bytes(SIM_UART_NUM, data, BUF_SIZE - 1, pdMS_TO_TICKS(50));
+            if (rx_bytes > 0) {
+                data[rx_bytes] = '\0';
+                ESP_LOGI(TAG, "UART RX (%d bytes): %s", rx_bytes, data);
+                
+                // Gọi callback xử lý dữ liệu cho cả tin nhắn SMS (+CMT) lẫn cuộc gọi (RING)
+                if (isr1 != NULL) {
+                    isr1((char*)data);
+                }
             }
+            xSemaphoreGiveRecursive(s_uart_mutex);
         }
         vTaskDelay(pdMS_TO_TICKS(50));
     }
@@ -295,7 +309,7 @@ void module_sim(func_ptr func) {
     }
 
     // Tạo task lắng nghe UART RX
-    xTaskCreate(rx_task, "sim_rx_task", 4096, NULL, 5, &s_rx_task_handle);
+    xTaskCreate(rx_task, "sim_rx_task", 4096, NULL, 5, NULL);
 }
 
 // Chờ phản hồi "+NETOPEN: 1" hoặc thành công từ module SIM
@@ -329,8 +343,11 @@ bool send_mqtt_4g(const char *broker_ip, int port, const char *client_id, const 
     }
     ESP_LOGI(TAG, "[4G-SIM] Attempting 4G MQTT Publish to %s:%d...", broker_ip, port);
     
-    if (s_rx_task_handle != NULL) {
-        vTaskSuspend(s_rx_task_handle);
+    if (s_uart_mutex != NULL) {
+        if (xSemaphoreTakeRecursive(s_uart_mutex, pdMS_TO_TICKS(10000)) != pdTRUE) {
+            ESP_LOGE(TAG, "UART mutex busy/timeout for 4G MQTT!");
+            return false;
+        }
     }
     uart_flush_input(SIM_UART_NUM);
 
@@ -368,8 +385,8 @@ bool send_mqtt_4g(const char *broker_ip, int port, const char *client_id, const 
     send_at_command(at_cmd);
     if (!wait_for_ok(15000)) {
         ESP_LOGE(TAG, "[4G-SIM] 4G MQTT Connect failed!");
-        if (s_rx_task_handle != NULL) {
-            vTaskResume(s_rx_task_handle);
+        if (s_uart_mutex != NULL) {
+            xSemaphoreGiveRecursive(s_uart_mutex);
         }
         return false;
     }
@@ -405,8 +422,8 @@ bool send_mqtt_4g(const char *broker_ip, int port, const char *client_id, const 
     send_at_command("AT+CMQTTSTOP");
     wait_for_ok(1000);
 
-    if (s_rx_task_handle != NULL) {
-        vTaskResume(s_rx_task_handle);
+    if (s_uart_mutex != NULL) {
+        xSemaphoreGiveRecursive(s_uart_mutex);
     }
 
     return success;
