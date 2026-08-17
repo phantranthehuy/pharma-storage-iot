@@ -1,6 +1,6 @@
 % LTeX: language=vi-VN
 %===============================================================
-% tomtat.tex — Tóm tắt báo cáo (Vietnamese & English Abstract)
+% tomtat.tex — Tóm tắt báo cáo
 %===============================================================
 \chapter*{TÓM TẮT ĐỒ ÁN}
 \addcontentsline{toc}{chapter}{Tóm tắt đồ án}
@@ -9,38 +9,14 @@ Bảo quản thuốc và dược phẩm tại các kho dược phẩm quy mô nh
 
 Báo cáo này trình bày quá trình nghiên cứu, thiết kế phần cứng và hiện thực hóa mô hình \textbf{''Hệ thống IoT giám sát nhiệt độ, độ ẩm và cảnh báo, chống ngập lụt tạm thời thời gian thực cho kho dược phẩm quy mô nhỏ''} theo kiến trúc IoT 3 lớp hoàn chỉnh:
 \begin{enumerate}
-	\item \textbf{Tầng cảm nhận và chấp hành (Perception \& Actuation Layer):} Sử dụng vi điều khiển kép 32-bit ESP32 kết hợp cảm biến số công nghiệp Sensirion SHT30 qua bus I2C ($100\text{ kHz}$), cảm biến phao từ phát hiện mực nước ngập tức thời, và mạch công suất N-MOSFET lái máy bơm chìm 5V DC bằng kỹ thuật điều chế độ rộng xung (LEDC PWM 8-bit, tần số $5\text{ kHz}$).
+	\item \textbf{Tầng cảm nhận và chấp hành:} Sử dụng vi điều khiển kép 32-bit ESP32 kết hợp cảm biến số công nghiệp Sensirion SHT30 qua bus I2C ($100\text{ kHz}$), cảm biến phao từ phát hiện mực nước ngập tức thời, và mạch công suất N-MOSFET lái máy bơm chìm 5V DC bằng kỹ thuật điều chế độ rộng xung (LEDC PWM 8-bit, tần số $5\text{ kHz}$).
 	
-	\item \textbf{Tầng phần mềm nhúng thời gian thực (Embedded Firmware Layer):} Xây dựng trên nền tảng hệ điều hành FreeRTOS đa nhiệm, phân luồng độc lập các tác vụ (\texttt{sensor}, \texttt{send\_mqtt}, \texttt{email\_task}, \texttt{rx\_task}) với cơ chế hàng đợi bất đồng bộ \texttt{emailQueue} và khóa \texttt{i2c\_mutex} chống nghẽn tài nguyên. Hệ thống tích hợp thuật toán chống ngập tự động với cơ chế duy trì xả cạn Cooldown $5\text{ phút}$ ($300\text{ giây}$) sau khi phao về 0 nhằm hút cạn triệt để nước tù đọng dưới đáy sàn và triệt tiêu hiện tượng đóng ngắt liên tục (\textit{chattering}).
+	\item \textbf{Tầng phần mềm nhúng thời gian thực:} Xây dựng trên nền tảng hệ điều hành FreeRTOS đa nhiệm, phân luồng độc lập các tác vụ (\texttt{sensor}, \texttt{send\_mqtt}, \texttt{email\_task}, \texttt{rx\_task}) với cơ chế hàng đợi bất đồng bộ \texttt{emailQueue} và khóa \texttt{i2c\_mutex} chống nghẽn tài nguyên. Hệ thống tích hợp thuật toán chống ngập tự động với cơ chế duy trì xả cạn Cooldown $5\text{ phút}$ ($300\text{ giây}$) sau khi phao về 0 nhằm hút cạn triệt để nước tù đọng dưới đáy sàn và triệt tiêu hiện tượng đóng ngắt liên tục (\textit{chattering}).
 	
-	\item \textbf{Tầng Đám mây và Giao diện người dùng (Cloud \& Application Layer):} Triển khai Aedes MQTT Broker (QoS 1) và Web Server Node.js/Express trên máy chủ đám mây AWS EC2. Giao diện Web Dashboard cập nhật dữ liệu vi khí hậu và cảnh báo phân cấp màu sắc chuẩn GSP qua WebSocket/Socket.IO với độ trễ $< 50\text{ms}$, tích hợp chuông âm thanh Web Audio API, cho phép điều khiển thanh trượt PWM máy bơm từ xa, lưu trữ nhật ký chuỗi thời gian vào cơ sở dữ liệu SQLite3 phục vụ truy vết (\textit{Audit Trail}) và trích xuất báo cáo đo lường định dạng CSV/Excel.
+	\item \textbf{Tầng Đám mây và Giao diện người dùng:} Triển khai Aedes MQTT Broker (QoS 1) và Web Server Node.js/Express trên máy chủ đám mây AWS EC2. Giao diện Web Dashboard cập nhật dữ liệu vi khí hậu và cảnh báo phân cấp màu sắc chuẩn GSP qua WebSocket/Socket.IO với độ trễ $< 50\text{ms}$, tích hợp chuông âm thanh Web Audio API, cho phép điều khiển thanh trượt PWM máy bơm từ xa, lưu trữ nhật ký chuỗi thời gian vào cơ sở dữ liệu SQLite3 phục vụ truy vết (\textit{Audit Trail}) và trích xuất báo cáo đo lường định dạng CSV/Excel.
 \end{enumerate}
 
 Kết quả thực nghiệm trên mô hình thực tế chứng minh hệ thống đo đạc chính xác nhiệt độ ($\pm 0.2^\circ\text{C}$), độ ẩm ($\pm 2\%$) chu kỳ $10\text{s}$; kích hoạt bơm xả nước $< 0.5\text{s}$; gửi Email cảnh báo SMTP SSL trong $2.85\text{s}$ kèm bộ đếm chống spam $15\text{ phút}$; điều khiển máy bơm từ xa tức thời và xuất file báo cáo chuẩn GSP. Các nội dung hạn chế về sụt áp dòng đỉnh của module viễn thông SIM di động trên kit rời được phân tích kỹ lưỡng, làm cơ sở định hướng phát triển thiết kế bo mạch PCB All-in-one công nghiệp, mạch nguồn chuyên dụng, cơ chế tự động ngắt điện lưới tổng ATS 220V và ứng dụng AI/ML dự báo nhiệt ẩm sớm trong giai đoạn Đồ án tốt nghiệp.
 
-\vspace{0.4cm}
+\vspace{0.6cm}
 \noindent\textbf{Từ khóa chính:} Internet of Things (IoT), ESP32, FreeRTOS, SHT30, Chuẩn GSP, Điều khiển PWM, Cooldown 5 phút, Chống ngập tự động, MQTT Broker, AWS EC2, Web Dashboard, SQLite3.
-
-\clearpage
-
-%===============================================================
-% ABSTRACT (English)
-%===============================================================
-\chapter*{ABSTRACT}
-\addcontentsline{toc}{chapter}{Abstract}
-
-Pharmaceutical storage in small-scale medicine warehouses, hospital pharmacies, and medical supply facilities strictly mandates compliance with Good Storage Practices (GSP) defined by the Ministry of Health of Vietnam (Circular 36/2018/TT-BYT) and the World Health Organization (WHO TRS 908/1025), requiring strict environmental limits ($15^\circ\text{C} - 30^\circ\text{C}$ and relative humidity $\le 70\%$). Concurrently, climate change and severe urban tidal inundations present significant risks of localized flooding, potentially destroying pharmaceutical inventories and causing electrical hazards.
-
-This project presents the comprehensive research, design, and experimental realization of a \textbf{''Real-Time IoT System for Microclimate Monitoring, Alerting, and Temporary Flood Prevention for Small-Scale Pharmaceutical Storage''} based on a complete three-layer IoT architecture:
-\begin{enumerate}
-	\item \textbf{Perception and Actuation Layer:} Implements an ESP32 dual-core 32-bit microcontroller interfaced with a Sensirion SHT30 digital sensor via $100\text{ kHz}$ I2C bus, a magnetic float level switch for instant water detection, and an N-MOSFET power driving stage modulating a 5V DC submersible pump using 8-bit LEDC Pulse Width Modulation (PWM) at $5\text{ kHz}$.
-	
-	\item \textbf{Embedded Real-Time Firmware Layer:} Built on FreeRTOS multitasking architecture, isolating critical tasks (\texttt{sensor}, \texttt{send\_mqtt}, \texttt{email\_task}, \texttt{rx\_task}) through an asynchronous \texttt{emailQueue} and \texttt{i2c\_mutex} to ensure thread safety and avoid task starvation. A dedicated drainage algorithm incorporates a 5-minute ($300\text{ seconds}$) cooldown cycle after water recession to eliminate residual floor water and prevent relay/MOSFET chattering.
-	
-	\item \textbf{Cloud Infrastructure and Web Dashboard Layer:} Deploys an Aedes MQTT Broker (QoS 1) and a Node.js/Express Web Server on an AWS EC2 cloud instance. The Web Dashboard visualizes live telemetry and GSP color-coded alerts via WebSocket/Socket.IO ($< 50\text{ms}$ latency), incorporates a Web Audio API synthesizer for audible alarms, provides remote PWM pump control sliders, stores audit trail logs in an SQLite3 time-series database, and enables one-click CSV and Excel report exports.
-\end{enumerate}
-
-Experimental validation confirms high accuracy (temperature $\pm 0.2^\circ\text{C}$, humidity $\pm 2\%$ sampled every $10\text{s}$), instantaneous flood pump actuation ($< 0.5\text{s}$), rapid SMTP SSL email alerts ($2.85\text{s}$) with a 15-minute anti-spam mechanism, and seamless remote pump control. Technical limitations regarding cellular SIM peak current draw on modular development kits are rigorously analyzed, establishing key future milestones including industrial all-in-one PCB layout, dedicated high-current power supply, 220V automatic transfer switch (ATS) grid disconnection, and AI/ML predictive climate modeling for the upcoming Graduation Capstone Project.
-
-\vspace{0.4cm}
-\noindent\textbf{Keywords:} Internet of Things (IoT), ESP32, FreeRTOS, SHT30 Sensor, GSP Standards, PWM Pump Control, 5-minute Cooldown, Flood Drainage, MQTT Protocol, AWS EC2 Cloud, Web Dashboard, SQLite3 Database.
