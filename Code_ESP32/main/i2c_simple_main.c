@@ -336,7 +336,7 @@ static esp_err_t http_post_telemetry(float temperature, float humidity, int wate
                 ESP_LOGW(TAG, "🚨 [AUTO PUMP] Water level = %d! Auto-starting pump at 100%% PWM...", water_level);
 
                 // Bắn gói tin MQTT cảnh báo khẩn cấp lên Web
-                char alert_payload[384];
+                char alert_payload[600];
                 snprintf(alert_payload, sizeof(alert_payload),
                     "{\"tem\": %.2f, \"hum\": %.2f, \"water\": %d, \"pump_pwm\": 255, \"cmd_ack\": \"OK\", \"cmd_status\": \"Tu dong BAT may bom (Muc nuoc = 1)\", \"pump_status\": \"CANH BAO NGUY HIEM: Muc nuoc = 1! May bom da tu dong BAT 100%% cong suat!\", \"alert_type\": \"WATER_BREACH\", \"alert_title\": \"🚨 CẢNH BÁO MỰC NƯỚC (MỨC 1)\", \"alert_msg\": \"Phat hien ngap nuoc (Muc 1)! May bom da tu dong BAT 100%% cong suat de xa nuoc.\", \"alert_level\": \"danger\"}",
                     t2, h2, water_level);
@@ -383,7 +383,7 @@ static esp_err_t http_post_telemetry(float temperature, float humidity, int wate
                     pump_pwm_set_duty(0);
                     ESP_LOGI(TAG, "✅ [AUTO PUMP] 5 minutes passed with water = 0. Auto-stopped pump!");
 
-                    char clear_payload[384];
+                    char clear_payload[600];
                     snprintf(clear_payload, sizeof(clear_payload),
                         "{\"tem\": %.2f, \"hum\": %.2f, \"water\": 0, \"pump_pwm\": 0, \"cmd_ack\": \"OK\", \"cmd_status\": \"Tu dong TAT may bom sau 5 phut muc nuoc ve 0\", \"pump_status\": \"Muc nuoc da an toan ve 0. May bom da tu dong tat sau 5 phut duy tri.\", \"alert_type\": \"WATER_RESTORED\", \"alert_title\": \"✅ MỰC NƯỚC ĐÃ VỀ 0 - AN TOÀN\", \"alert_msg\": \"Muc nuoc da ve muc an toan (0). May bom da tu dong TAT sau 5 phut duy tri xa nuoc.\", \"alert_level\": \"success\"}",
                         t2, h2);
