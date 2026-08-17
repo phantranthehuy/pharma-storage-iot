@@ -43,8 +43,8 @@
 
 \begin{frame}
 \frametitle{Mạch công suất máy bơm PWM \& Module SIM 4G}
-\begin{columns}[T]
-  \begin{column}{0.46\textwidth}
+\begin{columns}[T,totalwidth=\textwidth]
+  \begin{column}{0.48\textwidth}
     \textbf{Mạch động lực máy bơm 5V DC:}
     \begin{itemize}
       \item \textbf{N-MOSFET 2N7000:} Kích mở bão hòa trực tiếp từ mức $3.3\text{V}$ của ESP32 qua khối LEDC PWM $5\text{ kHz}$.
@@ -58,7 +58,7 @@
     \end{itemize}
   \end{column}
   
-  \begin{column}{0.52\textwidth}
+  \begin{column}{0.48\textwidth}
     \centering
     \bkimageboxwh{\textwidth}{0.68\textheight}{images/Schematic_pwm.png}
   \end{column}

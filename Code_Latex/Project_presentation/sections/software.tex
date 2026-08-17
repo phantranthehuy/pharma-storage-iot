@@ -5,10 +5,10 @@
 \frametitle{Kiến trúc phần mềm nhúng FreeRTOS đa nhiệm}
 \textbf{1. Phân bổ các tác vụ độc lập (RTOS Tasks):}
 \begin{itemize}
-  \item \textbf{\texttt{sensor} (Priority 2):} Quét cảm biến phao mỗi $1\text{s}$, kích hoạt bơm \& cảnh báo khẩn cấp tức thời.
-  \item \textbf{\texttt{send\_mqtt} (Priority 1):} Đọc cảm biến SHT30, đóng gói chuỗi JSON và gửi MQTT lên AWS EC2 mỗi $10\text{s}$.
-  \item \textbf{\texttt{email\_task} (Priority 1):} Nhận sự kiện từ hàng đợi \texttt{emailQueue} gửi thư SMTP SSL nền (bất đồng bộ, không chặn luồng).
-  \item \textbf{\texttt{rx\_task} (Priority 1):} Lắng nghe UART SIM nhận tin nhắn SMS tra cứu ngoại tuyến \texttt{"check"}.
+  \item \texttt{sensor} (Priority 2): Quét cảm biến phao mỗi $1\text{s}$, kích hoạt bơm \& cảnh báo khẩn cấp tức thời.
+  \item \texttt{send\_mqtt} (Priority 1): Đọc cảm biến SHT30, đóng gói chuỗi JSON và gửi MQTT lên AWS EC2 mỗi $10\text{s}$.
+  \item \texttt{email\_task} (Priority 1): Nhận sự kiện từ hàng đợi \texttt{emailQueue} gửi thư SMTP SSL nền (bất đồng bộ, không chặn luồng).
+  \item \texttt{rx\_task} (Priority 1): Lắng nghe UART SIM nhận tin nhắn SMS tra cứu ngoại tuyến \texttt{"check"}.
 \end{itemize}
 \vspace{0.25cm}
 \textbf{2. Quản lý tài nguyên và an toàn luồng:}

@@ -12,33 +12,25 @@
 \textbf{2. Về mặt truyền thông và phần mềm:}
 \begin{itemize}
   \item Kiến trúc FreeRTOS đa nhiệm, bất đồng bộ với hàng đợi \texttt{emailQueue} và khóa \texttt{i2c\_mutex}.
-  \item Cơ chế dự phòng kép Wi-Fi $\leftrightarrow$ 4G LTE (Auto-failover) duy trì kết nối $99.9\%$ và hỗ trợ tra cứu ngoại tuyến qua tin nhắn SMS \texttt{"check"}.
+  \item Cơ chế dự phòng Wi-Fi $\leftrightarrow$ 4G LTE (Auto-failover) duy trì kết nối $99.9\%$ và hỗ trợ tra cứu ngoại tuyến qua tin nhắn SMS \texttt{"check"}.
   \item Triển khai Web Dashboard trên AWS EC2, cơ sở dữ liệu chuỗi thời gian SQLite3 đáp ứng Audit Trail GSP và hệ thống cảnh báo đa kênh (Web, Email, SMS, Call).
 \end{itemize}
 \end{frame}
 
 \begin{frame}
 \frametitle{Hạn chế và Hướng phát triển lên Đồ án tốt nghiệp}
-\begin{columns}[T]
-  \begin{column}{0.48\textwidth}
-    \begin{block}{Hạn chế hiện tại}
-      \begin{itemize}
-        \item Bo mạch thực nghiệm đang dùng Kit ghép nối rời rạc.
-        \item Chưa tích hợp cơ chế ngắt nguồn điện lưới $220\text{V}$ tự động khi ngập.
-        \item Ngưỡng cảnh báo đang cấu hình tĩnh trong mã nguồn firmware.
-      \end{itemize}
-    \end{block}
-  \end{column}
-  
-  \begin{column}{0.48\textwidth}
-    \begin{block}{Định hướng Đồ án tốt nghiệp}
-      \begin{itemize}
-        \item \textbf{PCB All-in-one:} Thiết kế bo mạch 2 lớp tích hợp nguồn AC-DC hạ áp cách ly \& vỏ chuẩn IP65.
-        \item \textbf{Cơ chế ngắt điện ATS 220V:} Tự động ngắt điện lưới khi ngập nước để chống giật, chập cháy.
-        \item \textbf{Cấu hình động \& FOTA:} Cập nhật firmware \& đổi ngưỡng GSP qua Web.
-        \item \textbf{Ứng dụng AI/ML:} Dự báo xu hướng nhiệt ẩm \& cảnh báo sự cố điều hòa sớm.
-      \end{itemize}
-    \end{block}
-  \end{column}
-\end{columns}
+\textbf{1. Hạn chế hiện tại của đề tài:}
+\begin{itemize}
+  \item Bo mạch thực nghiệm đang sử dụng các module rời ghép nối qua dây cắm.
+  \item Chưa tích hợp cơ chế tự động ngắt nguồn điện lưới $220\text{V}$ khi phát hiện ngập nước.
+  \item Các ngưỡng vi khí hậu GSP đang được cấu hình tĩnh trong mã nguồn firmware.
+\end{itemize}
+\vspace{0.25cm}
+\textbf{2. Định hướng phát triển lên Đồ án tốt nghiệp:}
+\begin{enumerate}
+  \item \textbf{Thiết kế bo mạch PCB:} Tích hợp nguồn AC-DC cách ly và vỏ hộp chuẩn IP65.
+  \item \textbf{Cơ chế ngắt điện tự động ATS 220V:} Triệt tiêu nguy cơ rò điện, chập cháy khi ngập.
+  \item \textbf{Cấu hình động \& Nâng cấp từ xa (FOTA):} Thay đổi ngưỡng và nạp firmware qua Web.
+  \item \textbf{Ứng dụng AI/ML:} Dự báo xu hướng nhiệt độ, độ ẩm và cảnh báo sớm sự cố.
+\end{enumerate}
 \end{frame}

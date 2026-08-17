@@ -101,15 +101,174 @@ function setupEventListeners() {
         });
     }
     
-    // Download button (simulation)
+    // Format change listener to update download button label
+    if (elements.reportFormatSelect) {
+        elements.reportFormatSelect.addEventListener('change', updateDownloadButtonLabel);
+    }
+    
+    // Download button: Real CSV / Excel / PDF file exporter
     if (elements.reportDownloadBtn) {
-        elements.reportDownloadBtn.addEventListener('click', function() {
-            showNotification('Đang tải xuống báo cáo...', 'info');
-            setTimeout(() => {
-                showNotification('Tải xuống hoàn tất', 'success');
-            }, 1500);
+        elements.reportDownloadBtn.addEventListener('click', downloadCurrentReport);
+    }
+}
+
+/**
+ * Update Download Button Label based on selected format
+ */
+function updateDownloadButtonLabel() {
+    const btnText = document.getElementById('reportDownloadBtnText');
+    if (!btnText || !elements.reportFormatSelect) return;
+    
+    const format = elements.reportFormatSelect.value;
+    if (format === 'csv') {
+        btnText.textContent = 'Tải CSV (.csv)';
+    } else if (format === 'excel') {
+        btnText.textContent = 'Tải Excel (.xls)';
+    } else if (format === 'pdf') {
+        btnText.textContent = 'Xuất PDF / In';
+    } else {
+        btnText.textContent = 'Tải xuống';
+    }
+}
+
+/**
+ * Download currently previewed report as CSV, Excel (.xls), or PDF
+ */
+function downloadCurrentReport() {
+    const contentDiv = elements.reportPreviewContent;
+    if (!contentDiv || !contentDiv.innerHTML.trim()) {
+        showNotification('Vui lòng tạo báo cáo trước khi tải xuống!', 'warning');
+        return;
+    }
+    
+    const format = elements.reportFormatSelect ? elements.reportFormatSelect.value : 'csv';
+    const titleText = elements.reportPreviewTitle ? elements.reportPreviewTitle.textContent.trim() : 'Bao_cao_IoT';
+    const sanitizedTitle = titleText.replace(/[^a-zA-Z0-9_\u00C0-\u1EF9]/g, '_').replace(/_+/g, '_');
+    const nowStr = new Date().toISOString().split('T')[0];
+    const filenameBase = `${sanitizedTitle}_${nowStr}`;
+    
+    if (format === 'csv') {
+        exportContentToCSV(contentDiv, `${filenameBase}.csv`);
+    } else if (format === 'excel') {
+        exportContentToExcel(contentDiv, `${filenameBase}.xls`, titleText);
+    } else if (format === 'pdf') {
+        window.print();
+    } else {
+        exportContentToCSV(contentDiv, `${filenameBase}.csv`);
+    }
+}
+
+/**
+ * Convert HTML Table / Content to UTF-8 CSV with BOM for Vietnamese Excel support
+ */
+function exportContentToCSV(container, filename) {
+    const table = container.querySelector('table');
+    let csvRows = [];
+    
+    if (table) {
+        const rows = table.querySelectorAll('tr');
+        for (let i = 0; i < rows.length; i++) {
+            let rowData = [];
+            const cols = rows[i].querySelectorAll('td, th');
+            for (let j = 0; j < cols.length; j++) {
+                let text = cols[j].innerText.replace(/(\r\n|\n|\r)/gm, ' ').replace(/\s+/g, ' ').trim();
+                text = text.replace(/"/g, '""');
+                rowData.push('"' + text + '"');
+            }
+            if (rowData.length > 0) {
+                csvRows.push(rowData.join(','));
+            }
+        }
+    } else {
+        // Fallback for key-value cards / summary panels
+        csvRows.push('"Thuộc tính","Giá trị"');
+        const cards = container.querySelectorAll('.panel-card, .stat-item, p');
+        cards.forEach(card => {
+            let text = card.innerText.replace(/(\r\n|\n|\r)/gm, ' | ').replace(/\s+/g, ' ').trim();
+            csvRows.push('"' + text.replace(/"/g, '""') + '"');
         });
     }
+    
+    if (csvRows.length === 0) {
+        showNotification('Không tìm thấy dữ liệu để xuất file CSV!', 'error');
+        return;
+    }
+    
+    // Add UTF-8 BOM (\uFEFF) so Excel opens Vietnamese characters correctly
+    const csvContent = '\uFEFF' + csvRows.join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    triggerBlobDownload(blob, filename);
+    showNotification(`Đã tải xuống tệp CSV: ${filename}`, 'success');
+}
+
+/**
+ * Convert HTML Table / Content to Excel (.xls/.xlsx compatible HTML format)
+ */
+function exportContentToExcel(container, filename, sheetName = 'Báo Cáo') {
+    const title = elements.reportPreviewTitle ? elements.reportPreviewTitle.textContent : 'Báo cáo Hệ thống IoT';
+    const meta = elements.reportPreviewMeta ? elements.reportPreviewMeta.textContent : '';
+    
+    const table = container.querySelector('table');
+    let tableHtml = table ? table.outerHTML : `<div style="padding:10px;">${container.innerHTML}</div>`;
+    
+    const excelTemplate = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" 
+              xmlns:x="urn:schemas-microsoft-com:office:excel" 
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+            <!--[if gte mso 9]>
+            <xml>
+                <x:ExcelWorkbook>
+                    <x:ExcelWorksheets>
+                        <x:ExcelWorksheet>
+                            <x:Name>${sheetName.substring(0, 31)}</x:Name>
+                            <x:WorksheetOptions>
+                                <x:DisplayGridlines/>
+                            </x:WorksheetOptions>
+                        </x:ExcelWorksheet>
+                    </x:ExcelWorksheets>
+                </x:ExcelWorkbook>
+            </xml>
+            <![endif]-->
+            <meta http-equiv="content-type" content="application/vnd.ms-excel; charset=UTF-8"/>
+            <style>
+                body { font-family: 'Times New Roman', Arial, sans-serif; }
+                h2 { color: #1a5276; margin-bottom: 4px; }
+                .meta { color: #555; font-size: 12px; margin-bottom: 15px; }
+                table { border-collapse: collapse; width: 100%; margin-top: 10px; }
+                th { background-color: #2980b9; color: #ffffff; font-weight: bold; border: 1px solid #7f8c8d; padding: 10px; text-align: left; }
+                td { border: 1px solid #bdc3c7; padding: 8px; text-align: left; font-size: 13px; }
+                .badge-success, .status-ok { color: #27ae60; font-weight: bold; }
+                .badge-danger, .status-error { color: #c0392b; font-weight: bold; }
+                .badge-warning, .status-warning { color: #d35400; font-weight: bold; }
+            </style>
+        </head>
+        <body>
+            <h2>${title}</h2>
+            <div class="meta">${meta}</div>
+            ${tableHtml}
+        </body>
+        </html>
+    `;
+    
+    const blob = new Blob([excelTemplate], { type: 'application/vnd.ms-excel;charset=utf-8' });
+    triggerBlobDownload(blob, filename);
+    showNotification(`Đã tải xuống tệp Excel: ${filename}`, 'success');
+}
+
+/**
+ * Trigger file download from Blob object
+ */
+function triggerBlobDownload(blob, filename) {
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', filename);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /**
@@ -356,6 +515,9 @@ async function generateReport() {
         elements.reportPreviewContent.innerHTML = content;
         elements.reportPreviewCard.hidden = false;
         
+        // Update download button label
+        updateDownloadButtonLabel();
+
         // Scroll to preview
         elements.reportPreviewCard.scrollIntoView({ behavior: 'smooth' });
         
