@@ -1,0 +1,26 @@
+% !TeX program = lualatex
+\section{Giới thiệu}
+
+\begin{frame}
+\frametitle{Đặt vấn đề}
+\begin{itemize}
+    \item Giải tay quy hoạch tuyến tính (LP) mất thời gian, dễ tính sai ma trận.
+    \item Dùng phần mềm chuyên nghiệp thường là "black-box", chỉ ra kết quả mà không rõ các bước.
+    \item Điều này gây khó khăn cho việc dạy và học phương pháp đơn hình.
+\end{itemize}
+\vspace{0.4cm}
+\textbf{Cần một công cụ vừa minh bạch các bước để học, vừa chạy nhanh để ứng dụng thực tế.}
+\end{frame}
+
+\begin{frame}
+\frametitle{Giải pháp đề xuất: Kiến trúc hai chế độ}
+Hệ thống phân định tuyến 2 chế độ giải (Mode Routing) để phục vụ hai mục tiêu:
+\begin{itemize}
+    \item \textbf{Chế độ học tập (Learning Mode):} Giải thích đầy đủ từng bước biến đổi đại số.
+    \item \textbf{Chế độ vận hành (Production Mode):} Tối ưu tốc độ, trả kết quả nhanh gọn.
+\end{itemize}
+\vspace{0.3cm}
+\begin{center}
+\bkimageboxwh{\BKImgSingleW}{\BKImgSingleH}{images/Hình 4.1.png}
+\end{center}
+\end{frame}

@@ -1,0 +1,7 @@
+{"rule":"UPPERCASE_SENTENCE_START","sentence":"^\\Qfootline - THE END - Cảm ơn cô và các bạn đã lắng nghe Mời cô và các bạn đặt câu hỏi.\\E$"}
+{"rule":"WHITESPACE_RULE","sentence":"^\\QDemo trực tiếp  images/QR KTRQĐ.png Mời cô và các bạn quét mã QR để truy cập hệ thống web.\\E$"}
+{"rule":"WHITESPACE_RULE","sentence":"^\\Qimages/Hình 5.3.png   images/Hình 5.6.png\\E$"}
+{"rule":"UPPERCASE_SENTENCE_START","sentence":"^\\Qimages/Hình 5.3.png   images/Hình 5.6.png\\E$"}
+{"rule":"WHITESPACE_RULE","sentence":"^\\Qimages/Hình 4.1.png\\E$"}
+{"rule":"UPPERCASE_SENTENCE_START","sentence":"^\\Qimages/Hình 4.1.png\\E$"}
+{"rule":"WHITESPACE_RULE","sentence":"^\\Q0.98  images/Hình 5.3.png 0.98  images/Hình 5.6.png\\E$"}

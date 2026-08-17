@@ -1,0 +1,66 @@
+% LTeX: language=vi-VN
+%===============================================================
+% ketluan.tex — Kết luận và hướng phát triển
+%===============================================================
+\chapter*{Kết luận và hướng phát triển}
+\addcontentsline{toc}{chapter}{Kết luận và hướng phát triển}
+\markboth{Kết luận và hướng phát triển}{Kết luận và hướng phát triển}
+\label{chap:ketluan}
+
+\section*{1. Kết luận chung về đề tài}
+
+Đề tài \textbf{''Hệ thống IoT giám sát nhiệt độ, độ ẩm và cảnh báo, chống ngập lụt tạm thời thời gian thực cho kho dược phẩm quy mô nhỏ''} được thiết kế và thực nghiệm thành công. Xuất phát từ nhu cầu thực tiễn cấp bách trong việc bảo vệ chất lượng thuốc theo tiêu chuẩn Thực hành tốt bảo quản thuốc (GSP) của Bộ Y tế (Thông tư 36/2018/TT-BYT) và Tổ chức Y tế Thế giới (WHO TRS 908/1025), kết hợp với thực trạng ngập úng đô thị ngày càng diễn biến phức tạp tại Việt Nam, đề tài đã giải quyết bài toán tích hợp giữa giám sát nhiệt độ, độ ẩm liên tục và bảo vệ chủ động cơ sở hạ tầng kho thuốc trước nguy cơ ngập nước.
+
+Hệ thống được xây dựng theo kiến trúc IoT 3 lớp hoàn chỉnh, làm chủ toàn bộ từ phần cứng mạch điện tử, firmware nhúng thời gian thực FreeRTOS trên vi điều khiển ESP32, cho đến máy chủ đám mây AWS EC2, dịch vụ Aedes MQTT Broker, cơ sở dữ liệu chuỗi thời gian SQLite3 và giao diện Web Dashboard giám sát thời gian thực.
+
+\section*{2. Các kết quả chính đạt được}
+
+Qua quá trình thực nghiệm và kiểm thử hệ thống, đề tài đã đạt được các kết quả chính sau:
+\begin{enumerate}
+	\item \textbf{Tích hợp thành công mô hình phần cứng chức năng hoàn chỉnh:}
+	Ứng dụng Kit Wifi Bluetooth ESP32 4G LTE CAT 1 tích hợp module ESP-WROOM-32E và SIMCom A7680C, kết hợp module nguồn pin DC có sẵn cung cấp năng lượng độc lập và an toàn cho toàn bộ hệ thống, ghép nối chính xác cảm biến số Sensirion SHT30 qua bus I2C, cảm biến phao từ phát hiện ngập nước và mạch động lực N-MOSFET điều khiển máy bơm chìm 5V DC bằng xung PWM.
+	
+	\item \textbf{Kiến trúc phần mềm nhúng FreeRTOS đa nhiệm và bất đồng bộ:}
+	Phân chia các tác vụ độc lập với quyền ưu tiên khoa học, loại bỏ hoàn toàn hiện tượng nghẽn luồng xử lý nhờ mô hình Producer-Consumer kết hợp hàng đợi \texttt{emailQueue}. Hệ thống phản ứng tức thời với sự cố ngập nước trong thời gian $< 0.5\text{ giây}$, kích hoạt bơm $100\%$ công suất và áp dụng cơ chế đếm lùi Cooldown $5\text{ phút}$ ($300\text{ giây}$) xả cạn triệt để lượng nước tù đọng dưới đáy sàn trước khi tự động ngắt.
+
+	\item \textbf{Cơ chế truyền thông dự phòng kép Wi-Fi và 4G LTE linh hoạt:}
+	Hiện thực hóa thuật toán tự động chuyển mạch sang \texttt{4G-SIM Fallback Mode} khi mạng Wi-Fi gặp sự cố (sau 3 lần gửi thất bại liên tiếp) và tự động kết nối lại Wi-Fi nền mỗi $30\text{ giây}$ khi mạng phục hồi. Đồng thời, hệ thống hỗ trợ cơ chế tra cứu thông số kho ngoại tuyến bằng tin nhắn SMS cú pháp \texttt{"check"} ngay cả khi mất toàn bộ kết nối Internet.
+
+	\item \textbf{Cảnh báo khẩn cấp đa kênh đồng thời và chống spam hiệu quả:}
+	Tích hợp chuỗi cảnh báo 3 kênh: gửi Email SMTP mã hóa SSL (cổng 465), gửi tin nhắn SMS trực tiếp và thực hiện cuộc gọi thoại tự động khẩn cấp đổ chuông $15\text{ giây}$ về số điện thoại người quản lý. Thuật toán khóa bộ đếm $15\text{ phút}$ ngăn chặn triệt để tình trạng bão tin nhắn khi thông số dao động quanh ngưỡng.
+
+	\item \textbf{Nền tảng Web Dashboard và dịch vụ Đám mây hiện đại:}
+	Triển khai hạ tầng Web Server Node.js/Express trên máy chủ đám mây AWS EC2, cập nhật dữ liệu vi khí hậu và cảnh báo phân cấp màu sắc chuẩn GSP tức thời qua WebSocket/Socket.IO, hiển thị đồ thị động chuỗi thời gian Chart.js, cho phép kéo thanh trượt điều khiển công suất bơm từ xa và trích xuất báo cáo đo lường định dạng CSV/Excel phục vụ công tác kiểm định y tế.
+\end{enumerate}
+
+\section*{3. Những hạn chế còn tồn tại}
+
+Mặc dù đã hoàn thành tốt các mục tiêu nghiên cứu về mặt thuật toán và phần mềm, đề tài vẫn còn một số hạn chế nhất định về mặt phần cứng do điều kiện thời gian và phạm vi của đồ án môn học:
+\begin{itemize}
+	\item \textbf{Về phần cứng thực tế:} Bo mạch phần cứng PCB tích hợp nguyên khối (*All-in-one PCB*) và mạch nguồn chuyên dụng tự thiết kế chưa kịp gia công, chế tạo thực tế; mô hình thực nghiệm hiện đang sử dụng Kit phát triển ESP32 4G LTE kết hợp với module nguồn pin DC có sẵn để kiểm chứng chức năng.
+	\item \textbf{Về môi trường thử nghiệm:} Hệ thống mới chỉ được kiểm thử trên mô hình mô phỏng quy mô nhỏ tại phòng thí nghiệm; chưa trải qua quá trình đo kiểm dài hạn trong điều kiện môi trường công nghiệp thực tế có độ ẩm cao và bụi bẩn liên tục.
+	\item \textbf{Về cấu hình tham số:} Các ngưỡng thông số vi khí hậu an toàn ($15 - 30^\circ\text{C}$, $\le 70\%$) và danh bạ điện thoại khẩn cấp hiện đang được thiết lập tĩnh trong mã nguồn firmware, chưa hỗ trợ cấu hình động từ xa qua giao diện Web.
+\end{itemize}
+
+\section*{4. Hướng phát triển lên đồ án tốt nghiệp}
+
+Trên cơ sở các kết quả đã đạt được, nhóm tác giả định hướng tiếp tục phát triển đề tài thành Đồ án tốt nghiệp chuyên sâu với các mục tiêu nâng cấp trọng tâm sau:
+\begin{enumerate}
+	\item \textbf{Thiết kế, gia công bo mạch PCB tích hợp hoàn chỉnh và khối nguồn AC-DC chuyên dụng:}
+	Thiết kế layout mạch in PCB 2 lớp chuẩn công nghiệp, tích hợp nguyên khối vi điều khiển ESP32, module 4G LTE, khối nguồn xung AC-DC hạ áp cách ly từ điện lưới $220\text{V} \to 5\text{V}$ và mạch công suất điều khiển máy bơm trên cùng một bo mạch duy nhất; gia công vỏ hộp in 3D/đúc khuôn đạt chuẩn chống bụi và nước IP65.
+
+	\item \textbf{Tích hợp mạch chuyển nguồn tự động ATS và Rơ-le ngắt nguồn điện lưới $220\text{V}$:}
+	Lắp đặt cụm rơ-le công suất cao ($220\text{V}/10\text{A}$) kết hợp mạch chuyển nguồn tự động (ATS) giữa điện lưới $220\text{V}$ và pin dự phòng UPS. Khi cảm biến phát hiện sự cố ngập nước, hệ thống sẽ tự động ngắt tức thời nguồn điện lưới $220\text{V}$ tổng của kho thuốc để loại trừ triệt để nguy cơ giật điện và chập cháy nổ, đồng thời tự động kích hoạt nguồn pin dự phòng duy trì hoạt động cho mạch IoT và máy bơm tiếp tục hút xả nước cứu hộ.
+
+	\item \textbf{Cơ chế cấu hình thông số và nạp phần mềm từ xa (OTA Configuration \& Update):}
+	Xây dựng giao diện trên Web Dashboard cho phép người quản trị tùy chỉnh ngưỡng nhiệt độ, độ ẩm và số điện thoại khẩn cấp, sau đó gửi gói tin MQTT đồng bộ xuống bộ nhớ Flash không khả biến (NVS) của ESP32; hỗ trợ cập nhật Firmware qua sóng vô tuyến (FOTA - Firmware Over-The-Air) mà không cần can thiệp vật lý vào thiết bị.
+
+	\item \textbf{Tùy biến dải giám sát cho đa dạng chuẩn kho dược phẩm:}
+	Mở rộng hệ thống để hỗ trợ linh hoạt các phân loại kho dược khác nhau theo chuẩn GSP, bao gồm: Kho bảo quản lạnh ($2^\circ\text{C} - 8^\circ\text{C}$), Kho mát ($8^\circ\text{C} - 15^\circ\text{C}$) và Kho nhiệt độ phòng ($15^\circ\text{C} - 25^\circ\text{C}$, độ ẩm $\le 70\%$).
+
+	\item \textbf{Ứng dụng Trí tuệ nhân tạo (AI/Machine Learning) và Điều khiển bằng giọng nói:}
+	\begin{itemize}
+		\item \textit{Dự báo nhiệt độ, độ ẩm và cảnh báo sớm sự cố:} Thu thập dữ liệu chuỗi thời gian lớn (Big Time-series Data) trên đám mây để huấn luyện mô hình học máy (như LSTM, Random Forest) nhằm dự báo trước xu hướng biến thiên nhiệt ẩm và phát hiện sớm các dấu hiệu suy giảm hiệu suất hoặc sự cố của hệ thống điều hòa không khí trong kho.
+		\item \textit{Tích hợp trợ lý ảo ra lệnh bằng giọng nói (AI Voice Assistant):} Ứng dụng công nghệ xử lý ngôn ngữ tự nhiên (NLP) và Web Speech API / Google Assistant, cho phép người quản lý kho tra cứu nhanh thông số môi trường hoặc ra lệnh điều khiển máy bơm từ xa bằng giọng nói.
+	\end{itemize}
+\end{enumerate}

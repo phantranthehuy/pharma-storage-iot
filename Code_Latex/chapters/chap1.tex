@@ -1,0 +1,82 @@
+% LTeX: language=vi-VN
+\chapter{GIỚI THIỆU}
+\label{chap:tongquan}
+
+\section{Tổng quan}
+
+Trong bối cảnh phát triển của ngành công nghiệp dược phẩm hiện đại, việc giám sát và duy trì sự toàn vẹn của chuỗi cung ứng lạnh (cold chain) đóng vai trò then chốt, quyết định trực tiếp đến hiệu quả điều trị của vắc-xin, chế phẩm sinh học và các loại thuốc nhạy cảm với nhiệt độ. Kho dược phẩm không chỉ đơn thuần là nơi lưu trữ sản phẩm y tế mà còn là một không gian có yêu cầu nghiêm ngặt về điều kiện môi trường, đặc biệt nhạy cảm với những thay đổi về nhiệt độ và độ ẩm. Bất kỳ sai lệch nào so với điều kiện bảo quản tiêu chuẩn, dù chỉ trong thời gian ngắn, cũng có thể làm suy giảm hoặc phá hủy hoàn toàn dược tính của sản phẩm, gây ra tổn thất tài chính khổng lồ và tiềm ẩn rủi ro nghiêm trọng cho sức khỏe người sử dụng.
+
+Theo quy định tại Thông tư 36/2018/TT-BYT \cite{ref4}, thuốc phải được bảo quản trong môi trường khô với độ ẩm dưới $75\%$, ở nhiệt độ từ $15^\circ\text{C} - 30^\circ\text{C}$, trong khi các chế phẩm sinh học như vắc-xin hay insulin đòi hỏi điều kiện nghiêm ngặt hơn, duy trì liên tục ở $2^\circ\text{C} - 8^\circ\text{C}$. Tiêu chuẩn Thực hành tốt bảo quản thuốc (GSP) tại Việt Nam thực chất là quá trình nội luật hóa khuyến nghị của Tổ chức Y tế Thế giới WHO (TRS 908, Phụ lục 9) \cite{ref_who_trs908} và áp dụng bắt buộc cho tất cả các kho dược phẩm. Tiêu chuẩn GSP có mối liên quan chặt chẽ đến Thực hành tốt sản xuất thuốc (GMP) — vì sản phẩm đạt chuẩn GMP sẽ mất chất lượng nếu khâu bảo quản không tuân thủ đúng GSP.
+
+Đáng chú ý, một nghiên cứu trong nước cho thấy ứng dụng IoT trong giám sát bảo quản giúp giảm $30\% - 40\%$ rủi ro hư hỏng thuốc, đồng thời tăng cường khả năng truy xuất nguồn gốc sản phẩm \cite{ref_ocd_iot_coldchain}. Về quy mô thị trường, đây là xu hướng phát triển tất yếu mang tính toàn cầu: thị trường chuỗi cung ứng lạnh dược phẩm toàn cầu được dự báo tăng từ 5.3 tỷ USD năm 2023 lên 9.6 tỷ USD vào năm 2035 \cite{ref_ocd_iot_coldchain}. Trên thực tế, các tập đoàn logistics hàng đầu thế giới đã sớm áp dụng giải pháp này — điển hình như tập đoàn DHL đã triển khai giải pháp "SmartSensor" dựa trên IoT để quản lý các lô hàng nhạy cảm nhiệt độ, đặc biệt trong ngành dược phẩm và công nghệ sinh học \cite{ref_ocd_iot_coldchain}.
+
+Ngày nay, vấn đề biến đổi khí hậu ngày càng được quan tâm với diễn biến phức tạp và khó lường, các hiện tượng thời tiết cực đoan như nhiệt độ tăng cao đột ngột, độ ẩm biến động mạnh và đặc biệt là nguy cơ ngập lụt do mưa lớn kéo dài, triều cường bất thường ngày càng trở nên thường xuyên hơn. Theo các dự báo khoa học \cite{ref_danviet_ngap}, đến năm 2050 sẽ có khoảng $70\%$ diện tích TP.HCM bị ngập do biến đổi khí hậu; hiện tại đã có khoảng $876.3\text{ km}^2$ (chiếm $41.8\%$ diện tích thành phố) có cao độ thấp hơn hoặc bằng $1\text{m}$, rất dễ bị ảnh hưởng bởi triều cường. Đồng thời, TP.HCM còn đang sụt lún với tốc độ $2 - 8\text{ cm/năm}$ với diện tích vùng sụt lún đã lên tới gần $7.200\text{ ha}$, đặc biệt nghiêm trọng ở khu vực ven sông, kênh rạch — làm trầm trọng thêm nguy cơ ngập. Các kho dược phẩm, đặc biệt là ở quy mô nhỏ đặt tại tầng trệt hoặc vùng trũng, phải đối mặt với nhiều rủi ro tiềm tàng từ những yếu tố bất lợi này. Các sự cố như hỏng hóc hệ thống điều hòa, mất điện đột ngột hay nước ngập dâng cao có thể khiến nhiệt độ, độ ẩm vượt ra ngoài ngưỡng an toàn và gây nguy cơ cháy nổ, chập điện. Việc giám sát thủ công không thể đáp ứng được yêu cầu theo dõi liên tục 24/7 và thường không đủ nhanh để phản ứng trước các sự cố bất ngờ.
+
+Trước thực trạng cấp bách đó, việc ứng dụng công nghệ hiện đại để giám sát chủ động và cảnh báo sớm các rủi ro môi trường trở thành nhu cầu tất yếu. Nhận thức rõ tầm quan trọng của việc giải quyết những vấn đề thực tiễn đang phát sinh trong quản lý kho dược phẩm, em quyết định lựa chọn đề tài "Hệ thống IoT giám sát nhiệt độ, độ ẩm và cảnh báo, chống ngập lụt tạm thời thời gian thực cho kho dược phẩm quy mô nhỏ" làm đồ án môn học hai.
+
+\section{Mục tiêu}
+
+Mục tiêu tổng quát của đề tài là nghiên cứu, thiết kế và chế tạo hoàn chỉnh hệ thống nhúng IoT có khả năng giám sát tự động, liên tục 24/7 các thông số môi trường nhiệt độ, độ ẩm (nhiệt độ, độ ẩm) và phát hiện sớm nguy cơ ngập lụt cho kho dược phẩm quy mô nhỏ theo thời gian thực. Hệ thống tự động hóa giải thuật điều chế độ rộng xung (PWM) để điều khiển công suất máy bơm chống ngập, đồng thời tích hợp cơ chế cảnh báo tự động đa kênh nhằm bảo vệ hàng hóa, tài sản và đáp ứng các tiêu chuẩn Thực hành tốt bảo quản thuốc (GSP).
+
+Về mặt phần cứng, đề tài hướng đến việc thiết kế khối mạch nhúng tích hợp các cảm biến đo lường môi trường với độ chính xác cao và cảm biến phát hiện mực nước ngập. Đồng thời, chế tạo mạch công suất điều khiển máy bơm nước 5V DC dạng thả chìm bằng kỹ thuật PWM thông qua transistor N-MOSFET 2N7000 kết hợp diode dập xung ngược Schottky 1N5822.
+
+Về mặt phần mềm nhúng, mục tiêu là xây dựng kiến trúc chương trình đa nhiệm thời gian thực trên vi điều khiển, đảm bảo thu thập dữ liệu ổn định và phản ứng tức thời trước các biến đổi môi trường. Hệ thống hiện thực giải thuật điều khiển công suất PWM thích nghi và cơ chế truyền thông mạng không dây linh hoạt kết hợp đường truyền dự phòng khi mất kết nối mạng.
+
+Về mặt máy chủ đám mây và giao diện giám sát, đề tài tập trung triển khai hạ tầng truyền thông và cơ sở dữ liệu thời gian thực có độ tin cậy cao trên nền tảng điện toán đám mây Amazon Web Services (AWS EC2, instance t2.micro). Xây dựng giao diện bảng điều khiển Web trực quan cho phép người quản lý theo dõi điều kiện bảo quản từ xa, trích xuất dữ liệu lịch sử và tự động tiếp nhận cảnh báo khẩn cấp qua nhiều kênh liên lạc như giao diện Web, tin nhắn SMS, Email và cuộc gọi thoại tự động.
+
+\section{Phạm vi nghiên cứu}
+Nghiên cứu và phát triển của đề tài sẽ tập trung vào các khía cạnh cụ thể sau:
+
+\textit{Đối tượng ứng dụng và dải thông số kiểm soát:} Hệ thống được thiết kế và tối ưu hóa chủ yếu cho các kho bảo quản dược phẩm, vắc-xin và vật tư y tế tại các cơ sở khám chữa bệnh, phòng khám, nhà thuốc có quy mô vừa và nhỏ (không gian thử nghiệm mô phỏng thể tích từ $0.5\text{ m}^3$ đến $5\text{ m}^3$). Trọng tâm kiểm soát bao gồm việc duy trì dải nhiệt độ tiêu chuẩn ($15^\circ\text{C} - 25^\circ\text{C}$ đối với kho thường hoặc $2^\circ\text{C} - 8^\circ\text{C}$ đối với chế phẩm sinh học), độ ẩm tương đối không khí luôn dưới $75\%$ theo quy định GSP, đồng thời phát hiện sớm mực nước ngập tức thời ngay từ ngưỡng $\ge 5\text{mm}$ để bảo vệ an toàn tuyệt đối cho kho thuốc.
+
+\textit{Giới hạn về công nghệ phần cứng và cơ cấu chấp hành:} Nghiên cứu tập trung ứng dụng vi điều khiển kép ESP32-WROOM-32D hiệu năng cao, hỗ trợ đa nhiệm FreeRTOS, tích hợp sẵn kết nối Wi-Fi và Bluetooth Low Energy (BLE). Hệ thống cảm biến sử dụng cảm biến nhiệt độ - độ ẩm kỹ thuật số SHT30 chuẩn công nghiệp giao tiếp qua bus I2C với độ chính xác cao (sai số $\pm 0.3^\circ\text{C}$ và $\pm 2\%\text{ RH}$), kết hợp cảm biến mực nước điện cực chống ăn mòn. Về khối chấp hành, đề tài thiết kế mạch công suất sử dụng transistor N-MOSFET 2N7000 điều khiển trực tiếp (không dùng mạch cách ly quang), kết hợp diode dập xung ngược Schottky 1N5822 để điều khiển máy bơm nước 5V DC dạng thả chìm bằng kỹ thuật PWM. Do giới hạn thời gian thực hiện đồ án môn học, mạch rơ-le ngắt nguồn điện lưới tự động chưa kịp tích hợp trên phần cứng thử nghiệm hiện tại và được định hướng phát triển lên đồ án tốt nghiệp. Hệ thống tích hợp module viễn thông 4G LTE SIM A7680C qua giao tiếp UART chuẩn AT Command nhằm đảm bảo đường truyền dự phòng và phát cảnh báo độc lập.
+
+\textit{Nền tảng phần mềm nhúng, Máy chủ đám mây và Dữ liệu:} Phạm vi nghiên cứu bao gồm toàn bộ quá trình xây dựng chương trình nhúng đa nhiệm FreeRTOS (phân luồng xử lý trên 2 nhân Core 0 và Core 1), hiện thực giải thuật điều khiển công suất PWM thích nghi và cơ chế cấu hình mạng linh hoạt qua BLE trong 30 giây đầu khởi động. Hệ thống hỗ trợ cơ chế tự động chuyển mạch dự phòng kết nối mạng (Auto-failover) giữa Wi-Fi và 4G LTE. Về phía máy chủ, đề tài xây dựng ứng dụng Web hoàn chỉnh triển khai trên máy chủ điện toán đám mây AWS EC2 (loại máy ảo t2.micro): Frontend hiển thị giao diện Dashboard trực quan với biểu đồ đo lường thời gian thực; Backend phát triển trên nền tảng Node.js/ExpressJS kết nối MQTT Broker (Eclipse Mosquitto) với mức QoS 1. Cơ sở dữ liệu SQLite/Time-series gọn nhẹ được triển khai để lưu trữ an toàn nhật ký cảm biến và lịch sử cảnh báo. Hệ thống tích hợp cơ chế phát cảnh báo tự động đa kênh tức thời (Web Dashboard, Email SMTP, tin nhắn SMS và cuộc gọi thoại tự động qua module SIM) cùng hệ thống xác thực, phân quyền tài khoản người dùng chặt chẽ giữa Quản trị viên (Admin) và Người vận hành (Operator).
+
+\section{Cấu trúc báo cáo}
+
+Báo cáo đồ án môn học được tổ chức thành 4 chương nội dung chính cùng phần kết luận và hướng phát triển, được phân bổ logic như sau:
+
+\textbf{Chương 1. Giới thiệu:} Trình bày bối cảnh thực tiễn, tính cấp thiết của việc giám sát điều kiện nhiệt độ, độ ẩm và cảnh báo, chống ngập lụt tạm thời trong kho dược phẩm quy mô nhỏ; xác định mục tiêu tổng quát và các mục tiêu cụ thể của đề tài; làm rõ phạm vi nghiên cứu về phần cứng (MOSFET 2N7000, diode Schottky 1N5822, máy bơm chìm 5V DC, vi điều khiển ESP32), phần mềm nhúng, hạ tầng máy chủ đám mây AWS EC2 (t2.micro) và cấu trúc tổ chức của báo cáo.
+
+\textbf{Chương 2. Thiết kế phần cứng và mạch điều khiển PWM:} Phân tích sơ đồ khối tổng thể của hệ thống giám sát và chống ngập; trình bày nguyên lý hoạt động và quy trình lựa chọn, tính toán các linh kiện điện tử then chốt (cảm biến nhiệt độ - độ ẩm kỹ thuật số SHT30, cảm biến mực nước điện cực chống ăn mòn, module truyền thông 4G LTE SIM A7680C); đi sâu thiết kế mạch công suất điều khiển máy bơm nước 5V DC bằng transistor N-MOSFET 2N7000 kết hợp diode dập xung ngược Schottky 1N5822 và khối nguồn cấp hạ áp.
+
+\textbf{Chương 3. Thiết kế phần mềm nhúng và truyền thông IoT:} Trình bày chi tiết kiến trúc phần mềm nhúng đa nhiệm trên nền tảng FreeRTOS phân luồng trên 2 lõi CPU của ESP32; hiện thực giải thuật tính toán chu kỳ xung PWM thích nghi theo sai lệch nhiệt độ; thiết lập cấu trúc gói tin dữ liệu chuẩn JSON truyền tải qua giao thức MQTT với mức QoS 1; mô tả cơ chế cấu hình mạng linh hoạt qua Bluetooth Low Energy (BLE); đồng thời trình bày giải pháp triển khai máy chủ đám mây AWS EC2 (loại máy ảo t2.micro) kết hợp Web Dashboard giám sát trực quan và hệ thống phát cảnh báo đa kênh (Web, Email, SMS, Call).
+
+\textbf{Chương 4. Kết quả thực nghiệm và đánh giá:} Trình bày kết quả lắp ráp, vận hành mô hình thử nghiệm thực tế trong buồng mô phỏng kho thuốc; đánh giá định lượng hiệu quả duy trì nhiệt độ ổn định của giải thuật PWM so với phương pháp đóng/cắt rơ-le truyền thống (về độ vọt lố, thời gian xác lập và mức tiết kiệm năng lượng); phân tích độ trễ truyền nhận dữ liệu qua mạng Wi-Fi và 4G LTE; đồng thời kiểm tra độ tin cậy của tính năng cảnh báo và xử lý sự cố môi trường.
+
+\textbf{Phần Kết luận và Hướng phát triển:} Tổng kết các kết quả kỹ thuật nổi bật đã đạt được của đề tài; phân tích những hạn chế còn tồn tại do giới hạn thời gian thực hiện đồ án môn học; và đề xuất các định hướng nâng cấp, phát triển mở rộng lên đồ án tốt nghiệp — trọng tâm là tích hợp module rơ-le ngắt nguồn điện lưới tự động để bảo vệ an toàn kho thuốc khi ngập lụt.
+
+\section{Kế hoạch thực hiện}
+
+Để đảm bảo tiến độ và chất lượng của đồ án môn học, kế hoạch nghiên cứu và triển khai được phân bổ cụ thể trong 9 tuần làm việc như trong Bảng \ref{tab:kehoach_thuchien}.
+
+\begin{table}[htbp]
+	\centering
+	\small
+	\begin{tabularx}{\textwidth}{@{} c l X @{}}
+		\toprule
+		\textbf{Thời gian} & \textbf{Nội dung công việc} & \textbf{Chi tiết công việc} \\
+		\midrule
+		Tuần 1 & Khảo sát \& Phân tích yêu cầu & Khảo sát tiêu chuẩn GSP và nguy cơ ngập lụt; xác định yêu cầu hệ thống; thiết kế kiến trúc tổng thể (Phần cứng $\leftrightarrow$ AWS EC2 $\leftrightarrow$ Web Dashboard). \\
+		\addlinespace
+		Tuần 2 & Thiết kế \& Lắp ráp phần cứng & Vẽ sơ đồ nguyên lý (ESP32, SHT30, cảm biến mực nước, MOSFET 2N7000, Diode 1N5822, SIM A7680C, máy bơm 5V); mua sắm linh kiện và hoàn thiện bo mạch prototype. \\
+		\addlinespace
+		Tuần 3 & Thiết lập AWS EC2 \& Backend & Khởi tạo máy chủ AWS EC2 (t2.micro); cài đặt MQTT Broker và Node.js API; thiết kế CSDL SQLite lưu trữ chuỗi thời gian. \\
+		\addlinespace
+		Tuần 4 & Lập trình Firmware \& PWM & Lập trình FreeRTOS đọc cảm biến SHT30 (I2C) và cảm biến mực nước; hiện thực giải thuật PWM điều khiển máy bơm; tích hợp cấp phát Wi-Fi qua BLE 30s đầu. \\
+		\addlinespace
+		Tuần 5 & Truyền thông MQTT \& Dự phòng 4G & Lập trình gửi bản tin JSON qua MQTT; cấu hình module SIM A7680C; phát triển cơ chế tự động chuyển mạch (Auto-failover) giữa Wi-Fi và mạng 4G. \\
+		\addlinespace
+		Tuần 6 & Web Dashboard \& Cảnh báo đa kênh & Xây dựng Frontend hiển thị biểu đồ nhiệt/ẩm thời gian thực; tích hợp bảng điều khiển từ xa; thiết lập cảnh báo qua Email SMTP, tin nhắn SMS và cuộc gọi qua SIM. \\
+		\addlinespace
+		Tuần 7 & Thử nghiệm tích hợp mô hình thực tế & Lắp đặt hệ thống vào buồng thử nghiệm mô phỏng ($0.5\text{ m}^3$); chạy thử nghiệm liên tục nhiều ngày, kiểm tra độ ổn định và các kịch bản ngập nước giả lập. \\
+		\addlinespace
+		Tuần 8 & Phân tích kết quả \& Tinh chỉnh & Đo đạc hiệu năng PWM so với ON/OFF, độ trễ truyền thông mạng; tinh chỉnh ngưỡng cảnh báo và tối ưu hóa hiệu năng hệ thống. \\
+		\addlinespace
+		Tuần 9 & Hoàn thiện Báo cáo \& Chuẩn bị Demo & Soạn thảo và hoàn thiện toàn bộ báo cáo đồ án môn học; chuẩn bị slide thuyết trình và sản phẩm phần cứng demo hoàn chỉnh. \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Kế hoạch và tiến độ thực hiện đề tài}
+	\label{tab:kehoach_thuchien}
+\end{table}

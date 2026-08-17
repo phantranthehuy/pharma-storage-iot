@@ -1,0 +1,660 @@
+% LTeX: language=vi-VN
+\chapter{THIẾT KẾ VÀ THI CÔNG PHẦN CỨNG}
+\label{chap:hardware}
+
+\section{Đặc tả sản phẩm (Requirements)}
+\subsection{Tên hệ thống (Product Name)}
+
+Hệ thống IoT giám sát nhiệt độ, độ ẩm và cảnh báo, chống ngập lụt tạm thời thời gian thực cho kho dược phẩm quy mô nhỏ.
+
+\subsection{Mục đích (Purpose)}
+
+Mục đích của hệ thống là cung cấp giải pháp giám sát tự động, toàn diện và liên tục 24/7 các điều kiện đã cài đặt trước (nhiệt độ $15^\circ\text{C} - 30^\circ\text{C}$, độ ẩm $\le 70\%$) trong kho dược phẩm quy mô nhỏ nhằm đáp ứng nghiêm ngặt tiêu chuẩn Thực hành tốt bảo quản thuốc (GSP), đồng thời chủ động phát hiện sớm và xử lý tức thời nguy cơ ngập lụt do triều cường hoặc mưa lớn. Thông qua việc tự động điều khiển máy bơm thoát nước bằng kỹ thuật PWM, kích hoạt hệ thống cảnh báo đa kênh độc lập (Web Dashboard thời gian thực, gửi Email SMTP, tin nhắn SMS và cuộc gọi thoại tự động qua module 4G LTE) và số hóa lưu trữ lịch sử trên đám mây AWS EC2, hệ thống giúp bảo vệ toàn vẹn chất lượng dược phẩm, ngăn ngừa sự cố chập cháy điện, giảm thiểu thiệt hại tài sản và hỗ trợ công tác kiểm toán chất lượng một cách minh bạch, chính xác.
+
+\subsection{Đầu vào và đầu ra (Inputs and Outputs)}
+
+Ở cấp độ đặc tả yêu cầu chức năng sản phẩm, các luồng tương tác đầu vào và đầu ra chính của hệ thống được tổng hợp trực quan trong Bảng \ref{tab:product_io_spec}.
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabularx}{\textwidth}{@{} X X @{}}
+		\toprule
+		\textbf{Đầu vào (Inputs)} & \textbf{Đầu ra (Outputs)} \\
+		\midrule
+		-~Thông số nhiệt độ và độ ẩm không khí môi trường trong kho dược phẩm (đo từ cảm biến SHT30). & -~Tín hiệu điều khiển công suất máy bơm nước 5V DC chống ngập tự động ($100\%$ khi có nước ngập, duy trì xả 5 phút sau khi nước rút). \\
+		\addlinespace
+		-~Tín hiệu logic phát hiện mực nước ngập tại sàn kho thuốc (đọc từ cảm biến phao từ). & -~Đèn LED chỉ thị trạng thái hoạt động trên bo mạch ESP32. \\
+		\addlinespace
+		-~Lệnh điều khiển bật/tắt hoặc điều chỉnh công suất máy bơm từ xa từ người quản lý (qua giao thức MQTT trên Web). & -~Gói tin dữ liệu nhiệt độ, độ ẩm (nhiệt độ, độ ẩm, mực nước) chuỗi thời gian (JSON) truyền lên máy chủ AWS EC2 qua Wi-Fi hoặc dự phòng 4G LTE. \\
+		\addlinespace
+		-~Tin nhắn SMS truy vấn trạng thái kho thuốc từ điện thoại quản lý (cú pháp \texttt{"check"}). & -~Email cảnh báo khẩn cấp gửi tự động qua giao thức SMTP khi nhiệt độ vượt $30^\circ\text{C}$ hoặc độ ẩm vượt $70\%$. \\
+		\addlinespace
+		-~Nguồn điện một chiều ($5\text{V}$ DC) duy trì hoạt động liên tục cho toàn bộ hệ thống. & -~Tin nhắn SMS cảnh báo sự cố vi phạm nhiệt độ, độ ẩm hoặc ngập lụt gửi tới số điện thoại người quản lý. \\
+		\addlinespace
+		& -~Cuộc gọi thoại tự động khẩn cấp (đổ chuông 15 giây) thông báo sự cố ngập lụt/quá nhiệt qua module SIM A7680C. \\
+		\addlinespace
+		& -~Tin nhắn SMS phản hồi tức thời giá trị nhiệt độ và độ ẩm khi nhận được lệnh SMS \texttt{"check"}. \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Đặc tả các thành phần đầu vào và đầu ra của hệ thống}
+	\label{tab:product_io_spec}
+\end{table}
+
+\subsection{Tình huống sử dụng (Use cases)}
+
+Dựa trên các yêu cầu đặc tả chức năng và cấu trúc phần mềm thực tế, các tình huống sử dụng (Use cases) chính của hệ thống được phân tích và mô tả chi tiết như sau:
+
+\subsubsection{UC-01: Giám sát nhiệt độ, độ ẩm, mực nước và truyền dữ liệu chuỗi thời gian định kỳ}
+\begin{itemize}
+    \item \textbf{Tác nhân (Actors):} Cảm biến SHT30, phao điện tử, Vi điều khiển ESP32, Broker MQTT trên AWS EC2, Web Dashboard.
+    \item \textbf{Điều kiện kích hoạt:} Chu kỳ định thời của tác vụ \texttt{send\_mqtt} (mỗi 10 giây).
+    \item \textbf{Luồng sự kiện chính:}
+    \begin{enumerate}
+        \item ESP32 đọc giá trị nhiệt độ và độ ẩm qua bus I2C từ cảm biến SHT30, đồng thời đọc mức nước từ chân GPIO14.
+        \item Hệ thống kiểm tra sức khỏe thiết bị (cường độ sóng Wi-Fi RSSI và dung lượng bộ nhớ RAM Heap còn trống).
+        \item Đóng gói dữ liệu thành chuỗi JSON chuẩn và publish lên Broker MQTT qua topic \texttt{v1/devices/me/telemetry}.
+        \item Máy chủ Backend nhận gói tin, lưu trữ vào cơ sở dữ liệu SQLite3 và đẩy qua WebSocket (Socket.IO) để cập nhật biểu đồ thời gian thực trên Web Dashboard.
+        \item Định kỳ mỗi 60 giây, thiết bị thực hiện thêm bản tin HTTP POST gửi dữ liệu lên Web API để đồng bộ.
+    \end{enumerate}
+    \item \textbf{Kết quả mong đợi:} Dữ liệu nhiệt độ, độ ẩm được cập nhật liên tục, mượt mà và lưu trữ chuỗi thời gian đầy đủ phục vụ thẩm định GSP.
+\end{itemize}
+
+\subsubsection{UC-02: Phát hiện ngập lụt, tự động bơm chống ngập và duy trì xả cặn}
+\begin{itemize}
+    \item \textbf{Tác nhân:} Cảm biến phao từ (GPIO14), Máy bơm chìm 5V DC (PWM GPIO26), Mạch MOSFET 2N7000, SIM A7680C, Người quản lý kho.
+    \item \textbf{Điều kiện kích hoạt:} Tác vụ \texttt{sensor} (quét mỗi giây) phát hiện chân GPIO14 ở mức logic 1 ($\text{Mực nước} \ge 1$).
+    \item \textbf{Luồng sự kiện chính:}
+    \begin{enumerate}
+        \item ESP32 tức thời kích hoạt xung PWM $100\%$ (\texttt{duty = 255}) mở MOSFET 2N7000 để chạy máy bơm nước hết công suất.
+        \item Publish bản tin khẩn cấp \texttt{WATER\_BREACH} lên Web Dashboard để hiển thị biểu tượng cảnh báo nguy hiểm màu đỏ.
+        \item Module SIM A7680C gửi tin nhắn SMS cảnh báo ngập lụt đến số điện thoại người trực ca, đồng thời tự động quay số cuộc gọi thoại khẩn cấp đổ chuông trong $15\text{ giây}$.
+        \item Đẩy thông điệp cảnh báo ngập vào \texttt{emailQueue} để gửi email khẩn cấp.
+        \item Khi nước rút ($\text{Mực nước} = 0$), hệ thống \textbf{không tắt bơm ngay} mà duy trì bơm hoạt động thêm đúng $300\text{ giây}$ ($5\text{ phút}$) nhằm bơm cạn toàn bộ lượng nước đọng ở đáy kho, sau đó mới ngắt bơm và gửi bản tin an toàn \texttt{WATER\_RESTORED}.
+    \end{enumerate}
+    \item \textbf{Kết quả mong đợi:} Nước ngập được thoát nhanh chóng, chống hiện tượng đóng ngắt bơm liên tục (chattering) và người quản lý nhận thông báo tức thời qua nhiều kênh.
+\end{itemize}
+
+\subsubsection{UC-03: Cảnh báo vi phạm ngưỡng nhiệt độ, độ ẩm GSP qua Email, SMS và cuộc gọi thoại}
+\begin{itemize}
+    \item \textbf{Tác nhân:} SHT30, ESP32, Máy chủ SMTP Gmail, SIM A7680C, Người quản lý.
+    \item \textbf{Điều kiện kích hoạt:} Nhiệt độ đo được $> 30^\circ\text{C}$ hoặc độ ẩm $> 70\%$.
+    \item \textbf{Luồng sự kiện chính:}
+    \begin{enumerate}
+        \item ESP32 phát hiện vi phạm ngưỡng an toàn và đính kèm cờ cảnh báo (\texttt{alert\_type: TEMP\_THRESHOLD} hoặc \texttt{HUM\_THRESHOLD}) vào gói tin MQTT.
+        \item Đẩy cấu trúc dữ liệu email cảnh báo vào hàng đợi \texttt{emailQueue}. Tác vụ \texttt{email\_task} ngầm thực hiện kết nối SMTP bảo mật (SSL Port 465) đến máy chủ Gmail để gửi thư cảnh báo.
+        \item Module SIM A7680C gửi tin nhắn SMS thông báo giá trị nhiệt độ/độ ẩm thực tế vượt ngưỡng.
+        \item Đối với sự cố nhiệt độ cao nguy hiểm, hệ thống kích hoạt thêm cuộc gọi thoại tự động đến người quản lý.
+        \item Kích hoạt cơ chế chống nghẽn cảnh báo (Anti-spam timer 15 phút): Chỉ gửi lại thông báo nếu tình trạng vượt ngưỡng vẫn tiếp tục kéo dài sau 15 phút.
+    \end{enumerate}
+    \item \textbf{Kết quả mong đợi:} Cán bộ phụ trách kho nhận được thông báo kịp thời để xử lý hệ thống điều hòa/hút ẩm, tránh nguy cơ biến chất dược phẩm.
+\end{itemize}
+
+\subsubsection{UC-04: Tự động chuyển mạng dự phòng (4G LTE Fallback) khi mất kết nối Wi-Fi}
+\begin{itemize}
+    \item \textbf{Tác nhân:} ESP32, Router Wi-Fi kho thuốc, Module SIM A7680C 4G LTE, Broker MQTT.
+    \item \textbf{Điều kiện kích hoạt:} Wi-Fi bị ngắt kết nối hoặc việc gửi MQTT qua Wi-Fi thất bại liên tiếp 3 lần.
+    \item \textbf{Luồng sự kiện chính:}
+    \begin{enumerate}
+        \item ESP32 tự động ngắt client Wi-Fi MQTT và chuyển sang chế độ dự phòng \texttt{4G-SIM Fallback Mode}.
+        \item ESP32 điều khiển SIM A7680C qua tập lệnh AT để kích hoạt dữ liệu di động LTE (\texttt{AT+CGATT=1}, \texttt{AT+NETOPEN}) và kết nối TCP trực tiếp tới Broker MQTT trên AWS EC2.
+        \item Dữ liệu telemetry và các cảnh báo khẩn cấp tiếp tục được đẩy lên máy chủ đám mây thông qua đường truyền sóng di động 4G.
+        \item Định kỳ mỗi 30 giây, một tiến trình chạy nền thử kết nối lại với mạng Wi-Fi. Khi Wi-Fi được khôi phục, hệ thống tự động ngắt kết nối 4G và chuyển luồng truyền thông trở lại mạng Wi-Fi.
+    \end{enumerate}
+    \item \textbf{Kết quả mong đợi:} Hệ thống duy trì tính sẵn sàng cao, đảm bảo việc giám sát và cảnh báo không bao giờ bị gián đoạn ngay cả khi kho thuốc mất Internet cáp quang.
+\end{itemize}
+
+\subsubsection{UC-05: Điều khiển máy bơm nước thủ công từ xa qua Web Dashboard}
+\begin{itemize}
+    \item \textbf{Tác nhân:} Người quản trị, Trình duyệt Web, Broker MQTT, Khối phần cứng LEDC trên ESP32.
+    \item \textbf{Điều kiện kích hoạt:} Người quản trị thực hiện thao tác bật/tắt hoặc kéo thanh trượt điều chỉnh tốc độ bơm trên Dashboard.
+    \item \textbf{Luồng sự kiện chính:}
+    \begin{enumerate}
+        \item Web Dashboard gửi bản tin MQTT điều khiển đến topic \texttt{v1/devices/me/pump} với tham số công suất mong muốn ($0 - 255$).
+        \item ESP32 tiếp nhận sự kiện \texttt{MQTT\_EVENT\_DATA}, sử dụng thư viện \texttt{cJSON} để phân tích cú pháp lệnh.
+        \item Gọi hàm \texttt{pump\_pwm\_set\_duty()} để thay đổi chu kỳ nhiệm vụ PWM trên chân GPIO26, điều chỉnh trực tiếp lưu lượng bơm tương ứng.
+        \item ESP32 phản hồi trạng thái xác nhận (\texttt{cmd\_ack: OK}) lên máy chủ để cập nhật trạng thái hiển thị trên giao diện người dùng.
+    \end{enumerate}
+    \item \textbf{Kết quả mong đợi:} Người dùng có thể chủ động can thiệp vận hành máy bơm từ xa trong các tình huống thử nghiệm hoặc thoát nước chủ động.
+\end{itemize}
+
+\subsubsection{UC-06: Truy vấn nhanh thông số kho thuốc qua tin nhắn SMS ngoại tuyến}
+\begin{itemize}
+    \item \textbf{Tác nhân:} Người quản lý, Điện thoại cá nhân, Module SIM A7680C, Cảm biến SHT30.
+    \item \textbf{Điều kiện kích hoạt:} Người quản lý gửi tin nhắn SMS có nội dung \texttt{"check"} (không phân biệt chữ hoa/thường) đến số điện thoại gắn trên module SIM của thiết bị.
+    \item \textbf{Luồng sự kiện chính:}
+    \begin{enumerate}
+        \item Tác vụ \texttt{rx\_task} trên ESP32 liên tục lắng nghe cổng UART1 và bắt được chuỗi ký tự \texttt{+CMT} chứa nội dung tin nhắn.
+        \item Hàm callback \texttt{process\_mess()} kiểm tra từ khóa \texttt{"check"} và kích hoạt đọc tức thời dữ liệu nhiệt độ, độ ẩm từ SHT30.
+        \item ESP32 định dạng chuỗi tin nhắn phản hồi: \texttt{"temperature: XX.XX *C \textbackslash n humidity: YY.YY \%"}.
+        \item Module SIM A7680C tự động gửi tin nhắn SMS phản hồi ngược lại số điện thoại của người quản lý.
+    \end{enumerate}
+    \item \textbf{Kết quả mong đợi:} Người quản lý có thể kiểm tra nhanh tình trạng nhiệt độ, độ ẩm của kho thuốc từ bất kỳ đâu chỉ bằng điện thoại thông thường mà không cần có kết nối mạng Internet hay đăng nhập vào website.
+\end{itemize}
+
+\subsubsection{Bảng tổng hợp các tình huống sử dụng của hệ thống}
+
+Bảng \ref{tab:system_use_cases} tóm tắt các tình huống sử dụng cốt lõi, tác nhân liên quan và kết quả tương ứng trong hệ thống:
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabularx}{\textwidth}{@{} l p{3.6cm} p{3.2cm} X @{}}
+		\toprule
+		\textbf{Mã UC} & \textbf{Tên tình huống} & \textbf{Tác nhân chính} & \textbf{Kết quả đạt được} \\
+		\midrule
+		\textbf{UC-01} & Giám sát nhiệt độ, độ ẩm chuỗi thời gian định kỳ & SHT30, ESP32, AWS EC2, Web & Dữ liệu nhiệt độ/độ ẩm cập nhật mỗi 10s lên Web và lưu trữ an toàn vào SQLite3. \\
+		\addlinespace
+		\textbf{UC-02} & Bơm chống ngập tự động \& Cooldown 5 phút & Phao từ (IO14), Bơm (IO26), SIM 4G & Bơm chạy 100\% PWM ngay khi có nước, duy trì xả thêm 5 phút khi nước rút; gửi SMS, gọi thoại và Email cảnh báo. \\
+		\addlinespace
+		\textbf{UC-03} & Cảnh báo vi phạm ngưỡng GSP đa kênh & SHT30, ESP32, Gmail SMTP, SIM 4G & Gửi Email SMTP, tin nhắn SMS và cuộc gọi thoại tự động khi $T > 30^\circ\text{C}$ hoặc $H > 70\%$ (kèm cơ chế chống spam 15 phút). \\
+		\addlinespace
+		\textbf{UC-04} & Chuyển mạng dự phòng 4G LTE tự động & ESP32, Wi-Fi, SIM A7680C LTE & Tự chuyển sang gửi MQTT bằng 4G SIM khi mất Wi-Fi và tự phục hồi về Wi-Fi khi có sóng trở lại. \\
+		\addlinespace
+		\textbf{UC-05} & Điều khiển máy bơm từ xa qua Web & Người quản lý, Web Dashboard, ESP32 & Điều chỉnh bật/tắt hoặc công suất bơm PWM linh hoạt từ giao diện Web thông qua MQTT. \\
+		\addlinespace
+		\textbf{UC-06} & Tra cứu thông số kho bằng SMS ngoại tuyến & Người quản lý, SIM A7680C, ESP32 & Gửi SMS \texttt{"check"} để nhận tin nhắn phản hồi nhiệt độ và độ ẩm tức thời mà không cần Internet. \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Bảng tổng hợp các tình huống sử dụng (Use cases) của hệ thống}
+	\label{tab:system_use_cases}
+\end{table}
+
+\subsection{Chức năng (Functions)}
+
+Trên cơ sở đặc tả yêu cầu và các tình huống sử dụng thực tế, kiến trúc chức năng tổng thể của hệ thống được phân rã thành các khối đối tượng và luồng tương tác logic như minh họa trong Hình \ref{fig:functional_block_diagram}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.95\textwidth]{images/Chuc_nang.png}
+	\caption{Sơ đồ khối chức năng và các luồng tương tác giữa các đối tượng trong hệ thống}
+	\label{fig:functional_block_diagram}
+\end{figure}
+
+Hệ thống được tổ chức thành 6 nhóm chức năng chính:
+\begin{enumerate}
+	\item \textbf{Thu thập và xử lý tín hiệu tại biên:} Đọc định kỳ nhiệt độ, độ ẩm từ cảm biến SHT30 (I2C), giám sát trạng thái ngập lụt tức thời từ cảm biến phao từ (GPIO) và theo dõi thông số sức khỏe hệ thống (RSSI, dung lượng RAM).
+	\item \textbf{Điều khiển chống ngập tự động:} Kích hoạt máy bơm chìm 5V DC qua mạch MOSFET ở mức công suất tối đa $100\%$ PWM khi ngập nước, tích hợp cơ chế duy trì xả cặn 5 phút sau khi nước rút để loại bỏ hoàn toàn nước tù đọng.
+	\item \textbf{Truyền thông mạng kép và dự phòng chuyển mạch:} Ưu tiên gửi dữ liệu chuỗi thời gian lên đám mây AWS EC2 qua Wi-Fi MQTT; tự động chuyển sang chế độ 4G LTE qua SIM A7680C khi mất kết nối mạng và tự phục hồi khi có Wi-Fi trở lại.
+	\item \textbf{Cảnh báo khẩn cấp đa tầng:} Tự động phát cảnh báo đa kênh độc lập gồm gửi Email SMTP (SSL), gửi tin nhắn SMS và thực hiện cuộc gọi thoại khẩn cấp đổ chuông 15 giây khi xảy ra sự cố ngập lụt hoặc vượt ngưỡng an toàn GSP.
+	\item \textbf{Tương tác từ xa và tra cứu ngoại tuyến:} Cho phép người quản trị điều khiển bật/tắt hoặc điều chỉnh công suất máy bơm từ xa trên Web Dashboard, đồng thời hỗ trợ tra cứu nhanh thông số kho qua cú pháp SMS \texttt{"check"}.
+	\item \textbf{Lưu trữ và trực quan hóa dữ liệu:} Tiếp nhận và lưu trữ toàn bộ dữ liệu vào cơ sở dữ liệu SQLite3, hiển thị biểu đồ thời gian thực trên Web Dashboard và hỗ trợ trích xuất báo cáo lịch sử phục vụ kiểm định chất lượng GSP.
+\end{enumerate}
+
+\subsection{Hiệu suất (Performance)}
+
+Để đảm bảo chất lượng dịch vụ và độ tin cậy trong môi trường bảo quản dược phẩm theo chuẩn GSP, các chỉ tiêu hiệu suất vận hành cốt lõi của hệ thống được đặc tả định lượng như trong Bảng \ref{tab:system_performance_spec}.
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabularx}{\textwidth}{@{} l p{4.2cm} X @{}}
+		\toprule
+		\textbf{Chỉ tiêu} & \textbf{Thông số kỹ thuật} & \textbf{Ý nghĩa} \\
+		\midrule
+		\textbf{Độ chính xác nhiệt độ} & $\pm 0.3^\circ\text{C}$ (dải $-10^\circ\text{C} \to 65^\circ\text{C}$) & Đạt chuẩn kiểm định GSP cho cả kho mát và kho lạnh. \\
+		\addlinespace
+		\textbf{Độ chính xác độ ẩm} & $\pm 2.0\%\text{ RH}$ (dải $10\% \to 90\%$) & Giám sát chặt chẽ độ ẩm không khí, chống ẩm mốc thuốc. \\
+		\addlinespace
+		\textbf{Tần suất thu thập dữ liệu} & $10\text{ giây / lần}$ & Cập nhật liên tục diễn biến nhiệt độ, độ ẩm thời gian thực. \\
+		\addlinespace
+		\textbf{Thời gian đáp ứng chống ngập} & $< 1.0\text{ giây}$ & Tự động bật máy bơm ngay khi phao từ chạm nước ngập. \\
+		\addlinespace
+		\textbf{Thời gian phát cuộc gọi \& SMS} & $5 - 10\text{ giây}$ qua sóng 4G LTE & Đánh thức người trực ca tức thời khi xảy ra sự cố khẩn cấp. \\
+		\addlinespace
+		\textbf{Độ trễ cập nhật Web Dashboard} & $< 50\text{ms}$ (qua WebSocket) & Dữ liệu hiển thị mượt mà trên trình duyệt không độ trễ. \\
+		\addlinespace
+		\textbf{Thời gian chuyển mạng dự phòng} & $< 30\text{ giây}$ (Wi-Fi $\to$ 4G LTE) & Duy trì giám sát 24/7 không gián đoạn khi mất Internet cáp quang. \\
+		\addlinespace
+		\textbf{Thời gian duy trì xả cặn an toàn} & $300\text{ giây}$ ($5\text{ phút}$) & Hút kiệt nước tù đọng sàn kho và bảo vệ tuổi thọ động cơ bơm. \\
+		\addlinespace
+		\textbf{Thời gian trích xuất báo cáo} & $< 100\text{ms}$ / $100.000$ bản ghi & Tải file Excel/CSV kiểm toán GSP nhanh chóng, không bị treo máy. \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Bảng đặc tả các chỉ tiêu hiệu suất vận hành của hệ thống}
+	\label{tab:system_performance_spec}
+\end{table}
+
+\subsection{Nguồn cung cấp (Power)}
+
+Hệ thống được thiết kế để vận hành liên tục 24/7 từ nguồn điện lưới dân dụng thông qua bộ đổi nguồn chuẩn công nghiệp, với cấu trúc phân phối và chuyển đổi điện áp được minh họa trong Hình \ref{fig:power_distribution_diagram}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.85\textwidth]{images/nguon.png}
+	\caption{Sơ đồ khối phân phối và chuyển đổi nguồn cung cấp cho hệ thống}
+	\label{fig:power_distribution_diagram}
+\end{figure}
+
+Đặc tả các đường nguồn và mức tiêu thụ năng lượng của hệ thống như sau:
+\begin{itemize}
+	\item \textbf{Nguồn cấp chính đầu vào (Input Supply):} Nguồn pin 4.2V đi qua mạch tăng áp.
+	\item \textbf{Đường nguồn $5\text{V}$ DC (Khối công suất và viễn thông):} Cấp trực tiếp cho máy bơm nước chìm 5V DC (dòng tải định mức $\approx 300 - 500\text{mA}$ khi kích mở $100\%$ PWM) và Module ESP32x.
+	\item \textbf{Đường nguồn $3.3\text{V}$ DC (Khối xử lý và cảm biến):} vì các cảm biến tiêu thụ dòng ít nên sử dụng trực tiếp từ các cổng của module ESP32 (3.3V DC, dòng tải $\approx 50 - 100\text{mA}$).
+\end{itemize}
+
+\subsection{Kích thước và trọng lượng (Physical size and weight)}
+
+Thiết bị trung tâm được thiết kế theo hướng tối ưu hóa không gian lắp đặt, nhỏ gọn, dễ dàng bố trí cố định trên vách tường hoặc trong tủ điều khiển của kho dược phẩm:
+
+\begin{itemize}
+	\item \textbf{Kích thước bo mạch phần cứng (PCB/Prototype):} Toàn bộ các khối mạch gồm vi điều khiển ESP32, module SIM A7680C, khối mạch kích MOSFET 2N7000 kết hợp diode Schottky 1N5822 và các cọc đấu dây (terminal) được bố trí gọn gàng trên diện tích bo mạch ước tính khoảng $10\text{ cm} \times 10\text{ cm}$ ($100\text{ mm} \times 100\text{ mm}$), với chiều cao tổng thể $\approx 3.0\text{ cm}$ ($30\text{ mm}$ tính đến đỉnh linh kiện cao nhất).
+	\item \textbf{Vỏ hộp bảo vệ in 3D (3D-Printed Enclosure):} Thiết bị được đặt bên trong vỏ hộp bảo vệ chuyên dụng gia công bằng công nghệ in 3D (sử dụng vật liệu nhựa PLA/PETG cách điện, chống va đập tốt). Kích thước bao ngoài của hộp ước tính khoảng $11.5\text{ cm} \times 11.5\text{ cm} \times 4.0\text{ cm}$, được thiết kế sẵn các khe thông gió tản nhiệt, lỗ luồn dây cảm biến phao từ, dây cấp nguồn và vị trí gắn ăng-ten ngoài cho sóng 4G LTE.
+	\item \textbf{Trọng lượng thiết bị (Weight):} Tổng trọng lượng toàn bộ thiết bị trung tâm (bao gồm cả bo mạch điện tử và vỏ hộp in 3D) chỉ khoảng $200 - 250\text{ g}$, giúp việc lắp đặt lên tường kho thuốc bằng vít nở hoặc băng dính chuyên dụng diễn ra thuận tiện và chắc chắn.
+\end{itemize}
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabularx}{\textwidth}{@{} l p{4.5cm} X @{}}
+		\toprule
+		\textbf{Thành phần} & \textbf{Quy cách / Kích thước ước tính} & \textbf{Vật liệu / Ghi chú bố trí} \\
+		\midrule
+		\textbf{Bo mạch điện tử} & $10\text{ cm} \times 10\text{ cm} \times 3\text{ cm}$ & Bo mạch 2 lớp, cọc nối domino tiện lợi. \\
+		\addlinespace
+		\textbf{Vỏ hộp bảo vệ} & $11.5\text{ cm} \times 11.5\text{ cm} \times 4\text{ cm}$ & Nhựa PLA/PETG in 3D, có rãnh tản nhiệt. \\
+		\addlinespace
+		\textbf{Trọng lượng bo mạch} & $\approx 130\text{ g}$ & Bao gồm ESP32, SIM A7680C, linh kiện phụ. \\
+		\addlinespace
+		\textbf{Trọng lượng vỏ hộp} & $\approx 90\text{ g}$ & Thiết kế nắp gài kết hợp vít bắt cố định. \\
+		\addlinespace
+		\textbf{Tổng trọng lượng} & $\approx 220\text{ g} \pm 20\text{ g}$ & Nhẹ, dễ treo cố định trên tường kho thuốc. \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Đặc tả kích thước và trọng lượng của khối thiết bị phần cứng}
+	\label{tab:physical_specs}
+\end{table}
+
+\subsection{Lắp đặt (Installation)}
+
+Quy trình lắp đặt hệ thống được chuẩn hóa nhằm đảm bảo tính thẩm mỹ, độ bền cơ điện và sự chính xác tối đa trong công tác đo lường nhiệt độ, độ ẩm theo khuyến cáo của tiêu chuẩn GSP:
+
+\subsubsection{1. Nguyên tắc bố trí không gian và vị trí các thành phần}
+\begin{itemize}
+	\item \textbf{Hộp điều khiển trung tâm (Master Controller Unit):} Lắp đặt cố định trên vách tường hoặc khung cột của kho thuốc ở cao độ an toàn từ $1.2\text{ m} - 1.5\text{ m}$ so với mặt sàn. Vị trí này vừa nằm ngoài tầm ảnh hưởng của mực nước ngập cục bộ, vừa thuận tiện cho nhân viên trực ca quan sát các đèn LED chỉ thị trạng thái.
+	\item \textbf{Cảm biến nhiệt độ-độ ẩm SHT30:} Được bố trí tại khu vực lưu thông không khí đại diện của kho thuốc (cách mặt sàn $1.0\text{ m} - 1.5\text{ m}$), tránh lắp đặt trực tiếp ngay trước luồng gió thổi của máy điều hòa nhiệt độ, cách xa nguồn nhiệt và cửa sổ để không làm sai lệch số đo độ ẩm/nhiệt độ.
+	\item \textbf{Cảm biến mực nước (Phao từ):} Gắn thẳng đứng sát sàn kho thuốc tại các vị trí có địa hình trũng nhất, chân tường hoặc gần khu vực cửa ra vào kho (nơi nước dễ tràn vào đầu tiên), với cao độ tiếp điểm kích hoạt cách mặt sàn $\approx 5\text{ mm} - 10\text{ mm}$.
+	\item \textbf{Máy bơm nước chìm 5V DC:} Đặt ngập tại đáy rãnh thu nước hoặc hố gom nước tạm thời của kho, kết nối cùng đường ống mềm dẫn dòng nước thoát trực tiếp ra ngoài hệ thống cống thoát nước chung.
+\end{itemize}
+
+\subsubsection{2. Quy trình 4 bước lắp đặt và kiểm thử vận hành}
+\begin{enumerate}
+	\item \textbf{Bước 1 - Khảo sát và định vị:} Xác định sơ đồ bố trí các điểm đặt hộp điều khiển, vị trí cảm biến SHT30, phao từ và đường xả của máy bơm thoát nước.
+	\item \textbf{Bước 2 - Lắp ráp cơ khí:} Bắt vít cố định vỏ hộp in 3D của bộ điều khiển lên tường; cố định giá đỡ cảm biến phao từ sát sàn và đặt máy bơm vào vị trí hố thu nước.
+	\item \textbf{Bước 3 - Đấu nối dây tín hiệu và nguồn điện:}
+	\begin{itemize}
+		\item Kết nối cáp tín hiệu 4 lõi bus I2C từ cảm biến SHT30 về cọc domino SDA, SCL, GND, 3.3V trên bo mạch.
+		\item Đấu nối 2 dây của cảm biến phao từ vào cọc chân GPIO14 và chân mass (GND).
+		\item Đấu nối dây cấp nguồn máy bơm vào cổng ngõ ra của transistor MOSFET 2N7000 ($5\text{V}$ và chân Drain).
+		\item Lắp thẻ SIM viễn thông 4G (đã kích hoạt gói cước data và dịch vụ thoại/SMS) vào khay module SIM A7680C.
+		\item Gắn pin vào, nếu sử dụng liên tục trong thời gian dài, cắm jack nguồn Adapter $5\text{V}/2\text{A}$ DC vào cổng cấp nguồn của hệ thống.
+	\end{itemize}
+	\item \textbf{Bước 4 - Nghiệm thu và kiểm thử chức năng (Commissioning):}
+	\begin{itemize}
+		\item Bật nguồn, kiểm tra đèn LED chỉ thị trên ESP32 sáng xanh báo hiệu khởi động thành công.
+		\item Kiểm tra kết nối mạng Wi-Fi và quan sát dữ liệu nhiệt độ, độ ẩm được cập nhật theo chu kỳ $10\text{s}$ lên Web Dashboard.
+		\item Dùng tay nhấc phao từ lên mức 1 để mô phỏng ngập nước: kiểm tra máy bơm lập tức quay $100\%$ công suất, bảng điều khiển Web nhấp nháy báo động đỏ, điện thoại người quản trị nhận được tin nhắn SMS cảnh báo và cuộc gọi tự động đổ chuông $15\text{ giây}$.
+		\item Hạ phao từ về mức 0: kiểm tra máy bơm duy trì chạy tiếp $5\text{ phút}$ ($300\text{ giây}$) rồi tự động ngắt an toàn.
+	\end{itemize}
+\end{enumerate}
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabularx}{\textwidth}{@{} l p{4.5cm} X @{}}
+		\toprule
+		\textbf{Bước thực hiện} & \textbf{Hạng mục công việc} & \textbf{Tiêu chuẩn nghiệm thu} \\
+		\midrule
+		\textbf{1. Định vị} & Xác định cao độ hộp trung tâm và phao & Hộp cách sàn $1.2 - 1.5\text{ m}$; phao cách sàn $5 - 10\text{ mm}$. \\
+		\addlinespace
+		\textbf{2. Cơ khí} & Gắn hộp in 3D và bố trí bơm xả & Hộp chắc chắn, ống xả thông thoáng không bị gập. \\
+		\addlinespace
+		\textbf{3. Đấu nối} & Nối cọc domino I2C, GPIO, SIM, nguồn & Dây nối đúng cực tính, tiếp xúc tốt, không chập mạch. \\
+		\addlinespace
+		\textbf{4. Kiểm thử} & Test truyền Wi-Fi, 4G, SMS, gọi điện, bơm & Bơm chạy $100\%$ khi có nước, trễ cảnh báo $< 10\text{s}$, Web mượt mà. \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Bảng tóm tắt quy trình và tiêu chuẩn nghiệm thu lắp đặt hệ thống}
+	\label{tab:installation_workflow}
+\end{table}
+
+\section{Thiết kế phần cứng}
+
+\subsection{Các khối trong thiết kế}
+
+Sơ đồ khối phần cứng tổng quát của hệ thống được thể hiện trong Hình \ref{fig:hardware_block_diagram}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.35\textwidth]{images/so_do_khoi.png}
+	\caption{Sơ đồ khối phần cứng hệ thống}
+	\label{fig:hardware_block_diagram}
+\end{figure}
+
+Hệ thống phần cứng được cấu thành từ 5 khối chức năng chính:
+\begin{itemize}
+	\item \textbf{Khối xử lý trung tâm:} Vi điều khiển ESP32 chịu trách nhiệm đọc cảm biến, thực thi giải thuật điều phối, điều khiển xung PWM và quản lý truyền thông mạng.
+	\item \textbf{Khối cảm biến:} Gồm cảm biến SHT30 đo nhiệt độ, độ ẩm qua bus I2C và cảm biến phao từ phát hiện mực nước ngập qua chân GPIO.
+	\item \textbf{Khối cơ cấu chấp hành:} Mạch kích transistor MOSFET 2N7000 kết hợp diode Schottky 1N5822 điều khiển máy bơm chìm 5V DC và còi/đèn cảnh báo tại chỗ.
+	\item \textbf{Khối truyền thông di động:} Module SIM A7680C giao tiếp UART thực hiện gửi SMS, cuộc gọi khẩn cấp và kết nối 4G LTE dự phòng.
+	\item \textbf{Khối nguồn:} Chuyển đổi và phân phối nguồn điện một chiều $5\text{V}$ và $3.3\text{V}$ ổn định cho toàn mạch.
+\end{itemize}
+
+\subsection{Giao tiếp giữa các khối}
+
+Sơ đồ phân bổ chân kết nối và phương thức giao tiếp giữa vi điều khiển trung tâm ESP32 với các module ngoại vi được thể hiện trong Hình \ref{fig:esp32_pinout_interfacing}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.4\textwidth]{images/pin_out.png}
+	\caption{Sơ đồ phân bổ chân và giao tiếp giữa ESP32 với các khối phần cứng}
+	\label{fig:esp32_pinout_interfacing}
+\end{figure}
+
+Các chuẩn giao tiếp và phân bổ chân GPIO giữa ESP32 với các khối chức năng được tóm tắt trong Bảng \ref{tab:esp32_pinout_mapping}:
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabularx}{\textwidth}{@{} l l l X @{}}
+		\toprule
+		\textbf{Khối ngoại vi} & \textbf{Chân ESP32} & \textbf{Chuẩn giao tiếp} & \textbf{Chức năng / Mô tả kỹ thuật} \\
+		\midrule
+		\textbf{Cảm biến SHT30} & GPIO32 (SCL), GPIO33 (SDA) & I2C ($100\text{ kHz}$) & Đọc nhiệt độ và độ ẩm nhiệt độ, độ ẩm chu kỳ $10\text{s}$. \\
+		\addlinespace
+		\textbf{Cảm biến phao từ} & GPIO14 & Digital Input (Pull-up) & Phát hiện ngập nước tức thời (kích hoạt mức 1). \\
+		\addlinespace
+		\textbf{Mạch lái máy bơm} & GPIO26 & LEDC PWM ($5\text{ kHz}$) & Điều chế xung PWM 8-bit lái N-MOSFET 2N7000. \\
+		\addlinespace
+		\textbf{Module SIM A7680C} & GPIO16 (RX), GPIO17 (TX) & UART1 ($115200\text{ bps}$) & Truyền nhận tập lệnh AT gửi SMS, gọi thoại, 4G. \\
+		\addlinespace
+		& GPIO15 (PWRKEY) & Digital Output & Điều khiển kích xung bật nguồn module SIM. \\
+		\addlinespace
+		\textbf{Đèn LED chỉ thị} & GPIO2 & Digital Output & Báo hiệu trạng thái hoạt động của hệ thống. \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Bảng phân bổ chân GPIO và chuẩn giao tiếp giữa ESP32 với các khối chức năng}
+	\label{tab:esp32_pinout_mapping}
+\end{table}
+
+\subsection{Lựa chọn linh kiện}
+
+\subsubsection{Cảm biến nhiệt độ và độ ẩm SHT30}
+
+Hình \ref{fig:sensor_sht30} thể hiện hình ảnh thực tế của module cảm biến nhiệt độ và độ ẩm SHT30 được sử dụng trong hệ thống.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.4\textwidth]{images/sht30.jpg}
+	\caption{Module cảm biến nhiệt độ và độ ẩm SHT30}
+	\label{fig:sensor_sht30}
+\end{figure}
+
+\noindent \textbf{Lý do lựa chọn:} \\
+Cảm biến SHT30 sử dụng công nghệ CMOSens\textregistered{} độc quyền của hãng Sensirion (Thụy Sĩ) tích hợp hai phần tử cảm biến chuyên biệt trên cùng một vi mạch:
+\begin{itemize}
+	\item Phần tử đo nhiệt độ ứng dụng công nghệ bandgap silicon, mang lại độ chính xác cao $\pm 0.2^\circ\text{C}$ và độ ổn định lâu dài trong môi trường kho dược.
+	\item Phần tử đo độ ẩm hoạt động theo nguyên lý điện dung, sử dụng lớp màng polymer chuyên dụng có khả năng hấp thụ hơi nước làm biến thiên điện dung tương ứng, sau đó được số hóa thông qua bộ biến đổi tương tự - số (ADC) tích hợp bên trong.
+\end{itemize}
+
+Cảm biến SHT30 được tin cậy lựa chọn cho hệ thống nhờ vào độ chính xác cao, dải đo rộng ($-40^\circ\text{C} \to +125^\circ\text{C}$, $0 - 100\%\text{ RH}$), giao tiếp I2C đơn giản chỉ cần 2 dây tín hiệu, mức tiêu thụ năng lượng cực thấp và khả năng đo lường đồng thời cả hai thông số trong một linh kiện nhỏ gọn.
+
+\noindent \textbf{Thông số kỹ thuật:} \\
+Các thông số kỹ thuật tiêu chuẩn của cảm biến SHT30 được tổng hợp trong Bảng \ref{tab:sht30_specs}.
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabularx}{0.85\textwidth}{@{} X l @{}}
+		\toprule
+		\textbf{Đại lượng / Thông số} & \textbf{Giá trị kỹ thuật} \\
+		\midrule
+		Điện áp hoạt động & $2.4 - 5.5\text{ VDC}$ \\
+		\addlinespace
+		Phạm vi đo nhiệt độ & $-40^\circ\text{C} \to +125^\circ\text{C}$ \\
+		\addlinespace
+		Phạm vi đo độ ẩm & $0 - 100\%\text{ RH}$ \\
+		\addlinespace
+		Độ chính xác nhiệt độ & $\pm 0.2^\circ\text{C}$ \\
+		\addlinespace
+		Độ chính xác độ ẩm & $\pm 2.0\%\text{ RH}$ \\
+		\addlinespace
+		Giao thức truyền thông & I2C \\
+		\addlinespace
+		Địa chỉ I2C phần cứng & \texttt{0x44} (mặc định) hoặc \texttt{0x45} \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Bảng thông số kỹ thuật của cảm biến nhiệt độ và độ ẩm SHT30}
+	\label{tab:sht30_specs}
+\end{table}
+
+\noindent \textbf{Giao tiếp và kết nối phần cứng:} \\
+Cảm biến SHT30 được kết nối với vi điều khiển ESP32 thông qua 4 chân chức năng chính:
+\begin{itemize}
+	\item \textbf{VDD:} Chân cấp nguồn $3.3\text{V}$ DC (hoặc $5\text{V}$ DC).
+	\item \textbf{GND:} Chân nối đất (mass).
+	\item \textbf{SDA:} Đường dữ liệu nối tiếp I2C (kết nối chân GPIO33 của ESP32).
+	\item \textbf{SCL:} Đường xung nhịp nối tiếp I2C (kết nối chân GPIO32 của ESP32).
+\end{itemize}
+Địa chỉ I2C của cảm biến có thể được cấu hình linh hoạt là \texttt{0x44} hoặc \texttt{0x45} tùy thuộc vào trạng thái logic nối chân ADDR (mặc định kéo xuống GND để chọn địa chỉ \texttt{0x44}).
+
+\subsubsection{Cảm biến mực chất lỏng phao điện từ}
+
+Cảm biến phao điện từ được sử dụng để phát hiện mức chất lỏng trong các bồn chứa, bể gom hoặc trực tiếp tại sàn kho thuốc một cách đơn giản, tin cậy và hiệu quả. Thiết bị cung cấp tín hiệu đầu ra dạng logic ON/OFF (nhị phân), rất phù hợp cho các ứng dụng phát hiện ngập nước với độ bền cao và chi phí tối ưu.
+
+\noindent \textbf{Cấu tạo và nguyên lý hoạt động:} \\
+Cảm biến phao điện từ gồm phao nổi hình trụ chứa nam châm vĩnh cửu bên trong, ống trục dẫn hướng và một công tắc lưỡi gà (Reed switch) được đặt kín khí bên trong trục như minh họa trong Hình \ref{fig:float_sensor_group}. Khi mức chất lỏng dâng lên, phao nổi di chuyển tịnh tiến dọc theo trục và từ trường của nam châm sẽ tác động làm đóng tiếp điểm công tắc từ. Tín hiệu đầu ra dạng nhị phân (HIGH/LOW) được đọc trực tiếp và xử lý tức thời qua chân GPIO của vi điều khiển ESP32.
+
+\begin{figure}[H]
+	\centering
+	\begin{subfigure}[b]{0.48\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{images/cau_tao_phao.jpg}
+		\caption{Sơ đồ cấu tạo cảm biến phao từ}
+		\label{fig:float_structure}
+	\end{subfigure}
+	\hfill
+	\begin{subfigure}[b]{0.3\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{images/phao.jpg}
+		\caption{Hình ảnh thực tế cảm biến phao từ mini}
+		\label{fig:float_actual}
+	\end{subfigure}
+	\caption{Cấu tạo và hình ảnh thực tế của cảm biến mực chất lỏng phao điện từ mini}
+	\label{fig:float_sensor_group}
+\end{figure}
+
+\noindent \textbf{Lý do lựa chọn:} \\
+Cảm biến phao điện từ mini được lựa chọn nhờ vào các ưu điểm:
+\begin{itemize}
+	\item Kích thước nhỏ gọn ($24\text{ mm} \times 52\text{ mm}$), dễ dàng bố trí sát đáy sàn kho thuốc.
+	\item Vật liệu nhựa Polypropylene (PP) cao cấp, chống ăn mòn hóa học và chống ẩm mốc tốt.
+	\item Tuổi thọ cơ điện rất cao (lên đến $100\text{ triệu}$ lần đóng/ngắt tiếp điểm).
+	\item Tín hiệu ON/OFF đơn giản, dễ dàng tích hợp trực tiếp vào chân ngắt/quét của vi điều khiển mà không cần mạch khuếch đại hay ADC.
+\end{itemize}
+
+\noindent \textbf{Thông số kỹ thuật:} \\
+Các thông số kỹ thuật tiêu chuẩn của cảm biến mực chất lỏng phao điện từ được tổng hợp trong Bảng \ref{tab:float_sensor_specs}.
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabularx}{0.85\textwidth}{@{} X l @{}}
+		\toprule
+		\textbf{Đại lượng / Thông số} & \textbf{Giá trị kỹ thuật} \\
+		\midrule
+		Chất liệu thân vỏ & Nhựa PP (Polypropylene) \\
+		\addlinespace
+		Điện áp hoạt động tối đa & $100\text{ VDC}$ \\
+		\addlinespace
+		Dòng điện đóng ngắt tối đa & $300\text{ mA}$ \\
+		\addlinespace
+		Tuổi thọ đóng/ngắt & $\ge 100\text{ triệu lần}$ \\
+		\addlinespace
+		Kiểu tín hiệu ngõ ra & Logic 0/1 (Digital) \\
+		\addlinespace
+		Quy cách chân ren & Ren chuẩn $\text{M10}$ \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Bảng thông số kỹ thuật của cảm biến mực chất lỏng phao điện từ}
+	\label{tab:float_sensor_specs}
+\end{table}
+
+\subsubsection{Kit Wifi Bluetooth ESP32 4G LTE CAT 1}
+
+Kit Wifi Bluetooth ESP32 4G LTE CAT 1 là giải pháp phát triển IoT tích hợp hoàn chỉnh, kết hợp sức mạnh xử lý của vi điều khiển ESP32 với khả năng kết nối mạng di động 4G LTE CAT 1 thông qua module A7680C/A7683C. Thiết bị được thiết kế để thay thế các giải pháp 2G/3G lỗi thời, cung cấp kết nối Internet tốc độ cao và ổn định cho các ứng dụng IoT hiện đại. Với kích thước nhỏ gọn và tích hợp đa dạng giao thức truyền thông (Wi-Fi, Bluetooth 4.2 LE, 4G LTE), kit đáp ứng trọn vẹn nhu cầu kết nối mạng kép dự phòng trong hệ thống giám sát kho dược phẩm.
+
+\begin{figure}[H]
+	\centering
+	\begin{subfigure}[b]{0.48\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{images/truoc_esp.png}
+		\caption{Mặt trước bo mạch Kit ESP32 4G LTE}
+		\label{fig:esp_front}
+	\end{subfigure}
+	\hfill
+	\begin{subfigure}[b]{0.48\textwidth}
+		\centering
+		\includegraphics[width=\textwidth]{images/sau_esp.png}
+		\caption{Mặt sau bo mạch Kit ESP32 4G LTE}
+		\label{fig:esp_back}
+	\end{subfigure}
+	\caption{Hình ảnh thực tế Kit Wifi Bluetooth ESP32 4G LTE CAT 1}
+	\label{fig:esp32_kit_actual}
+\end{figure}
+
+Bo mạch tích hợp module vi điều khiển ESP-WROOM-32E với $4\text{MB}$ SPI Flash, chip nạp tự động USB-UART CH340, cổng giao tiếp USB Type-C tiện dụng cùng hệ thống đầu nối anten Ipex (U.FL) kèm anten độ lợi $3\text{dBi}$. Nhờ hệ sinh thái phần mềm phong phú của ESP-IDF và FreeRTOS, thiết bị mang lại sự linh hoạt tối đa từ khâu thiết kế mẫu đến triển khai ứng dụng thực tế.
+
+\paragraph{1. Đặc điểm nổi bật của Kit phát triển:}
+\begin{itemize}
+	\item \textbf{Khả năng quản lý năng lượng thông minh:} Bo mạch hỗ trợ các chế độ tiết kiệm năng lượng đa cấp từ Active, Modem Sleep, Light Sleep đến Deep Sleep (tiêu thụ chỉ $10\mu\text{A}$), cho phép thiết bị vận hành lâu dài với pin. Module viễn thông A7680C hỗ trợ các chế độ tối ưu hóa mạng PSM (Power Saving Mode) và eDRX (Extended Discontinuous Reception).
+	\item \textbf{Đóng gói vật lý và chống nhiễu RF:} Module ESP-WROOM-32E được bọc kim loại chống nhiễu (Shielded), đảm bảo tính ổn định cao của tín hiệu cao tần trong môi trường công nghiệp. Bo mạch bố trí hàng chân cắm mở rộng header J9 cung cấp đầy đủ các đường GPIO, các đường nguồn $+5\text{V}$, $+3.3\text{V}$, GND và các tín hiệu điều khiển DTR, RTS.
+	\item \textbf{Các khối định thời và điều chế xung PWM chuyên dụng:} ESP32 tích hợp 4 bộ timer 64-bit đa chức năng, 8 kênh điều chế độ rộng xung LEDC PWM độ phân giải 16-bit và khối Motor Control PWM (MCPWM) phục vụ điều khiển chính xác công suất máy bơm nước; tích hợp thạch anh RTC $32\text{ kHz}$ cho các tác vụ thời gian thực.
+\end{itemize}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\textwidth]{images/botri_esp.jpg}
+	\caption{Sơ đồ bố trí linh kiện (Component Layout) của Kit Wifi Bluetooth ESP32 4G LTE CAT 1}
+	\label{fig:esp32_layout}
+\end{figure}
+
+\begin{itemize}
+	\item \textbf{Giao tiếp ngoại vi phong phú:} Cung cấp đầy đủ các chuẩn truyền thông công nghiệp: 3 cổng UART, 2 bus I2C, 4 kênh SPI, 18 ngõ vào ADC 12-bit, 2 ngõ ra DAC 8-bit và giao tiếp âm thanh số I2S. Module cellular bổ sung các ngõ tín hiệu âm thanh MIC\_P/MIC\_N và SPK\_P/SPK\_N hỗ trợ tính năng cuộc gọi thoại khẩn cấp (Voice Call).
+\end{itemize}
+
+\paragraph{2. Thông số kỹ thuật chi tiết:}
+Các thông số kỹ thuật định lượng của Kit ESP32 4G LTE CAT 1 được phân loại cụ thể theo từng khối chức năng chính như sau:
+
+\noindent \textbf{a) Khối vi điều khiển chính ESP32:}
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabularx}{0.85\textwidth}{@{} X l @{}}
+		\toprule
+		\textbf{Thông số kỹ thuật} & \textbf{Chi tiết} \\
+		\midrule
+		Module vi điều khiển & ESP-WROOM-32E \\
+		\addlinespace
+		Chipset xử lý & ESP32 dual-core Tensilica LX6 ($32\text{-bit}$) \\
+		\addlinespace
+		Tần số xung nhịp hoạt động & Lên đến $240\text{ MHz}$ \\
+		\addlinespace
+		Bộ nhớ chương trình (Flash) & $4\text{ MB}$ SPI Flash \\
+		\addlinespace
+		Bộ nhớ dữ liệu động (RAM) & $520\text{ KB}$ SRAM \\
+		\addlinespace
+		Kết nối Wi-Fi & Chuẩn $802.11\text{ b/g/n}$ ($2.4\text{ GHz}$) \\
+		\addlinespace
+		Kết nối Bluetooth & Bluetooth v4.2 BR/EDR \& BLE \\
+		\addlinespace
+		Điện áp hoạt động nội & $2.2\text{V} - 3.6\text{V}$ DC \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Thông số kỹ thuật của khối vi điều khiển ESP32}
+	\label{tab:esp32_microcontroller_specs}
+\end{table}
+
+\noindent \textbf{b) Khối module di động Cellular (4G LTE):}
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabularx}{0.85\textwidth}{@{} X l @{}}
+		\toprule
+		\textbf{Thông số kỹ thuật} & \textbf{Chi tiết} \\
+		\midrule
+		Chipset viễn thông & SIMCom A7680C / A7683C \\
+		\addlinespace
+		Công nghệ mạng di động & 4G LTE CAT 1 \\
+		\addlinespace
+		Tốc độ truyền dữ liệu & Downlink: $10\text{ Mbps}$ / Uplink: $5\text{ Mbps}$ \\
+		\addlinespace
+		Băng tần hỗ trợ & B1 / B3 / B5 / B8 / B20 / B28A \\
+		\addlinespace
+		Khe cắm thẻ SIM & Nano-SIM ($4\text{FF}$) với khay khóa Open Lock \\
+		\addlinespace
+		Điện áp hoạt động khối SIM & $3.4\text{V} - 4.2\text{V}$ DC \\
+		\addlinespace
+		Công suất tiêu thụ cực đại & $< 2\text{W}$ (khi truyền dữ liệu RF) \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Thông số kỹ thuật của module Cellular 4G LTE A7680C}
+	\label{tab:cellular_specs}
+\end{table}
+
+\noindent \textbf{c) Giao tiếp, kết nối và nguồn cấp:}
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabularx}{0.85\textwidth}{@{} X l @{}}
+		\toprule
+		\textbf{Thông số kỹ thuật} & \textbf{Chi tiết} \\
+		\midrule
+		Cổng nạp \& giao tiếp PC & Cổng USB Type-C tiện lợi \\
+		\addlinespace
+		Cầu chuyển đổi USB-UART & Chip CH340G tích hợp sẵn trên mạch \\
+		\addlinespace
+		Đầu nối anten cao tần & $2 \times$ Ipex (U.FL) cho Wi-Fi và 4G LTE \\
+		\addlinespace
+		Anten ngoài đi kèm & Anten đa băng tần độ lợi $3\text{dBi}$ \\
+		\addlinespace
+		Số chân GPIO mở rộng & 18 chân GPIO đa chức năng (Header J9) \\
+		\addlinespace
+		Giao tiếp phần cứng tích hợp & 3x UART, 2x I2C, 4x SPI, 18x ADC, 2x DAC \\
+		\addlinespace
+		Điện áp nguồn cấp vào bo mạch & $5\text{V}$ DC (qua cổng USB-C hoặc chân VIN) \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Thông số giao tiếp ngoại vi và nguồn cấp của bo mạch phát triển}
+	\label{tab:board_interfaces_specs}
+\end{table}
+
+\subsection{Sơ đồ nguyên lý khối quản lý nguồn}
+
+Để đảm bảo toàn bộ hệ thống IoT vận hành liên tục và ổn định 24/7 trong môi trường kho dược phẩm, khối quản lý nguồn đóng vai trò cực kỳ quan trọng. Yêu cầu kỹ thuật cốt lõi đặt ra là phải duy trì đường điện áp ổn định, triệt tiêu xung nhiễu cao tần và đặc biệt là không để xảy ra hiện tượng sụt áp đột ngột khi module viễn thông SIM A7680C phát xung công suất truyền dữ liệu 4G LTE (dòng đỉnh tức thời có thể đạt tới $2.0\text{A}$) hoặc khi động cơ máy bơm nước chìm 5V DC khởi động xả nước. Sơ đồ nguyên lý chi tiết của mạch quản lý nguồn được thể hiện trong Hình \ref{fig:schematic_power}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.62\textwidth]{images/Schematic_power.png}
+	\caption{Sơ đồ nguyên lý chi tiết mạch quản lý và phân phối nguồn (Schematic Power)}
+	\label{fig:schematic_power}
+\end{figure}
+
+Dựa trên sơ đồ nguyên lý trong Hình \ref{fig:schematic_power}, các tầng mạch chức năng được phân bổ và tính toán thiết kế như sau:
+\begin{enumerate}
+	\item \textbf{Tầng đầu vào và mạch tăng áp DC-DC:}
+	Nguồn năng lượng sơ cấp từ pin DC ($3.7\text{V} - 4.2\text{V}$) được đưa qua mạch biến đổi điện áp DC-DC tăng áp (Step-up Boost Converter) để tạo ra đường nguồn danh định $5\text{V}$ DC với hiệu suất chuyển đổi cao ($> 90\%$). Đường nguồn $5\text{V}$ này đóng vai trò là bus nguồn chính cung cấp cho máy bơm nước chìm và đầu vào của các bộ điều chỉnh điện áp kế tiếp.
+
+	\item \textbf{Tầng ổn áp tuyến tính LDO $3.3\text{V}$ DC cho khối xử lý và cảm biến:}
+	Sử dụng IC ổn áp tuyến tính điện áp rơi thấp (Low-Dropout Regulator - LDO) để chuyển đổi từ đường $5\text{V}$ xuống $3.3\text{V}$ DC với độ gợn sóng (ripple) cực thấp. Đường nguồn $3.3\text{V}$ này được cấp riêng biệt cho vi điều khiển ESP32 và cảm biến số SHT30 nhằm cách ly nhiễu đóng cắt công suất và duy trì độ chính xác cao nhất cho giao tiếp bus I2C.
+
+	\item \textbf{Mạng tụ bù trừ và lọc nhiễu dung lượng lớn (Decoupling \& Bulk Capacitors):}
+	Thiết kế bố trí mạng tụ song song kết hợp giữa tụ hóa dung lượng lớn ($100\mu\text{F} - 470\mu\text{F}$) và các tụ gốm cao tần ($100\text{nF}$) đặt sát ngay chân cấp nguồn của module SIM A7680C và ESP32. Mạng tụ này có chức năng tích trữ và phóng nạp năng lượng tức thời, triệt tiêu hiện tượng sụt áp ngoài ngưỡng cho phép (Brownout Reset), bảo đảm vi điều khiển không bị tái khởi động bất thường trong quá trình truyền phát dữ liệu di động 4G.
+
+	\item \textbf{Khối bảo vệ phân cực và chống dòng ngược:}
+	Tích hợp diode Schottky có độ sụt áp thuận thấp trên đường nguồn vào để bảo vệ chống cắm ngược cực nguồn pin, kết hợp cuộn cảm lọc nhiễu EMI giúp nâng cao độ tin cậy và tuổi thọ vận hành dài hạn cho toàn bộ hệ thống.
+\end{enumerate}
+
+
+
+

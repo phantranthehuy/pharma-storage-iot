@@ -1,0 +1,13 @@
+% LTeX: language=vi-VN
+%===============================================================
+% tomtat.tex — Tóm tắt báo cáo
+%===============================================================
+\chapter*{TÓM TẮT ĐỀ TÀI}
+
+Báo cáo này trình bày toàn diện quá trình nghiên cứu, thiết kế phần cứng và lập trình hệ thống nhúng IoT giám sát các điều kiện môi trường nhiệt độ, độ ẩm (nhiệt độ, độ ẩm) và cảnh báo, chống ngập lụt theo thời gian thực cho kho dược phẩm quy mô nhỏ.
+
+Hệ thống được xây dựng trên nền tảng vi điều khiển kép ESP32, thu thập tín hiệu liên tục từ các cảm biến đo nhiệt độ, độ ẩm và cảm biến mực nước. Dữ liệu được mã hóa chuẩn JSON và truyền tải qua giao thức MQTT lên máy chủ đám mây. Đồng thời, hệ thống tích hợp giải thuật điều chế độ rộng xung (PWM) để điều khiển công suất máy bơm chống ngập/hệ thống nhiệt độ, độ ẩm một cách linh hoạt, kết hợp cơ chế ngắt nguồn điện khẩn cấp và cảnh báo tự động đa kênh (Web Dashboard, SMS, Email, Call) nhằm đảm bảo tiêu chuẩn Thực hành tốt bảo quản thuốc (GSP).
+
+\vspace{1cm}
+
+\textbf{Từ khóa chính:} IoT, PWM Control, Máy bơm chống ngập, ESP32, MQTT Broker, Giám sát kho dược phẩm, GSP.

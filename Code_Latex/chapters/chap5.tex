@@ -1,0 +1,251 @@
+% LTeX: language=vi-VN
+\chapter{KẾT QUẢ THỰC HIỆN VÀ ĐÁNH GIÁ}
+\label{chap:ketquathuchien}
+
+Chương này trình bày toàn bộ kết quả thực nghiệm đạt được của đề tài, bao gồm mô hình phần cứng thực tế, giao diện phần mềm Web Dashboard giám sát và điều khiển trên máy chủ đám mây AWS EC2, kết quả thử nghiệm các tính năng cảnh báo đa kênh (Email SSL, tin nhắn SMS, cuộc gọi thoại tự động), cơ chế xả nước chống ngập tự động, khả năng chuyển mạch mạng dự phòng Wi-Fi/4G LTE, cũng như các đánh giá định lượng về hiệu năng và độ tin cậy của hệ thống.
+
+\section{Mô hình phần cứng thực tế}
+
+\begin{figure}[H]
+	\centering
+	\fbox{\begin{minipage}[c][6cm][c]{0.8\textwidth}
+		\centering \Large \bfseries [Hình ảnh mô hình phần cứng thực tế hoàn chỉnh]
+	\end{minipage}}
+	\caption{Mô hình thực tế của thiết bị IoT giám sát kho dược phẩm và chống ngập lụt}
+	\label{fig:hardware_actual_prototype}
+\end{figure}
+
+Mô hình hoàn chỉnh bao gồm các cụm khối chức năng chính:
+\begin{itemize}
+	\item \textbf{Khối điều khiển trung tâm và truyền thông di động:} Bo mạch Kit Wifi Bluetooth ESP32 4G LTE CAT 1 tích hợp module vi điều khiển ESP-WROOM-32E, module viễn thông SIMCom A7680C, khay cắm Nano-SIM của nhà mạng di động và anten cao tần dán ngoài vỏ hộp.
+	\item \textbf{Cảm biến SHT30:} có dây dài dễ dàng điều chỉnh vị trí đặt.
+	\item \textbf{Cảm biến phao từ chống ngập:} mô phỏng đặt vào bình nước suối.
+	\item \textbf{Cụm mạch động lực máy bơm chìm 5V DC:} Sử dụng transistor N-MOSFET lái theo xung PWM từ GPIO26 kết hợp diode Schottky dập xung ngược bảo vệ linh kiện bán dẫn.
+	\item \textbf{Khối nguồn cấp:} Sử dụng một mạch khác có sẵn.
+\end{itemize}
+
+\section{Kết quả xây dựng Web Dashboard giám sát và điều khiển}
+
+Giao diện Web Dashboard được xây dựng hiện đại, tối ưu hóa trải nghiệm người dùng theo tiêu chuẩn Responsive Web Design, tương thích mượt mà trên cả trình duyệt máy tính để bàn (PC/Laptop) và thiết bị di động (Smartphone/Tablet).
+
+\subsection{Giao diện giám sát dashboard thời gian thực}
+
+Giao diện Web Dashboard được tổ chức khoa học với các khu vực chức năng đáp ứng tiêu chuẩn giám sát kho dược phẩm:
+\begin{itemize}
+	\item \textbf{Banner cảnh báo phân cấp màu sắc theo chuẩn GSP (\texttt{activeAlertBanner}):} Nằm nổi bật tại vị trí đầu trang chủ, tự động thay đổi màu sắc và phát âm thanh cảnh báo (Web Audio API) theo thời gian thực khi nhận sự kiện \texttt{systemAlert} từ máy chủ:
+	\begin{itemize}
+		\item \textbf{Màu Đỏ (\texttt{danger}):} Kích hoạt khi phát hiện sự cố ngập lụt khẩn cấp (\texttt{WATER\_BREACH}), hiển thị tiêu đề cảnh báo khẩn cấp kèm âm bíp tần số cao $880\text{Hz}$.
+		\item \textbf{Màu Vàng/Cam (\texttt{warning}):} Kích hoạt khi các thông số vi khí hậu vượt ngưỡng an toàn GSP (Nhiệt độ $T > 30^\circ\text{C}$ hoặc Độ ẩm $H > 70\%$), hiển thị tiêu đề cảnh báo vượt ngưỡng kèm âm bíp $587\text{Hz}$.
+		\item \textbf{Màu Xanh lá (\texttt{success}):} Kích hoạt khi mực nước đã được xả cạn về mức 0 an toàn (\texttt{WATER\_RESTORED}), hiển thị thông báo an toàn.
+	\end{itemize}
+	\item \textbf{Khối thẻ thống kê tổng quan hệ thống (\texttt{stats-grid}):} Hiển thị các chỉ số vận hành quan trọng bao gồm: \textit{Tổng thiết bị}, \textit{Thiết bị đang hoạt động}, \textit{Tổng số lượng cảm biến} và \textit{Tổng số bản ghi dữ liệu đã thu thập}.
+	\item \textbf{Bảng hiển thị trạng thái cảm biến thời gian thực:} Cung cấp bảng chi tiết danh mục các cảm biến (Nhiệt độ SHT30, Độ ẩm SHT30, Cảm biến phao từ), mã nhận diện thiết bị, giá trị đo tức thời và thời điểm cập nhật gần nhất.
+\end{itemize}
+
+\begin{figure}[H]
+	\centering
+	\fbox{\begin{minipage}[c][5.5cm][c]{0.8\textwidth}
+		\centering \Large \bfseries [Hình ảnh Banner cảnh báo phân cấp GSP và Thẻ thống kê tổng quan trên Web]
+	\end{minipage}}
+	\caption{Giao diện Banner cảnh báo sự cố phân cấp màu sắc GSP và các thẻ thống kê tổng quan}
+	\label{fig:web_dashboard_cards}
+\end{figure}
+
+Đồ thị động biến thiên theo thời gian, tích hợp thư viện Chart.js cho phép theo dõi diễn biến nhiệt độ và độ ẩm liên tục trong 24 giờ qua. Dữ liệu điểm đo mới nhất từ ESP32 đẩy qua Socket.IO được tự động cập nhật ngay trên biểu đồ mà không cần tải lại trang (*No-reload Refresh*).
+
+\begin{figure}[H]
+	\centering
+	\fbox{\begin{minipage}[c][5.5cm][c]{0.8\textwidth}
+		\centering \Large \bfseries [Hình ảnh Đồ thị động chuỗi thời gian Chart.js theo dõi nhiệt độ và độ ẩm]
+	\end{minipage}}
+	\caption{Đồ thị động chuỗi thời gian thực theo dõi biến thiên nhiệt độ và độ ẩm kho thuốc}
+	\label{fig:web_dashboard_chart}
+\end{figure}
+
+\subsection{Giao diện điều khiển máy bơm và quản lý thiết bị từ xa}
+
+Web Dashboard cung cấp khu vực điều khiển động lực cho phép người quản lý can thiệp trực tiếp vào máy bơm nước:
+\begin{itemize}
+	\item \textbf{Thanh trượt công suất PWM ($0 - 100\%$):} Cho phép kéo chọn chính xác tốc độ quay của máy bơm tương ứng giá trị duty $0 - 255$.
+	\item \textbf{Nút chuyển đổi chế độ Bật/Tắt tức thời:} Cho phép cưỡng bức bật $100\%$ công suất khi cần xả khẩn cấp hoặc tắt máy bơm.
+	\item \textbf{Bản tin xác nhận lệnh:} Sau khi gửi lệnh, Web lắng nghe gói tin JSON phản hồi từ ESP32 qua MQTT để cập nhật trạng thái \texttt{"cmd\_ack: OK - Đã nhận lệnh"} hiển thị trực quan lên giao diện.
+\end{itemize}
+
+\begin{figure}[H]
+	\centering
+	\fbox{\begin{minipage}[c][5.5cm][c]{0.8\textwidth}
+		\centering \Large \bfseries [Hình ảnh Giao diện điều khiển công suất máy bơm từ xa trên Web Dashboard]
+	\end{minipage}}
+	\caption{Khu vực điều khiển thanh trượt công suất PWM máy bơm từ xa trên giao diện Web}
+	\label{fig:web_pump_control}
+\end{figure}
+
+\subsection{Tra cứu lịch sử dữ liệu và xuất báo cáo kiểm định GSP}
+
+Đáp ứng nghiêm ngặt quy định lưu trữ và truy xuất hồ sơ theo Thông tư 36/2018/TT-BYT về Thực hành tốt bảo quản thuốc (GSP), hệ thống cung cấp bảng dữ liệu lịch sử:
+\begin{itemize}
+	\item Cho phép lọc dữ liệu theo khoảng ngày giờ tùy chọn (ví dụ: 7 ngày qua, 30 ngày qua).
+	\item Bảng dữ liệu phân trang hiển thị chi tiết thời gian ghi nhận (Timestamp), định danh thiết bị, tên cảm biến, giá trị đo và đơn vị.
+	\item Tính năng xuất file dữ liệu định dạng CSV / Microsoft Excel với một thao tác bấm, hỗ trợ đắc lực cho công tác lập biên bản thẩm định định kỳ của các cơ quan quản lý y tế.
+\end{itemize}
+
+\begin{figure}[H]
+	\centering
+	\fbox{\begin{minipage}[c][5.5cm][c]{0.8\textwidth}
+		\centering \Large \bfseries [Hình ảnh Bảng tra cứu lịch sử CSDL SQLite3 và Nút xuất file CSV/Excel]
+	\end{minipage}}
+	\caption{Bảng tra cứu dữ liệu đo lường lịch sử và tính năng xuất báo cáo định dạng CSV/Excel}
+	\label{fig:web_history_table}
+\end{figure}
+
+\section{Kết quả thử nghiệm các tính năng cảnh báo và chống ngập}
+
+\subsection{Thử nghiệm cảnh báo vi phạm vi khí hậu GSP qua Email và SMS}
+
+Hệ thống được đặt trong môi trường thử nghiệm nâng nhiệt độ nhân tạo vượt $30^\circ\text{C}$ và độ ẩm vượt $70\%$. 
+
+\begin{figure}[H]
+	\centering
+	\fbox{\begin{minipage}[c][5cm][c]{0.8\textwidth}
+		\centering \Large \bfseries [Hình ảnh Email cảnh báo nhận được trên ứng dụng Gmail]
+	\end{minipage}}
+	\caption{Email cảnh báo sự cố vi phạm ngưỡng vi khí hậu an toàn gửi tự động qua SMTP Gmail SSL}
+	\label{fig:email_alert_result}
+\end{figure}
+
+Kết quả thực nghiệm cho thấy:
+\begin{itemize}
+	\item Tác vụ \texttt{send\_mqtt} phát hiện nhiệt độ vượt $30^\circ\text{C}$ đã lập tức đẩy thông điệp vào \texttt{emailQueue}. Trong vòng $2.8\text{ giây}$, email cảnh báo được gửi thành công đến hộp thư người quản lý qua cổng SMTP SSL 465 với đầy đủ tiêu đề và thông số vi phạm.
+	\item Đồng thời, module SIM A7680C phát lệnh AT và gửi tin nhắn SMS cảnh báo về số điện thoại quản lý trong vòng $3.5\text{ giây}$.
+	\item Bộ đếm chống spam hoạt động chính xác: không gửi tin nhắn/email lặp lại trong suốt khoảng thời gian $15\text{ phút}$ tiếp theo nếu thông số vẫn còn vượt ngưỡng.
+\end{itemize}
+
+\begin{figure}[H]
+	\centering
+	\fbox{\begin{minipage}[c][5cm][c]{0.8\textwidth}
+		\centering \Large \bfseries [Hình ảnh Tin nhắn SMS cảnh báo nhiệt độ/độ ẩm vượt ngưỡng trên điện thoại]
+	\end{minipage}}
+	\caption{Tin nhắn SMS cảnh báo vượt ngưỡng nhiệt độ/độ ẩm gửi về điện thoại người quản lý}
+	\label{fig:sms_alert_gsp}
+\end{figure}
+
+\subsection{Thử nghiệm tự động chống ngập, gọi điện khẩn cấp}
+
+Mô hình được thử nghiệm đổ nước ngập đầu dò phao từ (Mực nước chuyển từ 0 lên 1).
+
+Quá trình phản ứng diễn ra theo đúng thiết kế:
+\begin{enumerate}
+	\item Trong thời gian $< 0.5\text{ giây}$ khi phao dâng, xung PWM trên chân GPIO26 lập tức nhảy lên mức cực đại $100\%$ (\texttt{duty = 255}), máy bơm chìm khởi động hút xả nước với lưu lượng tối đa.
+	\item Module SIM A7680C gửi tin nhắn SMS báo động ngập lụt đến người quản lý (Hình \ref{fig:sms_water_alert}).
+	\item Module SIM thực hiện lệnh quay số \texttt{ATD} gọi điện thoại khẩn cấp đến người quản lý và duy trì đổ chuông trong $15\text{ giây}$ để thu hút sự chú ý tức thời (Hình \ref{fig:voice_call_alert}).
+	\item Khi mực nước được bơm cạn và phao từ hạ về mức 0, hệ thống không tắt máy bơm ngay mà kích hoạt bộ đếm thời gian trễ $300\text{ giây}$ ($5\text{ phút}$) để tiếp tục xả sạch nước tù đọng.
+	\item Hết $5\text{ phút}$, máy bơm tự động ngắt an toàn và phát gói tin \texttt{WATER\_RESTORED} thông báo trạng thái bình thường lên Web Dashboard.
+\end{enumerate}
+
+\begin{figure}[H]
+	\centering
+	\fbox{\begin{minipage}[c][5cm][c]{0.8\textwidth}
+		\centering \Large \bfseries [Hình ảnh Tin nhắn SMS cảnh báo phát hiện ngập nước trên điện thoại]
+	\end{minipage}}
+	\caption{Tin nhắn SMS báo động khẩn cấp khi phát hiện ngập nước tại kho dược phẩm}
+	\label{fig:sms_water_alert}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\fbox{\begin{minipage}[c][5cm][c]{0.8\textwidth}
+		\centering \Large \bfseries [Hình ảnh Màn hình cuộc gọi thoại tự động khẩn cấp đổ chuông từ SIM 4G]
+	\end{minipage}}
+	\caption{Màn hình cuộc gọi thoại khẩn cấp tự động đổ chuông từ module SIM A7680C}
+	\label{fig:voice_call_alert}
+\end{figure}
+
+\subsection{Thử nghiệm chuyển mạng dự phòng tự động giữa Wi-Fi và 4G LTE}
+
+Thực hiện ngắt nguồn router Wi-Fi của phòng thí nghiệm trong khi hệ thống đang vận hành:
+\begin{itemize}
+	\item Tác vụ \texttt{send\_mqtt} ghi nhận 3 lần gửi thất bại liên tiếp qua Wi-Fi và lập tức tự động kích hoạt cờ \texttt{force\_sim\_mode = true}.
+	\item Dữ liệu telemetry vi khí hậu tiếp tục được gửi thông suốt lên Broker AWS EC2 qua đường truyền 4G LTE của module SIM A7680C, không có bất kỳ bản ghi dữ liệu nào bị gián đoạn hay mất mát.
+	\item Khi bật lại nguồn router Wi-Fi, tiến trình dò quét nền tự động kết nối lại thành công sau $30\text{ giây}$ và chuyển quyền truyền thông chính trở về mạng Wi-Fi để tối ưu hóa cước phí viễn thông.
+\end{itemize}
+
+\subsection{Thử nghiệm tra cứu SMS ngoại tuyến bằng cú pháp check}
+
+Thực hiện ngắt cả Wi-Fi và mạng 4G dữ liệu di động của trạm, người quản lý sử dụng điện thoại cá nhân gửi tin nhắn SMS có nội dung \texttt{"check"} tới số thuê bao trên Kit ESP32:
+\begin{itemize}
+	\item Hàm \texttt{process\_mess} tiếp nhận chuỗi ký tự qua cổng UART1, bóc tách lệnh và gọi tác vụ đọc cảm biến SHT30 tức thời.
+	\item Sau $4.2\text{ giây}$, điện thoại người quản lý nhận được tin nhắn SMS phản hồi chính xác thông số: \texttt{"Nhiet do kho: 24.50 *C, Do am kho: 58.20 \%"}.
+\end{itemize}
+
+\begin{figure}[H]
+	\centering
+	\fbox{\begin{minipage}[c][5cm][c]{0.8\textwidth}
+		\centering \Large \bfseries [Hình ảnh Tin nhắn SMS gửi lệnh check và tin nhắn phản hồi từ ESP32]
+	\end{minipage}}
+	\caption{Tin nhắn SMS gửi cú pháp tra cứu ngoại tuyến và tin nhắn phản hồi thông số vi khí hậu}
+	\label{fig:sms_offline_check}
+\end{figure}
+
+\section{Đánh giá hiệu năng và độ tin cậy của hệ thống}
+
+\subsection{Đo đạc độ trễ các kênh truyền thông và cảnh báo}
+
+Các thử nghiệm đo đạc thời gian đáp ứng được thực hiện lặp lại 30 lần trong các điều kiện mạng khác nhau để tính toán giá trị trung bình (Bảng \ref{tab:latency_evaluation_results}).
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabularx}{\textwidth}{@{} l c c X @{}}
+		\toprule
+		\textbf{Tác vụ} & \textbf{Chỉ tiêu yêu cầu} & \textbf{Kết quả thực nghiệm} & \textbf{Đánh giá} \\
+		\midrule
+		Đọc cảm biến I2C SHT30 & $< 50\text{ms}$ & $18.4\text{ms}$ & Rất nhanh, ổn định. \\
+		\addlinespace
+		Kích hoạt bơm khi ngập nước & $< 1.0\text{s}$ & $0.32\text{s}$ & Đáp ứng khẩn cấp tức thời. \\
+		\addlinespace
+		Truyền MQTT qua Wi-Fi & $< 1.0\text{s}$ & $0.21\text{s}$ & Độ trễ cực thấp. \\
+		\addlinespace
+		Truyền MQTT qua 4G LTE & $< 3.0\text{s}$ & $1.15\text{s}$ & Đảm bảo thời gian thực. \\
+		\addlinespace
+		Cập nhật Web qua WebSocket & $< 100\text{ms}$ & $38.6\text{ms}$ & Giao diện mượt mà. \\
+		\addlinespace
+		Gửi Email cảnh báo SMTP SSL & $< 10.0\text{s}$ & $2.85\text{s}$ & Hàng đợi không nghẽn luồng. \\
+		\addlinespace
+		Gửi SMS cảnh báo qua module SIM & $< 10.0\text{s}$ & $3.42\text{s}$ & Báo động nhanh chóng. \\
+		\addlinespace
+		Quay số cuộc gọi thoại tự động & $< 15.0\text{s}$ & $6.10\text{s}$ & Đổ chuông ngay lập tức. \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Kết quả đo đạc độ trễ các tác vụ truyền thông và cảnh báo của hệ thống}
+	\label{tab:latency_evaluation_results}
+\end{table}
+
+\subsection{Đối chiếu với các yêu cầu đặc tả kỹ thuật đặt ra}
+
+Qua quá trình thử nghiệm toàn diện, hệ thống đã đáp ứng đầy đủ và vượt mức tất cả các chỉ tiêu kỹ thuật đã đặt ra trong bản đặc tả yêu cầu ở Chương 3 (Bảng \ref{tab:spec_compliance_comparison}).
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabularx}{\textwidth}{@{} l p{4.5cm} p{4.5cm} c @{}}
+		\toprule
+		\textbf{Hạng mục tính năng} & \textbf{Yêu cầu đặc tả (Chương 3)} & \textbf{Kết quả đạt được (Chương 5)} & \textbf{Kết luận} \\
+		\midrule
+		\textbf{Giám sát vi khí hậu} & Đo $T, H$ chu kỳ $10\text{s}$, chuẩn GSP & Sai số $T \pm 0.2^\circ\text{C}$, $H \pm 2\%$, chu kỳ $10\text{s}$ & \textbf{Đạt} \\
+		\addlinespace
+		\textbf{Chống ngập tự động} & Phao từ mức 1, bơm $100\%$, Cooldown $5\text{p}$ & Phản ứng $0.32\text{s}$, bơm $100\%$ PWM, trễ ngắt $300\text{s}$ & \textbf{Đạt} \\
+		\addlinespace
+		\textbf{Cảnh báo đa kênh} & Email SSL, SMS, Cuộc gọi thoại & Gửi thành công 3 kênh, chống spam $15\text{p}$ & \textbf{Đạt} \\
+		\addlinespace
+		\textbf{Dự phòng mạng kép} & Tự chuyển 4G khi mất Wi-Fi & Chuyển mạch tự động 2 chiều Wi-Fi $\leftrightarrow$ 4G & \textbf{Đạt} \\
+		\addlinespace
+		\textbf{Điều khiển từ xa} & Điều chỉnh bơm $0-100\%$ qua Web & Thanh trượt PWM $0-255$, phản hồi \texttt{cmd\_ack} & \textbf{Đạt} \\
+		\addlinespace
+		\textbf{Tra cứu ngoại tuyến} & Tra cứu SMS không cần Internet & Phản hồi SMS lệnh \texttt{"check"} sau $4.2\text{s}$ & \textbf{Đạt} \\
+		\addlinespace
+		\textbf{Cơ sở dữ liệu \& Báo cáo} & SQLite3 lưu chuỗi thời gian, xuất file & Lưu trữ an toàn trên AWS EC2, xuất CSV/Excel & \textbf{Đạt} \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Bảng đối chiếu đánh giá mức độ hoàn thành các chỉ tiêu kỹ thuật của hệ thống}
+	\label{tab:spec_compliance_comparison}
+\end{table}

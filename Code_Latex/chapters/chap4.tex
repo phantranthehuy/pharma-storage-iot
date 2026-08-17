@@ -1,0 +1,409 @@
+% LTeX: language=vi-VN
+\chapter{THIẾT KẾ VÀ THỰC HIỆN PHẦN MỀM}
+\label{chap:ketqua}
+
+\section{Yêu cầu đặt ra cho phần mềm}
+
+Phần mềm trong hệ thống IoT giám sát kho dược phẩm và chống ngập lụt được chia thành ba tầng kiến trúc chính: Phần nhúng tại biên (Firmware ESP32, Phần máy chủ đám mây (Backend Node.js \& Database SQLite3) và Giao diện người dùng trực quan (Web Dashboard Frontend). Nhằm đảm bảo hệ thống vận hành liên tục, ổn định 24/7 và đáp ứng nghiêm ngặt các quy định của tiêu chuẩn GSP, các yêu cầu kỹ thuật đối với hệ thống phần mềm được xác định cụ thể như sau:
+
+\subsection{Yêu cầu chức năng (Functional Requirements)}
+
+\subsubsection{1. Tầng phần nhúng (ESP32 Firmware)}
+\begin{itemize}
+	\item \textbf{Đa nhiệm thời gian thực (Real-Time Multitasking):} Khởi tạo và điều phối đa tác vụ chạy song song dựa trên hệ điều hành thời gian thực FreeRTOS, phân định mức độ ưu tiên hợp lý để tác vụ truyền thông mạng không làm gián đoạn tác vụ đọc cảm biến và điều khiển khẩn cấp.
+	\item \textbf{Thu thập dữ liệu định kỳ:} Đọc dữ liệu nhiệt độ và độ ẩm từ cảm biến SHT30 qua bus I2C ở tần số $100\text{ kHz}$ với chu kỳ $10\text{ giây}$, đồng thời quét trạng thái mực nước từ cảm biến phao từ qua chân GPIO14 với chu kỳ $1\text{ giây}$.
+	\item \textbf{Đóng gói và truyền dữ liệu chuỗi thời gian:} Đóng gói các thông số môi trường thành bản tin chuỗi JSON gọn nhẹ và publish lên Broker MQTT (topic \texttt{v1/devices/me/telemetry}) định kỳ mỗi $10\text{ giây}$, kết hợp gửi HTTP POST đồng bộ mỗi $60\text{ giây}$.
+	\item \textbf{Xử lý cảnh báo vượt ngưỡng GSP:} Tự động so sánh dữ liệu với các ngưỡng an toàn ($15^\circ\text{C} \le \text{Nhiệt độ} \le 30^\circ\text{C}$, $\text{Độ ẩm} \le 70\%$). Khi vượt ngưỡng, kích hoạt hàng đợi \texttt{emailQueue} để gửi Email SMTP mã hóa SSL (Port 465) và gửi tin nhắn SMS cảnh báo qua module SIM A7680C (kèm cơ chế chống spam $15\text{ phút}$).
+	\item \textbf{Tự động kích hoạt chống ngập và Cooldown:} Khi phát hiện ngập nước ($\text{mực nước} \ge 1$), lập tức bật xung LEDC PWM $100\%$ (\texttt{duty = 255}) qua chân GPIO26 để chạy máy bơm xả nước, đồng thời thực hiện cuộc gọi khẩn cấp $15\text{ giây}$ và gửi SMS/Email báo động. Khi nước rút về 0, duy trì bơm chạy tiếp $5\text{ phút}$ ($300\text{ giây}$) rồi tự động ngắt.
+	\item \textbf{Chuyển mạng dự phòng tự động (Failover Mode):} Tự động phát hiện mất kết nối Wi-Fi (sau 3 lần gửi lỗi) để chuyển sang chế độ dự phòng qua mạng di động 4G LTE bằng module SIM A7680C, và tự động khôi phục về Wi-Fi khi có sóng trở lại.
+	\item \textbf{Điều khiển từ xa và tra cứu ngoại tuyến:} Lắng nghe lệnh điều khiển công suất bơm từ xa qua topic MQTT \texttt{v1/devices/me/pump} để cập nhật duty cycle PWM tức thời; đồng thời lắng nghe lệnh SMS \texttt{"check"} qua cổng UART để phản hồi tin nhắn SMS thông số nhiệt độ, độ ẩm mà không cần kết nối Internet.
+\end{itemize}
+
+\subsubsection{2. Tầng phần máy chủ đám mây (Backend \& Database)}
+\begin{itemize}
+	\item \textbf{Dịch vụ Broker MQTT trung tâm:} Triển khai Aedes MQTT Broker trên máy chủ AWS EC2 lắng nghe cổng 1883, quản lý kết nối an toàn cho các thiết bị IoT và Web clients.
+	\item \textbf{Tiếp nhận và lưu trữ chuỗi thời gian:} Tiếp nhận dữ liệu từ các luồng MQTT và RESTful API (\texttt{POST /api/sensor-data}), tự động trích xuất và ghi bản ghi vào cơ sở dữ liệu quan hệ SQLite3 (\texttt{data.db}) với các bảng \texttt{sensor\_data}, \texttt{sensors} và \texttt{devices}.
+	\item \textbf{Cung cấp API RESTful:} Cung cấp các endpoint API cho Web Dashboard để truy vấn lịch sử đo lường (\texttt{GET /api/data}), thông tin thiết bị và điều khiển máy bơm (\texttt{POST /api/pump/control}).
+	\item \textbf{Phát sóng dữ liệu thời gian thực:} Tích hợp Socket.IO Server để phát sóng tức thời gói tin nhiệt độ, độ ẩm và các sự kiện cảnh báo sự cố (\texttt{systemAlert}) xuống các trình duyệt Web đang kết nối.
+\end{itemize}
+
+\subsubsection{3. Tầng giao diện người dùng (Web Dashboard Frontend)}
+\begin{itemize}
+	\item \textbf{Trực quan hóa chỉ số thời gian thực:} Hiển thị trực quan các thẻ đo nhiệt độ, độ ẩm, mực nước, trạng thái máy bơm, cường độ sóng RSSI và trạng thái kết nối Online/Offline của thiết bị.
+	\item \textbf{Vẽ biểu đồ động chuỗi thời gian:} Vẽ biểu đồ động tương tác thời gian thực bằng thư viện Chart.js, tự động cập nhật điểm đo mới khi nhận sự kiện qua WebSocket.
+	\item \textbf{Bảng cảnh báo trực quan đa cấp độ:} Hiển thị pop-up và thanh banner cảnh báo nhấp nháy màu đỏ (Danger) khi ngập lụt, màu vàng (Warning) khi vượt ngưỡng nhiệt độ/độ ẩm, và màu xanh (Success) khi sự cố đã được khắc phục an toàn.
+	\item \textbf{Bảng điều khiển máy bơm từ xa:} Cho phép người dùng trực tiếp điều chỉnh thanh trượt công suất máy bơm từ $0\%$ đến $100\%$ hoặc kích hoạt chế độ bật/tắt thủ công từ xa.
+	\item \textbf{Tra cứu lịch sử và xuất dữ liệu kiểm định GSP:} Cung cấp công cụ lọc dữ liệu theo khoảng thời gian và chức năng trích xuất toàn bộ dữ liệu lịch sử ra định dạng CSV/Excel phục vụ công tác thanh tra, kiểm định chất lượng thuốc.
+\end{itemize}
+
+\subsection{Yêu cầu phi chức năng (Non-Functional Requirements)}
+
+\begin{itemize}
+	\item \textbf{Tính thời gian thực và độ trễ thấp (Real-Time \& Low Latency):} Thời gian phản hồi và kích hoạt máy bơm khi phát hiện ngập nước phải đạt dưới $1.0\text{ giây}$. Độ trễ cập nhật dữ liệu từ Broker xuống Web Dashboard qua WebSocket phải nhỏ hơn $50\text{ms}$.
+	\item \textbf{Tính sẵn sàng và độ tin cậy cao (High Availability \& Reliability):} Hệ thống phải hoạt động liên tục 24/7. Cơ chế chuyển mạch mạng kép Wi-Fi/4G đảm bảo việc giám sát không bị đứt đoạn khi xảy ra sự cố mất điện lưới hoặc mất mạng Internet cáp quang tại nhà thuốc.
+	\item \textbf{Tính toàn vẹn và an toàn dữ liệu (Data Integrity \& Security):} Cơ sở dữ liệu SQLite3 kích hoạt ràng buộc khóa ngoại (\texttt{PRAGMA foreign\_keys = ON}) để đảm bảo dữ liệu luôn toàn vẹn. Các phiên gửi Email cảnh báo sự cố bắt buộc phải được mã hóa bảo mật SSL/TLS.
+	\item \textbf{Khả năng quản lý tài nguyên và chống rò rỉ bộ nhớ (Resource Optimization):} Tối ưu hóa dung lượng RAM Heap trên vi điều khiển ESP32, đảm bảo giải phóng triệt để bộ nhớ sau mỗi lần phân tích chuỗi JSON (\texttt{cJSON\_Delete}) để vi điều khiển không bị tràn RAM dẫn đến treo máy.
+	\item \textbf{Tính mô-đun hóa và khả năng mở rộng (Modularity \& Scalability):} Kiến trúc mã nguồn được thiết kế theo các module chức năng độc lập, cho phép dễ dàng tích hợp thêm các cảm biến mới (áp suất, nồng độ khí CO2) hoặc mở rộng quản lý nhiều kho thuốc trên cùng một máy chủ Backend.
+\end{itemize}
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabularx}{\textwidth}{@{} l p{4.2cm} X @{}}
+		\toprule
+		\textbf{Yêu cầu} & \textbf{Tiêu chí} & \textbf{Giải pháp} \\
+		\midrule
+		\textbf{Thời gian đáp ứng} & $< 1.0\text{s}$ khi ngập nước; $< 50\text{ms}$ trên Web & Tác vụ FreeRTOS mức ưu tiên cao, Socket.IO. \\
+		\addlinespace
+		\textbf{Độ tin cậy mạng} & $99.9\%$ giám sát liên tục 24/7 & Cơ chế chuyển mạng kép Wi-Fi $\leftrightarrow$ 4G LTE A7680C. \\
+		\addlinespace
+		\textbf{Cảnh báo đa kênh} & Email, SMS, Cuộc gọi thoại tức thời & SMTP Gmail SSL, tập lệnh AT qua UART1 SIM 4G. \\
+		\addlinespace
+		\textbf{Toàn vẹn dữ liệu} & Lưu trữ chuỗi thời gian không mất mát & SQLite3 DB (\texttt{data.db}), hỗ trợ xuất CSV/Excel. \\
+		\addlinespace
+		\textbf{Tiết kiệm tài nguyên} & Chống nghẽn CPU và tràn RAM & Hàng đợi FreeRTOS \texttt{emailQueue}, giải phóng cJSON. \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Bảng tổng hợp các yêu cầu kỹ thuật đối với hệ thống phần mềm}
+	\label{tab:software_requirements_summary}
+\end{table}
+
+\section{Phân tích}
+
+\subsection{Tác vụ giám sát ngập lụt và điều khiển máy bơm chống ngập (sensor task)}
+
+Tác vụ \texttt{sensor} được phân bổ mức ưu tiên cao (\texttt{Priority = 2}) với chu kỳ quét $1\text{ giây}$. Tác vụ thực hiện đọc liên tục trạng thái logic của cảm biến phao từ trên chân GPIO14. Khi phát hiện ngập nước ($\text{mực nước} \ge 1$), hệ thống lập tức kích hoạt máy bơm ở mức công suất tối đa $100\%$ PWM (\texttt{duty = 255}), phát gói tin MQTT khẩn cấp \texttt{WATER\_BREACH}, đồng thời kích hoạt chuỗi cảnh báo gồm gửi tin nhắn SMS, quay số gọi điện thoại tự động $15\text{ giây}$ và đẩy thông điệp cảnh báo vào hàng đợi \texttt{emailQueue}.
+
+Khi mực nước rút về 0, hệ thống kích hoạt bộ đếm thời gian trễ $300\text{ giây}$ ($5\text{ phút}$) để duy trì máy bơm tiếp tục xả cạn lượng nước tù đọng dưới đáy sàn kho trước khi tự động ngắt an toàn. Lưu đồ thuật toán chi tiết của tác vụ được thể hiện trên Hình \ref{fig:flowchart_chong_ngap}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.25\textwidth]{images/chong_ngap.png}
+	\caption{Lưu đồ thuật toán tác vụ quét cảm biến phao từ và điều khiển máy bơm chống ngập}
+	\label{fig:flowchart_chong_ngap}
+\end{figure}
+
+\begin{lstlisting}[language=C, caption={Tác vụ quét cảm biến phao từ và điều khiển máy bơm chống ngập}]
+void sensor(void* arg) {
+    int water_level;
+    int alert_counter = 0;
+    int water_off_timer = 0;
+    bool auto_pump_active = false;
+
+    // (*@\color{codegreen}Đợi 10s cho Module SIM 4G hoàn tất đăng ký mạng viễn thông@*)
+    vTaskDelay(pdMS_TO_TICKS(10000));
+
+    while (1) {
+        water_level = get_level(14);
+        if (water_level >= WATER_THRESHOLD) {
+            // (*@\color{codegreen}1. Khi nước chạm ngưỡng 1: Tự động BẬT máy bơm 100\% PWM@*)
+            if (!auto_pump_active) {
+                auto_pump_active = true;
+                water_off_timer = 300; // (*@\color{codegreen}Thiết lập đếm lùi 5 phút (300s)@*)
+                pump_pwm_set_duty(255); // (*@\color{codegreen}Kích mở 100\% PWM qua GPIO26@*)
+
+                // (*@\color{codegreen}Bắn gói tin MQTT cảnh báo khẩn cấp lên Web Dashboard@*)
+                char alert_payload[384];
+                snprintf(alert_payload, sizeof(alert_payload),
+                    "{\"tem\": %.2f, \"hum\": %.2f, \"water\": %d, \"pump_pwm\": 255, "
+                    "\"alert_type\": \"WATER_BREACH\", \"alert_title\": \"[CANH BAO MUC NUOC 1]\", "
+                    "\"alert_msg\": \"Phat hien ngap nuoc! May bom da tu dong BAT 100%% cong suat.\", "
+                    "\"alert_level\": \"danger\"}", t2, h2, water_level);
+
+                if (is_wifi_connected_status()) {
+                    mqtt_send_task(TOPIC, alert_payload);
+                } else {
+                    send_mqtt_4g(SERVER_IP, PORT, USERNAME, TOPIC, alert_payload);
+                }
+            } else {
+                water_off_timer = 300; // (*@\color{codegreen}Tiếp tục duy trì 300s nếu nước còn ngập@*)
+            }
+
+            // (*@\color{codegreen}Kích hoạt SMS, Cuộc gọi thoại và Email (kèm chống spam 15 phút)@*)
+            if (!water_alert_sent || alert_counter >= 900) {
+                send_sms(NUM_PHONE, "CANH BAO: Phat hien ngap nuoc tai kho thuoc!");
+                make_call(NUM_PHONE); // (*@\color{codegreen}Tự động quay số gọi điện thoại đổ chuông 15s@*)
+                email_alert_t alert = {
+                    .subject = "Water Level Alert",
+                    .message = "Canh bao: Muc nuoc da vuot nguong an toan (Muc 1)! May bom da bat 100%."
+                };
+                xQueueSend(emailQueue, &alert, 0);
+                water_alert_sent = true;
+                alert_counter = 0;
+            } else {
+                alert_counter++;
+            }
+        } else {
+            // (*@\color{codegreen}Mực nước đã về 0 -> Kích hoạt cơ chế Cooldown 5 phút@*)
+            water_alert_sent = false;
+            alert_counter = 0;
+
+            if (auto_pump_active) {
+                if (water_off_timer > 0) {
+                    water_off_timer--;
+                } else {
+                    // (*@\color{codegreen}Đã hết 300s -> Tự động TẮT máy bơm và thông báo an toàn lên Web@*)
+                    auto_pump_active = false;
+                    pump_pwm_set_duty(0);
+
+                    char clear_payload[384];
+                    snprintf(clear_payload, sizeof(clear_payload),
+                        "{\"tem\": %.2f, \"hum\": %.2f, \"water\": 0, \"pump_pwm\": 0, "
+                        "\"alert_type\": \"WATER_RESTORED\", \"alert_title\": \"[MUC NUOC AN TOAN]\", "
+                        "\"alert_level\": \"success\"}", t2, h2);
+
+                    if (is_wifi_connected_status()) {
+                        mqtt_send_task(TOPIC, clear_payload);
+                    } else {
+                        send_mqtt_4g(SERVER_IP, PORT, USERNAME, TOPIC, clear_payload);
+                    }
+                }
+            }
+        }
+        vTaskDelay(pdMS_TO_TICKS(1000));
+    }
+}
+\end{lstlisting}
+
+\subsection{Tác vụ truyền dữ liệu nhiệt độ, độ ẩm và chuyển mạng dự phòng}
+
+Tác vụ \texttt{send\_mqtt} vận hành với chu kỳ $10\text{ giây}$, chịu trách nhiệm đọc dữ liệu nhiệt độ, độ ẩm từ cảm biến SHT30 qua bus I2C, kiểm tra tài nguyên hệ thống (RSSI sóng Wi-Fi và bộ nhớ RAM Heap còn trống), sau đó đóng gói bản tin JSON và đẩy lên máy chủ AWS EC2.
+
+Thuật toán chuyển mạng dự phòng (Failover) hoạt động theo cơ chế phát hiện lỗi chủ động: nếu việc gửi gói tin qua mạng Wi-Fi thất bại 3 lần liên tiếp, hệ thống lập tức chuyển sang chế độ \texttt{4G-SIM Fallback Mode} sử dụng module SIM A7680C. Đồng thời, một bộ đếm nền định kỳ mỗi $30\text{ giây}$ sẽ tự động dò quét lại mạng Wi-Fi để khôi phục kết nối không dây chính khi mạng phục hồi. Lưu đồ thuật toán được minh họa trên Hình \ref{fig:flowchart_giam_sat_truyen_10s}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.6\textwidth]{images/Giam_sat_truyen_10s.png}
+	\caption{Lưu đồ thuật toán tác vụ truyền dữ liệu vi khí hậu và chuyển mạng dự phòng 4G LTE}
+	\label{fig:flowchart_giam_sat_truyen_10s}
+\end{figure}
+
+\begin{lstlisting}[language=C, caption={Tác vụ truyền dữ liệu nhiệt độ, độ ẩm và chuyển mạng dự phòng 4G LTE}]
+void send_mqtt(void *arg) {
+    int temp_alert_counter = 0, hum_alert_counter = 0, http_counter = 0;
+
+    while (1) {
+        // (*@\color{codegreen}1. Chẩn đoán sức khỏe hệ thống (RSSI Wi-Fi \& RAM Heap)@*)
+        print_system_health();
+
+        // (*@\color{codegreen}2. Đọc cảm biến nhiệt độ \& độ ẩm qua bus I2C@*)
+        t2 = task_i2c('T');
+        h2 = task_i2c('H');
+        int wlevel_mqtt = get_level(14);
+        uint32_t current_pump_pwm = pump_pwm_get_duty();
+
+        // (*@\color{codegreen}3. Đóng gói chuỗi JSON Telemetry@*)
+        char data[512];
+        snprintf(data, sizeof(data),
+            "{\"tem\": %.2f, \"hum\": %.2f, \"water\": %d, \"pump_pwm\": %lu, "
+            "\"cmd_ack\": \"OK\", \"pump_status\": \"Dang hoat dong\"}",
+            t2, h2, wlevel_mqtt, current_pump_pwm);
+
+        static int wifi_mqtt_fail_count = 0;
+        static bool force_sim_mode = false;
+        static int wifi_reconnect_counter = 0;
+
+        // (*@\color{codegreen}4. Ưu tiên gửi qua Wi-Fi MQTT@*)
+        if (is_wifi_connected_status() && !force_sim_mode) {
+            int res = mqtt_send_task(TOPIC, data);
+            if (res < 0) {
+                wifi_mqtt_fail_count++;
+                if (wifi_mqtt_fail_count >= 3) {
+                    ESP_LOGE(TAG, "Wi-Fi MQTT loi 3 lan -> Chuyen sang 4G SIM Fallback Mode.");
+                    stop_mqtt();
+                    force_sim_mode = true;
+                }
+            } else {
+                wifi_mqtt_fail_count = 0;
+            }
+        }
+
+        // (*@\color{codegreen}5. Chế độ dự phòng 4G LTE qua SIM A7680C@*)
+        if (!is_wifi_connected_status() || force_sim_mode) {
+            ESP_LOGW(TAG, "[4G-SIM Fallback Mode] Gui Telemetry qua song di dong 4G...");
+            send_mqtt_4g(SERVER_IP, PORT, USERNAME, TOPIC, data);
+
+            // (*@\color{codegreen}Dò quét tự động kết nối lại Wi-Fi mỗi 30 giây@*)
+            wifi_reconnect_counter++;
+            if (wifi_reconnect_counter >= 3) {
+                wifi_reconnect_counter = 0;
+                if (try_reconnect_wifi() == ESP_OK) {
+                    ESP_LOGI(TAG, "Wi-Fi da phuc hoi -> Tu dong chuyen ve Wi-Fi Mode!");
+                    force_sim_mode = false;
+                    wifi_mqtt_fail_count = 0;
+                    connect_mqtt(URI, PORT, USERNAME);
+                }
+            }
+        }
+
+        // (*@\color{codegreen}6. Định kỳ mỗi 60 giây gửi HTTP POST đồng bộ REST API@*)
+        http_counter++;
+        if (http_counter >= 6) {
+            http_post_telemetry(t2, h2, wlevel_mqtt);
+            http_counter = 0;
+        }
+
+        vTaskDelay(pdMS_TO_TICKS(10000)); // (*@\color{codegreen}Chu kỳ 10 giây@*)
+    }
+}
+\end{lstlisting}
+
+\subsection{Tác vụ cảnh báo nhiệt độ, độ ẩm GSP và hàng đợi Email bất đồng bộ (email\_task)}
+
+Nhằm ngăn chặn hiện tượng nghẽn luồng xử lý do phiên truyền SMTP cần nhiều thời gian kết nối mạng và mã hóa SSL, hệ thống sử dụng mô hình Producer-Consumer thông qua hàng đợi FreeRTOS \texttt{emailQueue}. Khi nhiệt độ ($T > 30^\circ\text{C}$) hoặc độ ẩm ($H > 70\%$) vượt ngưỡng, tác vụ \texttt{send\_mqtt} sẽ đẩy thông điệp cảnh báo vào hàng đợi; tác vụ độc lập \texttt{email\_task} sẽ lấy dữ liệu từ hàng đợi và gửi email qua giao thức SMTP SSL an toàn. Lưu đồ thuật toán xử lý cảnh báo được thể hiện trên Hình \ref{fig:flowchart_canh_bao_t_do_am}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.3\textwidth]{images/Canh_bao_t_do_am.png}
+	\caption{Lưu đồ thuật toán cảnh báo vượt ngưỡng nhiệt độ, độ ẩm và hàng đợi Email bất đồng bộ}
+	\label{fig:flowchart_canh_bao_t_do_am}
+\end{figure}
+
+\begin{lstlisting}[language=C, caption={Hàng đợi bất đồng bộ và tác vụ gửi Email cảnh báo SMTP SSL}]
+// (*@\color{codegreen}Cấu trúc thông điệp trong hàng đợi Email@*)
+typedef struct {
+    char subject[64];
+    char message[256];
+} email_alert_t;
+
+// (*@\color{codegreen}Hàm kết nối và truyền tin SMTP Gmail qua SSL Port 465@*)
+void send_alert_email(const char* subject, const char* message) {
+    smtp_client_config_t smtp_cfg = {
+        .server           = "smtp.gmail.com",
+        .port             = 465,
+        .username         = SENDER_EMAIL,
+        .password         = SENDER_PASSWORD,
+        .use_ssl          = true,
+        .skip_cert_verify = true
+    };
+    if (smtp_client_init(&smtp_cfg) != ESP_OK) return;
+
+    smtp_email_t email = {
+        .from      = SENDER_EMAIL,
+        .from_name = "ESP32 GSP Alert System",
+        .to        = RECIPIENT_EMAIL,
+        .subject   = subject,
+        .message   = message
+    };
+    smtp_client_send_email(&email);
+    smtp_client_deinit();
+}
+
+// (*@\color{codegreen}Tác vụ FreeRTOS chạy nền tiếp nhận thông điệp từ emailQueue@*)
+void email_task(void *arg) {
+    email_alert_t alert;
+    while (1) {
+        if (xQueueReceive(emailQueue, &alert, portMAX_DELAY) == pdPASS) {
+            send_alert_email(alert.subject, alert.message);
+        }
+    }
+}
+\end{lstlisting}
+
+\subsection{Tiếp nhận lệnh điều khiển máy bơm từ xa và tra cứu SMS ngoại tuyến}
+
+Hệ thống cho phép người quản lý can thiệp điều chỉnh công suất máy bơm từ xa qua topic MQTT \texttt{v1/devices/me/pump}. Khi nhận được gói tin, thư viện \texttt{cJSON} bóc tách tham số \texttt{duty} ($0 - 255$) và cập nhật tức thời xung PWM qua hàm \texttt{pump\_pwm\_set\_duty}. Đồng thời, hàm callback \texttt{process\_mess} lắng nghe cổng UART1 của module SIM để phản hồi tin nhắn SMS thông số nhiệt độ, độ ẩm khi nhận được cú pháp \texttt{"check"}. Lưu đồ giải thuật cho hai quy trình này được minh họa lần lượt trên Hình \ref{fig:flowchart_control_and_sms}.
+
+\begin{figure}[H]
+	\centering
+	\begin{subfigure}[b]{0.52\textwidth}
+		\centering
+		\includegraphics[height=10cm, keepaspectratio]{images/Dieu_chinh_bom.png}
+		\caption{Điều khiển máy bơm từ xa qua MQTT}
+		\label{fig:flowchart_dieu_chinh_bom}
+	\end{subfigure}
+	\hfill
+	\begin{subfigure}[b]{0.42\textwidth}
+		\centering
+		\includegraphics[height=10cm, keepaspectratio]{images/SMS_ngoai_tuyen.png}
+		\caption{Tra cứu thông số qua SMS ngoại tuyến}
+		\label{fig:flowchart_sms_ngoai_tuyen}
+	\end{subfigure}
+	\caption{Lưu đồ thuật toán điều khiển máy bơm từ xa và tra cứu thông số qua SMS ngoại tuyến}
+	\label{fig:flowchart_control_and_sms}
+\end{figure}
+
+\begin{lstlisting}[language=C, caption={Giải mã lệnh điều khiển máy bơm qua MQTT và tra cứu SMS ngoại tuyến}]
+// (*@\color{codegreen}1. Giải mã gói tin điều khiển máy bơm từ Web Dashboard qua MQTT@*)
+static esp_err_t mqtt_event_handler_cb(esp_mqtt_event_handle_t event) {
+    if (event->event_id == MQTT_EVENT_DATA) {
+        cJSON *root = cJSON_Parse(event->data);
+        if (root) {
+            cJSON *duty_item = cJSON_GetObjectItem(root, "duty");
+            if (!duty_item) duty_item = cJSON_GetObjectItem(root, "params");
+            if (duty_item) {
+                int duty_val = duty_item->valueint;
+                if (duty_val >= 0 && duty_val <= 255) {
+                    pump_pwm_set_duty((uint32_t)duty_val); // (*@\color{codegreen}Cập nhật PWM cho bơm@*)
+                    ESP_LOGI(TAG, "Da cap nhat cong suat may bom: %d/255", duty_val);
+                }
+            }
+            cJSON_Delete(root); // (*@\color{codegreen}Giải phóng bộ nhớ động chống rò rỉ RAM@*)
+        }
+    }
+    return ESP_OK;
+}
+
+// (*@\color{codegreen}2. Tự động phản hồi tin nhắn SMS tra cứu thông số kho khi nhận lệnh "check"@*)
+void process_mess(char *c) {
+    if (strstr(c, "check") || strstr(c, "Check") || strstr(c, "CHECK")) {
+        float temp = task_i2c('T');
+        float hum  = task_i2c('H');
+        char reply[128];
+        snprintf(reply, sizeof(reply), "Nhiet do kho: %.2f *C\nDo am kho: %.2f %%", temp, hum);
+        send_sms(NUM_PHONE, reply); // (*@\color{codegreen}Gửi SMS phản hồi về điện thoại quản lý@*)
+    }
+}
+\end{lstlisting}
+
+\subsection{Xử lý dữ liệu và phát sóng thời gian thực trên Máy chủ Đám mây (Backend Node.js)}
+
+Trên máy chủ AWS EC2, dịch vụ Aedes MQTT Broker lắng nghe cổng 1883. Khi ESP32 publish bản tin telemetry lên topic \texttt{v1/devices/me/telemetry}, máy chủ bóc tách các trường dữ liệu, thực hiện câu lệnh SQL \texttt{INSERT} vào bảng \texttt{sensor\_data} trong tệp CSDL SQLite3 (\texttt{data.db}), đồng thời phát sóng (*Broadcast*) sự kiện \texttt{dataAdded} và \texttt{systemAlert} qua Socket.IO xuống trình duyệt Web Dashboard.
+
+\begin{lstlisting}[language=C, caption={Xử lý bản tin MQTT và phát sóng thời gian thực trên Node.js}]
+// (*@\color{codegreen}Lắng nghe sự kiện Publish từ thiết bị ESP32 qua Aedes MQTT Broker@*)
+aedes.on('publish', async function (packet, client) {
+    if (!client) return; // (*@\color{codegreen}Bỏ qua thông điệp nội bộ hệ thống@*)
+
+    const topic = packet.topic;
+    const payload = packet.payload.toString();
+
+    if (topic === 'v1/devices/me/telemetry') {
+        try {
+            const data = JSON.parse(payload);
+            const device = client.deviceId || 'ESP32_DEVICE_01';
+
+            // (*@\color{codegreen}Trích xuất các đại lượng và lưu vào Cơ sở dữ liệu SQLite3@*)
+            for (const [key, rawValue] of Object.entries(data)) {
+                if (['cmd_ack', 'cmd_status', 'pump_status'].includes(key)) continue;
+                const mapped = METRIC_MAPPING[key] || { type: key.toUpperCase(), unit: '' };
+                const value = parseFloat(rawValue);
+
+                if (!isNaN(value)) {
+                    const record = {
+                        device,
+                        metric: mapped.type,
+                        value,
+                        unit: mapped.unit,
+                        timestamp: new Date().toISOString(),
+                        source: 'mqtt'
+                    };
+
+                    // (*@\color{codegreen}Ghi INSERT vào bảng sensor\_data trong data.db@*)
+                    const saved = await ReadingModel.saveFromRaw(record);
+
+                    // (*@\color{codegreen}Phát sóng thời gian thực xuống Web Dashboard qua WebSocket@*)
+                    if (io) {
+                        io.emit('dataAdded', saved);
+                    }
+                }
+            }
+        } catch (err) {
+            console.error('Loi phan tich JSON ban tin MQTT:', err);
+        }
+    }
+});
+\end{lstlisting}
+
+
+

@@ -1,0 +1,51 @@
+\section{Demo và đánh giá}
+
+\begin{frame}
+\frametitle{Demo trực tiếp}
+\begin{center}
+\bkimageboxh{\BKImgQRH}{images/QR KTRQĐ.png}
+\end{center}
+\vspace{0.4cm}
+Mời cô và các bạn quét mã QR để truy cập hệ thống web.
+\end{frame}
+
+\begin{frame}
+\frametitle{Đánh giá hiệu năng}
+\begin{itemize}
+	\item Hệ thống đạt \textbf{35/35} kịch bản kiểm thử smoke tests.
+	\item Ở bài toán quy mô lớn, Production Mode nhanh hơn Learning Mode gần \textbf{3.896x}.
+	\item Kết quả xác nhận cài đặt Revised Simplex hoạt động hiệu quả.
+\end{itemize}
+\vspace{0.1cm}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+    ybar=2pt,
+    bar width=18pt,
+    width=0.9\textwidth,
+    height=4.5cm,
+    enlarge x limits=0.2,
+    legend style={
+        at={(0.5,-0.25)},
+        anchor=north,
+        legend columns=-1,
+        font=\footnotesize
+    },
+    ylabel={Thời gian trung bình (ms)},
+    symbolic x coords={Small, Medium, Large},
+    xtick=data,
+    nodes near coords,
+    nodes near coords align={vertical},
+    every node near coord/.append style={font=\footnotesize},
+    ymin=0, ymax=55,
+    ]
+\addplot[fill=blue!60] coordinates {(Small,6.9) (Medium,16.6) (Large,43.7)};
+\addplot[fill=red!60] coordinates {(Small,4.0) (Medium,6.3) (Large,11.2)};
+\addlegendimage{only marks,mark=square*,mark options={fill=blue!60,draw=black},mark size=3pt}
+\addlegendentry{Learning Mode}
+\addlegendimage{only marks,mark=square*,mark options={fill=red!60,draw=black},mark size=3pt}
+\addlegendentry{Production Mode}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\end{frame}

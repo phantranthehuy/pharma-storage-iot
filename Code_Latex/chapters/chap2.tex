@@ -1,0 +1,339 @@
+% LTeX: language=vi-VN
+\chapter{Cơ sở lý thuyết}
+\label{chap:theory}
+
+\section{Tổng quan về giám sát kho dược phẩm và tiêu chuẩn GSP}
+\subsection{Tầm quan trọng của việc giám sát môi trường trong kho dược phẩm}
+
+Trong ngành dược, việc giám sát môi trường kho không phải là một lựa chọn tối ưu hóa mà là một yêu cầu bắt buộc, đóng vai trò then chốt trong việc "bảo vệ chất lượng và giá trị của hàng hóa". Dược phẩm, đặc biệt là vắc-xin và các chế phẩm sinh học, cực kỳ nhạy cảm với các biến động về nhiệt độ và độ ẩm. Bất kỳ sự sai lệch nào ra khỏi dải điều kiện quy định đều có thể dẫn đến "suy giảm chất lượng nghiêm trọng" hoặc "hư hỏng không thể phục hồi", gây mất hiệu lực của thuốc và đe dọa trực tiếp đến an toàn của bệnh nhân.
+
+Tầm quan trọng này đã dịch chuyển từ việc tuân thủ thụ động (passive compliance) sang quản lý rủi ro chủ động (proactive risk management). Các phương pháp giám sát thủ công truyền thống, chẳng hạn như nhân viên ghi lại nhiệt độ vào sổ theo dõi vài lần mỗi ngày , chỉ mang tính thời điểm và có độ trễ cao. Các phương pháp này hoàn toàn không thể phát hiện các đợt tăng nhiệt đột ngột giữa các lần kiểm tra, và đặc biệt là không có khả năng cảnh báo về các mối đe dọa cấp tính, phi tuyến tính không lường trước được. Nguy cơ ngập lụt do mưa lớn hoặc triều cường là một rủi ro thực tế có thể phá hủy toàn bộ hàng hóa trong kho.
+
+Do đó, một hệ thống giám sát tự động, liên tục 24/7 là cần thiết. Một hệ thống như vậy không chỉ đáp ứng các yêu cầu của tiêu chuẩn GSP mà còn cung cấp khả năng cảnh báo tức thời, cho phép can thiệp trước khi thảm họa xảy ra, giảm thiểu thiệt hại không đáng có.
+
+\subsection{Giới thiệu tiêu chuẩn GSP (Good Storage Practices)}
+
+GSP là viết tắt của "Good Storage Practices", được định nghĩa là "Thực hành tốt bảo quản thuốc, nguyên liệu". Đây là một bộ hướng dẫn và quy định pháp lý, tại Việt Nam được ban hành bởi Bộ Y Tế, nhằm đảm bảo chất lượng và tính toàn vẹn của dược phẩm trong suốt quá trình lưu trữ.
+
+GSP không phải là một danh sách kiểm tra (checklist) đơn lẻ. Nó là một thành phần không thể thiếu trong một hệ thống quản lý chất lượng toàn diện được gọi là GxP (Good 'x' Practice). Hệ thống này bao gồm Thực hành tốt Sản xuất (GMP - Good Manufacturing Practices) và Thực hành tốt Phân phối (GDP - Good Distribution Practices). Về bản chất, GSP đảm bảo rằng chất lượng cao của dược phẩm đã đạt được thông qua GMP không bị suy giảm hoặc phá hủy trong quá trình lưu trữ, trước khi chúng được phân phối đến tay bệnh nhân. Tiêu chuẩn này bao trùm mọi khía cạnh của hoạt động kho, bao gồm thiết kế nhà kho, trang thiết bị, quy trình vận hành, và trình độ nhân sự.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.75\textwidth]{images/GSP.png}
+	\caption{Quy trình thiết lập sơ đồ kho thuốc đạt chuẩn GSP}
+	\label{fig:gsp_diagram}
+\end{figure}
+
+\subsection{Các yêu cầu cốt lõi của GSP về nhiệt độ, độ ẩm, và tài liệu hóa dữ liệu}
+
+Tiêu chuẩn GSP đặt ra ba yêu cầu cốt lõi mà một hệ thống giám sát công nghệ phải giải quyết:
+
+\begin{itemize}
+    \item \textbf{Kiểm soát Nhiệt độ và Độ ẩm:} GSP quy định rõ ràng các dải nhiệt độ bảo quản cụ thể cho từng loại dược phẩm. Các điều kiện phổ biến bao gồm ``kho lạnh'' (thường là $2^\circ$C đến $8^\circ$C), ``kho mát'' ($15^\circ$C đến $25^\circ$C), và ``nhiệt độ phòng được kiểm soát'' (thường không quá $25^\circ$C hoặc $30^\circ$C). Tiêu chuẩn cũng yêu cầu kiểm soát độ ẩm (thường duy trì dưới 70\% RH). Ngoài ra, phải có ``đánh giá độ đồng đều về nhiệt độ và độ ẩm'' (temperature and humidity mapping) trong toàn bộ không gian kho. Ngụ ý rằng việc giám sát tại một điểm duy nhất là không đủ, mà cần một mạng lưới cảm biến phân tán để đảm bảo không có ``điểm nóng'' (hot spots) hoặc ``điểm lạnh'' (cold spots) nào trong kho.
+
+    \item \textbf{Tài liệu hóa Dữ liệu (Documentation):} là yêu cầu nền tảng của GSP và toàn bộ hệ thống GxP. Mọi hoạt động phải được ``ghi chép rõ ràng và minh bạch trong hồ sơ'' và cơ sở phải duy trì ``hồ sơ đầy đủ'' cho việc kiểm toán. Tổ chức Y tế Thế giới (WHO) khuyến nghị sử dụng ``thiết bị giám sát nhiệt độ có khả năng ghi liên tục (continuous recording)'' và phải ``cung cấp tài liệu (documentation) cho từng vị trí cảm biến''.
+\end{itemize}
+
+Hệ thống IoT được thực hiện trong đồ án không chỉ là một hệ thống giám sát; nó là một hệ thống tài liệu hóa GSP tự động. Yêu cầu của GSP về các bản ghi không thể tẩy xóa và có thể truy xuất được thoả mãn:
+
+\begin{itemize}
+    \item \textbf{Ghi liên tục:} Dữ liệu được thu thập và gửi liên tục đến các nền tảng đám mây.
+
+    \item \textbf{Tính toàn vẹn (Audit Trail):} Việc lưu trữ dữ liệu lịch sử trên cơ sở dữ liệu SQLite3 tại máy chủ đám mây AWS EC2 (t2.micro), với mỗi bản ghi đều có dấu thời gian (timestamp) không thể tẩy xóa, đáp ứng đầy đủ yêu cầu GSP.
+
+    \item \textbf{Truy xuất được:} Dữ liệu có thể được truy xuất ngay lập tức thông qua các dashboard hoặc truy vấn API.
+\end{itemize}
+
+\subsection{Rủi ro và hậu quả khi không tuân thủ điều kiện bảo quản}
+
+Việc không tuân thủ các điều kiện bảo quản GSP dẫn đến các rủi ro và hậu quả đa tầng nghiêm trọng:
+\begin{enumerate}
+    \item \textbf{Rủi ro sức khỏe bệnh nhân:} Đây là rủi ro lớn nhất. Dược phẩm bị suy giảm chất lượng (ví dụ: vắc-xin mất hiệu lực) có thể không mang lại tác dụng điều trị, hoặc thậm chí gây hại, trực tiếp đe dọa sức khỏe người sử dụng.
+    \item \textbf{Rủi ro tài chính:} Hàng hóa bị hư hỏng phải bị tiêu hủy, dẫn đến ``thiệt hại kinh tế''. Các đợt thu hồi sản phẩm (product recalls) cũng vô cùng tốn kém và ảnh hưởng đến uy tín thương hiệu.
+    \item \textbf{Rủi ro Pháp lý:} Vi phạm quy định GSP của Bộ Y Tế có thể dẫn đến các hình phạt, và trong trường hợp nghiêm trọng, bị tước Giấy chứng nhận GSP. Mất chứng nhận GSP đồng nghĩa với việc cơ sở phải ngừng hoạt động kinh doanh.
+\end{enumerate}
+Hệ thống được đề xuất trong đồ án được thiết kế để giải quyết hai loại rủi ro chính: (1) Rủi ro diễn biến chậm (slow-onset) như nhiệt độ hoặc độ ẩm trôi dần ra khỏi vùng an toàn (được giám sát bởi SHT30) và (2) Rủi ro sự kiện cấp tính (acute-event) như ngập lụt (được giám sát bởi cảm biến phao điện từ).
+
+\section{Sơ đồ khối tổng quan của hệ thống được đề xuất trong đồ án}
+
+Để đáp ứng các yêu cầu khắt khe về giám sát môi trường và phòng chống ngập lụt theo tiêu chuẩn GSP, kiến trúc hệ thống IoT trong đồ án được thiết kế theo mô hình phân lớp 3 tầng (3-tier Architecture) bao gồm: Lớp Thiết bị (Perception \& Control), Lớp Mạng (Network \& Transport) và Lớp Ứng dụng (Application \& Data). Bảng \ref{tab:system_architecture} trình bày chi tiết mục đích, các thành phần cụ thể và công nghệ liên quan được triển khai trong từng lớp kiến trúc.
+
+\begin{table}[htbp]
+	\centering
+	\small
+	\begin{tabularx}{\textwidth}{@{} p{2.6cm} p{2.8cm} X p{2.8cm} @{}}
+		\toprule
+		\textbf{Lớp Kiến trúc} & \textbf{Mục đích} & \textbf{Thành phần cụ thể trong Đồ án} & \textbf{Giao thức / Công nghệ} \\
+		\midrule
+		\textbf{Lớp 1: Thiết bị} \newline \textit{(Perception \& Control Firmware)} & Thu thập dữ liệu môi trường, giám sát ngập, kích hoạt cảnh báo vật lý và điều phối tác vụ thời gian thực. & 
+		-~Vi điều khiển ESP32 chạy FreeRTOS với core controller (file điều phối chính). \newline
+		-~Cảm biến SHT30 đo nhiệt độ/độ ẩm độ chính xác cao. \newline
+		-~Cảm biến mực nước (phao điện từ) giám sát nguy cơ ngập. \newline
+		-~Thiết bị chấp hành: còi buzzer, LED cảnh báo, N-MOSFET 2N7000 điều khiển máy bơm thả chìm 5V DC bằng PWM, diode Schottky 1N5822 chống dội. \newline
+		-~Module SIM A7680C (UART) cho SMS, cuộc gọi \& dự phòng kết nối. \newline
+		-~Các task FreeRTOS: \texttt{sensor}, \texttt{send\_mqtt}, \texttt{email\_task}, \texttt{rx\_task}. \newline
+		-~Các module phần mềm: I2C, GPIO, MQTT-TCP, SMTP Client (SSL), UART, Wi-Fi Connection, logic ngưỡng \& chống nhiễu Hysteresis. & 
+		-~I2C (SHT30). \newline
+		-~GPIO (phao, còi, LED, MOSFET PWM). \newline
+		-~UART + AT Command (A7680C). \newline
+		-~FreeRTOS (Task, Queue). \\
+		\addlinespace
+		\midrule
+		\textbf{Lớp 2: Mạng} \newline \textit{(Network \& Transport)} & Truyền dữ liệu thời gian thực và định kỳ; đảm bảo dự phòng kênh liên lạc 24/7. & 
+		-~Kết nối Wi-Fi (ESP32) để đẩy dữ liệu giám sát trực tiếp. \newline
+		-~Kênh 4G/LTE qua A7680C cho SMS/cuộc gọi cảnh báo và dự phòng truyền thông khi mất Wi-Fi. \newline
+		-~Kiến trúc hybrid: dữ liệu real-time qua MQTT; dữ liệu định kỳ có cấu trúc qua HTTP POST lên backend (hỗ trợ retry/xử lý lỗi). & 
+		-~MQTT (Publish/Subscribe, QoS 1). \newline
+		-~WebSocket (Socket.IO đẩy dữ liệu xuống Web Dashboard). \newline
+		-~SMTP (SSL/TLS) gửi email cảnh báo. \newline
+		-~SMS/Voice call (A7680C). \\
+		\addlinespace
+		\midrule
+		\textbf{Lớp 3: Ứng dụng} \newline \textit{(Application \& Data)} & Lưu trữ, xử lý, trực quan hóa; vận hành cảnh báo đa kênh; hỗ trợ quản trị tuân thủ GSP. & 
+		-~Website quản lý tự phát triển: Frontend (dashboard thời gian thực, bảng lịch sử, điều khiển từ xa) + Backend RESTful API tiếp nhận dữ liệu. \newline
+		-~Cơ sở dữ liệu SQLite3: bảng chuỗi thời gian dữ liệu cảm biến, lịch sử cảnh báo, cấu hình hệ thống; phục vụ truy vấn/báo cáo GSP. \newline
+		-~Email Server (Gmail SMTP) gửi cảnh báo; điện thoại người quản lý nhận SMS/cuộc gọi khẩn. \newline
+		-~Cơ chế cảnh báo đa kênh: Email $\rightarrow$ SMS/Cuộc gọi $\rightarrow$ Web Dashboard; đồng thời ghi log lịch sử. & 
+		-~Backend: Node.js + Express + Aedes (MQTT Broker) trên AWS EC2 (t2.micro). \newline
+		-~Database: SQLite3. \newline
+		-~Frontend: HTML/CSS/JS + Chart.js + Socket.IO Client. \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Kiến trúc phân lớp tổng thể của hệ thống IoT đề xuất}
+	\label{tab:system_architecture}
+\end{table}
+
+\section{Các thành phần phần cứng cốt lõi}
+
+\subsection{Vi điều khiển ESP32}
+
+Hệ thống sử dụng vi điều khiển ESP32, cụ thể là module ESP-WROOM-32D/32E, tích hợp CPU Xtensa lõi kép (Dual-Core) 32-bit LX6 với tần số xung nhịp lên đến $240\text{ MHz}$, bộ nhớ Flash $4\text{MB}$, SRAM $520\text{KB}$ cùng các giao tiếp không dây tích hợp sẵn bao gồm Wi-Fi 802.11 b/g/n và Bluetooth Low Energy (BLE 4.2).
+
+Kiến trúc lõi kép là yếu tố then chốt bảo đảm độ tin cậy của hệ thống giám sát thời gian thực:
+\begin{itemize}
+    \item Các tác vụ ngăn xếp mạng (Network Stack) như duy trì kết nối Wi-Fi, bắt tay bảo mật SSL/TLS (cho HTTP/SMTP), và gửi nhận gói tin MQTT là những tác vụ phức tạp, tốn tài nguyên và tiềm ẩn nguy cơ chặn luồng (blocking) khi mạng suy hao.
+    \item Ngược lại, các tác vụ giám sát nhiệt độ, độ ẩm (đọc cảm biến SHT30, kiểm tra phao ngập lụt, phát xung PWM) đòi hỏi tính thời gian thực nghiêm ngặt và không được phép bị gián đoạn.
+    \item Với hệ điều hành FreeRTOS trên ESP32, Lõi 0 (Core 0) được phân bổ chuyên biệt cho các tác vụ truyền thông mạng (Wi-Fi, 4G, MQTT), trong khi Lõi 1 (Core 1) đảm nhiệm toàn bộ tác vụ cảm biến, tính toán thuật toán điều khiển PWM và logic cảnh báo khẩn cấp. Nhờ đó, sự cố ngập lụt hay biến động nhiệt độ luôn được phát hiện và xử lý tức thời.
+\end{itemize}
+
+\subsection{Cảm biến nhiệt độ và độ ẩm SHT30}
+
+Để đo lường nhiệt độ, độ ẩm kho thuốc, hệ thống sử dụng cảm biến kỹ thuật số SHT30 của Sensirion. Cảm biến cung cấp dải đo rộng từ $-40^\circ\text{C}$ đến $125^\circ\text{C}$ đối với nhiệt độ (sai số cực thấp $\pm 0.3^\circ\text{C}$) và từ $0\%$ đến $100\%\text{ RH}$ đối với độ ẩm tương đối (sai số $\pm 2\%\text{ RH}$).
+
+SHT30 giao tiếp trực tiếp với ESP32 thông qua giao thức I2C với địa chỉ cứng $0\text{x}44$ hoặc $0\text{x}45$. Tín hiệu số hóa ngay tại đầu đo giúp loại bỏ hoàn toàn hiện tượng suy hao và nhiễu đường truyền vốn thường gặp trên các cảm biến analog giá rẻ (như LM35 hoặc DHT11), đáp ứng hoàn hảo yêu cầu đo đạc khắt khe của tiêu chuẩn GSP.
+
+\subsection{Cảm biến mực nước phao điện từ}
+
+Để phát hiện ngập lụt tức thời, hệ thống ứng dụng cảm biến mực nước dạng phao từ mini (reed switch float sensor). Cảm biến có cấu tạo cơ điện bền bỉ: một phao nổi chứa vòng nam châm vĩnh cửu di chuyển tịnh tiến dọc theo trục dẫn hướng; bên trong trục là tiếp điểm lưỡi gà (reed switch) kín khí.
+
+Khi mực nước dâng lên chạm ngưỡng $\ge 5\text{mm}$, lực đẩy Archimedes nâng phao lên, từ trường của nam châm kích hoạt đóng tiếp điểm lưỡi gà, tạo tín hiệu ngắt phần cứng (External Interrupt) chuyển từ mức logic cao ($3.3\text{V}$) xuống mức thấp ($0\text{V}$). Thiết kế cơ học đơn giản, chống ăn mòn và có độ tin cậy tuyệt đối, giúp hệ thống phát hiện nguy cơ ngập ngay trong mili-giây đầu tiên mà không bị ảnh hưởng bởi bọt nước hay cặn bẩn.
+
+\subsection{Mạch công suất điều khiển máy bơm (N-MOSFET 2N7000 và Diode 1N5822)}
+
+Để thực hiện chức năng chống ngập chủ động, hệ thống sử dụng máy bơm nước mini 5V DC dạng thả chìm. Do chân GPIO của vi điều khiển ESP32 chỉ cung cấp dòng điện tối đa $12\text{mA}$ ở mức $3.3\text{V}$, mạch kích công suất sử dụng transistor hiệu ứng trường kênh N (N-Channel MOSFET) mã hiệu 2N7000:
+\begin{itemize}
+    \item \textbf{Transistor MOSFET 2N7000:} Có điện áp ngưỡng kích mở cực Gate $V_{\text{GS(th)}}$ thấp (chỉ từ $0.8\text{V} - 2.1\text{V}$), cho phép chân GPIO 3.3V của ESP32 kích mở bão hòa trực tiếp mà không cần mạch đệm hay cách ly quang phức tạp, giảm thiểu diện tích bo mạch và tối ưu hóa tốc độ đáp ứng xung PWM tần số cao ($5\text{ kHz}$).
+    \item \textbf{Diode Schottky 1N5822:} Được mắc song song ngược cực (Flyback Diode) với cuộn dây của động cơ máy bơm. Với tốc độ chuyển mạch siêu nhanh và điện áp rơi cực thấp ($V_F \approx 0.3\text{V}$), diode 1N5822 dập tắt hoàn toàn dòng sức điện động cảm ứng ngược sinh ra khi MOSFET đóng ngắt xung PWM, bảo vệ an toàn cho transistor và triệt tiêu xung nhiễu dội về nguồn vi điều khiển.
+\end{itemize}
+
+\subsection{Module truyền thông di động 4G LTE SIM A7680C}
+
+Kênh truyền thông mạng di động được xây dựng dựa trên module SIM A7680C giao tiếp với ESP32 qua bus UART chuẩn AT Command. Module hỗ trợ đầy đủ các băng tần 4G LTE-FDD/TDD tại Việt Nam và đảm nhận hai vai trò sống còn:
+\begin{enumerate}
+    \item \textbf{Phát cảnh báo khẩn cấp độc lập:} Khi xảy ra sự cố ngập lụt làm mất điện lưới và đứt kết nối Wi-Fi, module kích hoạt gửi tin nhắn SMS chứa tọa độ, thông số nhiệt độ, độ ẩm và thực hiện cuộc gọi thoại trực tiếp đến số điện thoại người quản lý kho.
+    \item \textbf{Đường truyền dữ liệu dự phòng (Auto-failover):} Hệ thống tự động chuyển đổi kênh truyền từ Wi-Fi sang kết nối dữ liệu mạng 4G để duy trì liên tục luồng gói tin MQTT lên máy chủ đám mây AWS EC2.
+\end{enumerate}
+
+\section{Hệ điều hành thời gian thực và kiến trúc phần mềm nhúng}
+
+\subsection{Tổng quan về FreeRTOS và cơ chế đa nhiệm ưu tiên}
+
+Hệ điều hành thời gian thực FreeRTOS (Real-Time Operating System) là hạt nhân mã nguồn mở đóng vai trò quản lý tài nguyên, cho phép vi điều khiển ESP32 thực thi đồng thời nhiều tác vụ (tasks) với các ràng buộc thời gian nghiêm ngặt. Kernel của FreeRTOS quản lý và điều phối các luồng thực thi độc lập, trong đó mỗi luồng chịu trách nhiệm cho một chức năng chuyên biệt. Điểm mạnh của FreeRTOS nằm ở cơ chế lập lịch chiếm quyền ưu tiên (Preemptive Priority-based Scheduling), cho phép hệ thống phân bổ CPU cho tác vụ có mức độ ưu tiên cao nhất tại mọi thời điểm. Cơ chế này chính là yếu tố then chốt bảo đảm tính "thời gian thực" — yêu cầu bắt buộc đối với hệ thống giám sát kho dược phẩm đạt chuẩn GSP.
+
+So với mô hình vòng lặp vô hạn (super-loop) truyền thống vốn dễ bị treo toàn bộ khi một hàm xử lý mạng bị nghẽn (blocking I/O), FreeRTOS giải quyết triệt để vấn đề này bằng cách giải phóng CPU cho các tác vụ quan trọng khác khi tác vụ mạng chuyển sang trạng thái chờ (Blocked State).
+
+\subsection{Các cơ chế giao tiếp liên tác vụ (Inter-Task Communication)}
+
+\subsubsection{Hàng đợi (Queues)}
+
+Hàng đợi (Queues) trong FreeRTOS là cơ chế truyền dữ liệu dạng FIFO (First-In, First-Out) an toàn giữa các tác vụ độc lập. Hàng đợi phát huy hiệu quả vượt trội trong việc xử lý các tác vụ có độ trễ lớn một cách bất đồng bộ và không gây chặn (asynchronous and non-blocking):
+\begin{itemize}
+    \item Tác vụ \texttt{sensor\_task} (ưu tiên cao) phát hiện mực nước ngập hoặc nhiệt độ vượt ngưỡng báo động.
+    \item Hoạt động gửi email qua giao thức mạng SMTP/SSL là một tác vụ I/O mạng tương đối chậm và gây chặn luồng (có thể mất từ $5 - 10$ giây để hoàn tất bắt tay TLS).
+    \item Nếu \texttt{sensor\_task} trực tiếp thực hiện gửi email, nó sẽ bị "đóng băng" trong suốt thời gian này, dẫn đến nguy cơ bỏ lỡ các sự kiện cảm biến tức thời khác.
+    \item Thay vào đó, \texttt{sensor\_task} chỉ đóng gói một thông điệp cảnh báo ngắn gọn (ví dụ: \texttt{"WATER\_LEVEL\_HIGH"}) và đẩy (push) vào hàng đợi \texttt{email\_queue}. Thao tác này hoàn toàn không chặn và chỉ tiêu tốn vài micro-giây.
+    \item Tác vụ \texttt{sensor\_task} ngay lập tức quay trở lại vòng lặp giám sát nhiệt độ, độ ẩm thời gian thực.
+    \item Trong khi đó, tác vụ \texttt{email\_task} (ưu tiên thấp) đang ở trạng thái chờ trên hàng đợi sẽ được đánh thức, lấy thông điệp (pop) ra và thực hiện tiến trình gửi email nền lên máy chủ.
+\end{itemize}
+
+Nhờ cơ chế hàng đợi, hệ thống vừa duy trì độ nhạy thời gian thực tuyệt đối cho khâu phát hiện sự cố, vừa đảm bảo xử lý trọn vẹn các tác vụ mạng nền tảng.
+
+\subsubsection{Đồng bộ hóa và bảo vệ tài nguyên bằng Semaphore và Mutex}
+
+Semaphore và Mutex (Mutual Exclusion) được sử dụng để đồng bộ hóa các sự kiện và bảo vệ tài nguyên chia sẻ (shared resources) khỏi nguy cơ xung đột truy cập đồng thời. Trong hệ thống nhúng của đồ án, hai tài nguyên phần cứng dùng chung quan trọng nhất gồm: (1) Bus I2C kết nối cảm biến SHT30 và (2) Bus UART giao tiếp với module SIM A7680C.
+
+Xem xét kịch bản xung đột tài nguyên (Race Condition) thực tế:
+\begin{enumerate}
+    \item Tác vụ \texttt{rx\_task} nhận được tin nhắn SMS chứa lệnh \texttt{"check"} từ người quản lý và bắt đầu gửi lệnh qua bus I2C để đọc giá trị nhiệt độ, độ ẩm từ SHT30.
+    \item Cùng thời điểm đó, tác vụ \texttt{send\_mqtt\_task} đến chu kỳ gửi định kỳ cũng đồng thời phát lệnh truy vấn SHT30 trên cùng bus I2C.
+    \item Nếu không có cơ chế bảo vệ, tín hiệu trên các đường SDA/SCL sẽ bị xung đột, gây lỗi khung truyền, sinh dữ liệu rác hoặc làm treo ngoại vi I2C của vi điều khiển.
+\end{enumerate}
+
+Giải pháp được áp dụng là khởi tạo một khóa \texttt{i2c\_mutex}. Bất kỳ tác vụ nào muốn truy xuất bus I2C đều phải thực thi hàm \texttt{xSemaphoreTake(i2c\_mutex, portMAX\_DELAY)}. Nếu bus đang bận (Mutex đang bị giữ), tác vụ yêu cầu sẽ tự động chuyển sang trạng thái ngủ cho đến khi Mutex được giải phóng thông qua hàm \texttt{xSemaphoreGive(i2c\_mutex)}. Cơ chế này đảm bảo mọi thao tác truy xuất phần cứng luôn đạt chuẩn an toàn luồng (Thread-safe).
+
+\subsection{Kiến trúc phần mềm đa nhiệm trong đồ án}
+
+Kiến trúc phần mềm tổng thể trên ESP32 tuân thủ chặt chẽ nguyên tắc "Đơn trách nhiệm" (Single Responsibility Principle) ở cấp độ tác vụ RTOS, bao gồm:
+\begin{itemize}
+    \item \textbf{Task \texttt{send\_mqtt\_task}:} Đọc cảm biến nhiệt độ, độ ẩm SHT30, kiểm tra ngưỡng an toàn GSP và đóng gói bản tin JSON gửi định kỳ lên máy chủ AWS EC2 qua MQTT/HTTP.
+    \item \textbf{Task \texttt{sensor\_task}:} Chuyên trách giám sát mực nước ngập qua ngắt phao GPIO và kích hoạt ngay các cảnh báo vật lý (còi, LED) cùng cuộc gọi/tin nhắn SMS khẩn cấp.
+    \item \textbf{Task \texttt{pwm\_task}:} Tính toán chu kỳ xung và điều khiển công suất máy bơm nước 5V DC dạng thả chìm qua transistor N-MOSFET 2N7000.
+    \item \textbf{Task \texttt{rx\_task}:} Lắng nghe liên tục trên cổng UART để tiếp nhận và phân tích các tin nhắn SMS từ người quản lý (cú pháp phản hồi thông số kho \texttt{"check"}).
+    \item \textbf{Task \texttt{email\_task}:} Tiếp nhận thông báo từ hàng đợi \texttt{email\_queue} và thực hiện gửi email cảnh báo qua giao thức bảo mật SMTP/SSL.
+\end{itemize}
+
+Nhờ có phân tách nhiệm vụ rõ ràng giữa các task giúp mã nguồn có tính module hóa cao, vận hành bền bỉ 24/7, dễ dàng khoanh vùng khi gỡ lỗi (debug) và thuận tiện mở rộng thêm các cảm biến hay cơ cấu chấp hành mới trong tương lai.
+
+\section{Các giao thức truyền thông}
+
+Để đảm bảo khả năng vận hành ổn định, phản ứng thời gian thực và an toàn dữ liệu, hệ thống tích hợp đa dạng các giao thức truyền thông từ tầng phần cứng, tầng mạng đến tầng cảnh báo ứng dụng.
+
+\subsection{Giao thức giao tiếp phần cứng}
+
+\subsubsection{Giao thức I2C (Inter-Integrated Circuit)}
+
+Giao thức I2C được sử dụng để kết nối vi điều khiển ESP32 với cảm biến nhiệt độ - độ ẩm kỹ thuật số SHT30. Bus I2C chỉ sử dụng 2 đường tín hiệu vi sai: đường dữ liệu nối tiếp SDA (Serial Data) và đường xung nhịp đồng hồ SCL (Serial Clock), cả hai đều được kéo lên nguồn $3.3\text{V}$ thông qua điện trở kéo $4.7\text{ k}\Omega$.
+
+\begin{itemize}
+    \item \textbf{Cơ chế hoạt động:} ESP32 đóng vai trò Master và SHT30 đóng vai trò Slave tại địa chỉ $0\text{x}44$ (khi chân \texttt{ADDR} nối GND). Tốc độ truyền nhận dữ liệu được thiết lập ở chế độ Fast-mode ($400\text{ kHz}$).
+    \item \textbf{Quy trình đọc dữ liệu:} Master phát điều kiện Start, gửi địa chỉ Slave kèm bit ghi, sau đó gửi lệnh kích hoạt đo lường với độ chính xác cao (\texttt{0x2C06}). Sau khi cảm biến hoàn tất chuyển đổi ADC nội bộ (khoảng $15\text{ms}$), Master phát điều kiện đọc để nhận về chuỗi 6 bytes dữ liệu bao gồm: 2 bytes nhiệt độ + 1 byte CRC-8 kiểm tra lỗi, 2 bytes độ ẩm + 1 byte CRC-8.
+    \item \textbf{Chuyển đổi vật lý:} Giá trị nhiệt độ ($T$) và độ ẩm tương đối ($RH$) được tính toán từ các giá trị số thô $S_T$ và $S_{RH}$ theo công thức:
+    \begin{align}
+        T &= -45 + 175 \cdot \frac{S_T}{2^{16} - 1} \quad (^\circ\text{C}) \\
+        RH &= 100 \cdot \frac{S_{RH}}{2^{16} - 1} \quad (\%)
+    \end{align}
+    Mã kiểm tra CRC-8 đa thức $P(x) = x^8 + x^5 + x^4 + 1$ giúp loại bỏ hoàn toàn các khung dữ liệu bị lỗi do nhiễu môi trường công nghiệp.
+\end{itemize}
+
+\subsubsection{Giao tiếp nối tiếp UART (Universal Asynchronous Receiver-Transmitter)}
+
+Giao tiếp UART được thiết lập giữa cổng Hardware Serial của ESP32 (chân TXD2, RXD2) và module 4G LTE SIM A7680C với tốc độ Baud Rate chuẩn $115200\text{ bps}$, khung truyền 8-N-1 ($8\text{ bit dữ liệu}$, không parity, $1\text{ bit stop}$).
+
+Vi điều khiển điều khiển module SIM hoàn toàn thông qua tập lệnh chuẩn Hayes AT Commands:
+\begin{itemize}
+    \item \texttt{AT}: Kiểm tra trạng thái sẵn sàng và đồng bộ tốc độ truyền thông.
+    \item \texttt{AT+CSQ}: Đo cường độ tín hiệu sóng di động (RSSI).
+    \item \texttt{AT+CREG?}: Kiểm tra trạng thái đăng ký mạng viễn thông.
+    \item \texttt{AT+CMGF=1}: Cấu hình chế độ gửi nhận tin nhắn văn bản (Text Mode).
+    \item \texttt{AT+CMGS="<sdt>"}: Gửi tin nhắn SMS cảnh báo đến số điện thoại khẩn cấp.
+    \item \texttt{ATD<sdt>;}: Thực hiện cuộc gọi thoại khẩn cấp để gây chú ý người vận hành.
+\end{itemize}
+
+\subsubsection{Giao tiếp GPIO và điều chế độ rộng xung LEDC PWM}
+
+Vi điều khiển ESP32 sử dụng các chân GPIO đa dụng để giao tiếp tín hiệu nhị phân và điều khiển công suất:
+\begin{itemize}
+    \item \textbf{Ngắt ngoài GPIO (External Interrupt):} Chân kết nối với cảm biến phao từ được cấu hình ngắt sườn xuống (Falling Edge Trigger) kích hoạt ngay khi tiếp điểm đóng lại do ngập nước, giúp CPU phản hồi trong mili-giây mà không cần quét tuần tự (polling).
+    \item \textbf{Khối phần cứng LEDC PWM:} ESP32 tích hợp bộ điều chế độ rộng xung phần cứng LEDC (LED Control) phát tín hiệu PWM với tần số $5\text{ kHz}$ và độ phân giải 8-bit (chu kỳ nhiệm vụ từ $0$ đến $255$). Tín hiệu này kích trực tiếp cực Gate của N-MOSFET 2N7000 để thay đổi điện áp hiệu dụng cấp cho máy bơm chìm 5V DC, cho phép điều chỉnh lưu lượng nước thoát linh hoạt theo mức độ ngập.
+\end{itemize}
+
+\subsection{Giao thức truyền thông mạng và dữ liệu}
+
+\subsubsection{Giao thức MQTT (Message Queuing Telemetry Transport)}
+
+MQTT là giao thức truyền thông theo mô hình Xuất bản / Đăng ký (Publish/Subscribe) hoạt động trên tầng mạng TCP/IP. Với tiêu đề gói tin (Header) siêu nhẹ chỉ từ 2 bytes, MQTT được lựa chọn làm xương sống truyền thông thời gian thực cho hệ thống IoT:
+\begin{itemize}
+    \item \textbf{Kiến trúc Broker trung tâm:} Máy chủ AWS EC2 (t2.micro) triển khai Eclipse Mosquitto/Aedes Broker đóng vai trò tiếp nhận và điều phối các bản tin giữa thiết bị nhúng và ứng dụng Web.
+    \item \textbf{Mức đảm bảo chất lượng dịch vụ QoS 1 (At least once):} Đảm bảo mọi gói tin dữ liệu quan trắc nhiệt độ, độ ẩm và trạng thái cảnh báo đều được gửi đến máy chủ ít nhất một lần, có cơ chế xác nhận gói tin \texttt{PUBACK} và tự động gửi lại nếu mạng chập chờn.
+    \item \textbf{Cơ chế Di chúc (Last Will and Testament - LWT):} Khi thiết bị ESP32 mất kết nối đột ngột (do mất nguồn hoặc mất sóng), Broker sẽ tự động phát bản tin LWT trên topic \texttt{pharma/device/status} với nội dung \texttt{\{"status": "offline"\}} để Web Dashboard hiển thị cảnh báo mất liên lạc tức thời.
+    \item \textbf{Định dạng dữ liệu JSON:} Dữ liệu cảm biến được đóng gói dưới dạng chuỗi JSON có cấu trúc gọn nhẹ, ví dụ:
+    \begin{center}
+        {\footnotesize\texttt{\{"temp": 22.4, "humi": 62.5, "water": 0, "pump": 0, "rssi": -65\}}}
+    \end{center}
+\end{itemize}
+
+\subsubsection{Giao thức HTTP và kiến trúc RESTful API}
+
+Bên cạnh luồng truyền MQTT thời gian thực, giao thức HTTP/HTTPS được sử dụng cho các tác vụ quản trị và đồng bộ dữ liệu có cấu trúc:
+\begin{itemize}
+    \item Triển khai các RESTful API trên Backend Node.js/ExpressJS với các phương thức chuẩn: \texttt{GET} (truy vấn lịch sử dữ liệu nhiệt độ, độ ẩm, nhật ký sự cố), \texttt{POST} (ghi nhận sự kiện cảnh báo, đăng nhập hệ thống), \texttt{PUT} (cập nhật ngưỡng nhiệt độ/độ ẩm cài đặt).
+    \item Áp dụng cơ chế xác thực phân quyền qua JWT (JSON Web Token) để đảm bảo tính toàn vẹn và bảo mật dữ liệu theo quy định thẩm định hồ sơ điện tử của GSP.
+\end{itemize}
+
+\subsubsection{Giao thức WebSocket (Socket.IO)}
+
+Để cập nhật dữ liệu nhiệt độ, độ ẩm tức thời lên giao diện người dùng mà không cần trình duyệt phải gửi yêu cầu liên tục (HTTP Polling gây lãng phí băng thông), hệ thống sử dụng giao thức WebSocket thông qua thư viện Socket.IO. WebSocket thiết lập một kênh kết nối hai chiều (Full-duplex) liên tục qua một kết nối TCP duy nhất, cho phép máy chủ chủ động đẩy (push) dữ liệu đo đạc mới nhất xuống Dashboard với độ trễ cực thấp ($< 50\text{ms}$).
+
+\subsection{Giao thức cảnh báo}
+
+Để đảm bảo người quản lý kho luôn nhận được thông tin sự cố kịp thời trong mọi tình huống, hệ thống thiết lập cơ chế cảnh báo đa tầng (Multi-tier Escalation Strategy):
+
+\subsubsection{Cảnh báo qua Email (Giao thức SMTP với mã hóa SSL/TLS)}
+
+Khi nhiệt độ hoặc độ ẩm vượt ra khỏi ngưỡng tiêu chuẩn GSP kéo dài quá thời gian trễ cho phép (hysteresis time), tác vụ gửi email được kích hoạt. Sử dụng giao thức SMTP (Simple Mail Transfer Protocol) với giao thức bảo mật SSL/TLS qua cổng 465, hệ thống gửi email cảnh báo chi tiết bao gồm thời gian xảy ra, giá trị nhiệt độ, độ ẩm thực tế, mức ngưỡng vượt quá và hướng dẫn xử lý khẩn cấp đến danh sách hòm thư của cán bộ phụ trách kho.
+
+\subsubsection{Cảnh báo qua mạng di động (SMS và Cuộc gọi thoại qua SIM A7680C)}
+
+Trong trường hợp xảy ra sự cố cấp tính nghiêm trọng như ngập lụt hoặc nhiệt độ kho lạnh vượt ngưỡng nguy hiểm:
+\begin{itemize}
+    \item \textbf{Gửi tin nhắn SMS khẩn cấp:} Module SIM tự động soạn và gửi tin nhắn SMS chứa thông báo ngập nước tức thời đến số điện thoại khẩn cấp đã được cấu hình.
+    \item \textbf{Cuộc gọi thoại tự động (Emergency Voice Call):} Sau khi gửi SMS, module SIM tiếp tục thực hiện cuộc gọi thoại trực tiếp đến số điện thoại người quản lý kho. Cuộc gọi thoại tạo chuông rung mạnh mẽ, đánh thức người trực ca ngay cả trong đêm tối hoặc khi điện thoại đang ở chế độ không có kết nối mạng Internet.
+\end{itemize}
+
+\subsubsection{Chiến lược cảnh báo phân tầng đa cấp}
+
+Sự kết hợp đồng bộ giữa các tầng giao thức cảnh báo tạo nên hệ thống phòng vệ 3 lớp vững chắc:
+\begin{enumerate}
+    \item \textbf{Cấp độ 1 (Tại chỗ):} Bật còi báo động Buzzer và đèn LED cảnh báo trực tiếp tại tủ điều khiển kho.
+    \item \textbf{Cấp độ 2 (Giao diện số):} Đẩy thông báo Popup/Banner nhấp nháy màu đỏ và phát âm thanh cảnh báo trên Web Dashboard thông qua WebSocket.
+    \item \textbf{Cấp độ 3 (Từ xa độc lập):} Tự động phát tán Email SMTP qua đám mây, đồng thời kích hoạt SMS và cuộc gọi thoại tự động qua module 4G LTE mà không phụ thuộc vào hạ tầng mạng Internet tại kho.
+\end{enumerate}
+
+\section{Nền tảng Web và Cơ sở dữ liệu}
+
+Tầng ứng dụng và dữ liệu đóng vai trò là trung tâm tiếp nhận, lưu trữ lâu dài, phân tích xu hướng nhiệt độ, độ ẩm và cung cấp giao diện quản trị từ xa đáp ứng các tiêu chuẩn thẩm định GSP.
+
+\subsection{Hạ tầng máy chủ đám mây AWS EC2}
+
+Toàn bộ dịch vụ Backend, MQTT Broker và cơ sở dữ liệu được triển khai trên nền tảng điện toán đám mây Amazon Web Services (AWS):
+\begin{itemize}
+    \item \textbf{Cấu hình máy ảo EC2:} Sử dụng loại máy ảo \texttt{t2.micro} (1 vCPU, 1GB RAM) vận hành hệ điều hành Ubuntu Server 22.04 LTS. Cấu hình này vừa đảm bảo tối ưu chi phí vận hành, vừa cung cấp tài nguyên tính toán ổn định cho kho dược quy mô vừa và nhỏ.
+    \item \textbf{Chính sách bảo mật (Security Groups):} Thiết lập tường lửa nghiêm ngặt, chỉ mở các cổng dịch vụ cần thiết: cổng 80 (HTTP) và 443 (HTTPS) cho giao diện Web, cổng 1883 cho giao thức MQTT, và cổng 22 (SSH) có bảo vệ bằng khóa chứng thực RSA cho quản trị viên.
+    \item \textbf{Quản lý tiến trình dịch vụ:} Sử dụng công cụ quản lý quy trình PM2 để giám sát liên tục ứng dụng Node.js, đảm bảo khả năng tự động khởi động lại ngay lập tức nếu xảy ra sự cố phần mềm và duy trì tính khả dụng 24/7.
+\end{itemize}
+
+\subsection{Nền tảng Backend với Node.js và Express}
+
+Backend của hệ thống được phát triển trên môi trường thực thi Node.js kết hợp cùng framework Express:
+\begin{itemize}
+    \item \textbf{Kiến trúc hướng sự kiện bất đồng bộ (Event-Driven Non-blocking I/O):} Cho phép máy chủ xử lý đồng thời hàng trăm kết nối thiết bị IoT và phiên người dùng trên Dashboard mà không bị nghẽn luồng I/O.
+    \item \textbf{Bộ điều phối MQTT nội bộ:} Backend tích hợp thư viện MQTT Client (kết nối Mosquitto/
+    Aedes), tự động đăng ký lắng nghe (Subscribe) topic dữ liệu cảm biến \texttt{pharma/+/data}, giải mã gói tin JSON, kiểm tra ngưỡng cảnh báo và ghi trực tiếp vào cơ sở dữ liệu.
+    \item \textbf{Giao tiếp WebSocket (Socket.IO):} Khi nhận được bản tin nhiệt độ, độ ẩm mới từ thiết bị, máy chủ tức thời phát sóng (Broadcast) dữ liệu đến toàn bộ các trình duyệt đang mở bảng điều khiển với độ trễ dưới $50\text{ms}$.
+    \item \textbf{Hệ thống RESTful API:} Cung cấp các điểm cuối (Endpoints) phục vụ xác thực người dùng (JWT Authentication), cấu hình ngưỡng cảnh báo nhiệt độ, độ ẩm và truy xuất dữ liệu lịch sử theo khoảng thời gian.
+\end{itemize}
+
+\subsection{Cơ sở dữ liệu SQLite3 và cấu trúc lưu trữ chuỗi thời gian}
+
+Đối với hệ thống giám sát kho dược quy mô nhỏ, cơ sở dữ liệu quan hệ nhúng SQLite3 được lựa chọn làm giải pháp lưu trữ chính nhờ các ưu điểm vượt trội:
+\begin{itemize}
+    \item \textbf{Phi máy chủ và gọn nhẹ (Serverless \& Zero-Configuration):} SQLite3 hoạt động trực tiếp trong cùng tiến trình với ứng dụng Backend, toàn bộ cơ sở dữ liệu được lưu trữ gói gọn trong một tập tin duy nhất, giúp việc sao lưu dự phòng (*Backup*) và phục hồi dữ liệu (*Disaster Recovery*) diễn ra nhanh chóng, đáp ứng yêu cầu lưu trữ hồ sơ của GSP.
+    \item \textbf{Tuân thủ nghiêm ngặt tính chất ACID:} Đảm bảo tính toàn vẹn dữ liệu (Atomicity, Consistency, Isolation, Durability). Mọi bản ghi nhiệt độ, độ ẩm và sự cố ngập lụt sau khi ghi vào đĩa cứng sẽ không thể bị mất mát hay sai lệch.
+    \item \textbf{Thiết kế bảng dữ liệu chuỗi thời gian (Time-Series Data Structure):}
+    \begin{itemize}
+        \item Bảng \texttt{sensor\_logs}: Lưu trữ dữ liệu nhiệt độ, độ ẩm thu thập định kỳ từ thiết bị nhúng theo thời gian thực, gồm các trường: \texttt{id}, \texttt{timestamp} (dấu thời gian ghi nhận), \texttt{temperature} (nhiệt độ), \texttt{humidity} (độ ẩm), \texttt{water\_level} (trạng thái phát hiện ngập nước $0/1$) và \texttt{pump\_duty} (công suất điều khiển máy bơm $0-100\%$).
+        \item Bảng \texttt{alert\_logs}: Lưu trữ nhật ký các sự cố môi trường và chống ngập để phục vụ theo dõi và truy xuất lịch sử tuân thủ GSP, gồm các trường: \texttt{id}, \texttt{timestamp}, \texttt{alert\_type} (loại sự cố: ngập lụt, nhiệt độ cao/thấp, độ ẩm vượt ngưỡng), \texttt{message} (nội dung thông báo) và \texttt{channel} (kênh cảnh báo đã gửi: Email, SMS, Cuộc gọi).
+    \end{itemize}
+    \item \textbf{Cấu hình hệ thống linh hoạt:} Các thông số ngưỡng nhiệt độ, độ ẩm an toàn theo chuẩn GSP (nhiệt độ $15^\circ\text{C} - 25^\circ\text{C}$, độ ẩm dưới $75\%$), danh sách email nhận tin và số điện thoại trực ca khẩn cấp được cấu hình tập trung trong tập tin môi trường cấu hình của Backend Node.js, giúp hệ thống vận hành an toàn và bảo mật.
+    \item \textbf{Tối ưu hóa chỉ mục (Index Optimization):} Trường \texttt{timestamp} trong bảng dữ liệu được đánh chỉ mục cây tìm kiếm B-Tree, cho phép hệ thống trích xuất lịch sử hàng chục nghìn bản ghi nhiệt độ, độ ẩm trong vài mili-giây để phục vụ hiển thị biểu đồ và xuất báo cáo.
+\end{itemize}
+
+\subsection{Giao diện Web Dashboard và trực quan hóa dữ liệu}
+
+Giao diện Web Dashboard được xây dựng hiện đại, trực quan, hỗ trợ thiết kế tương thích (Responsive Design) trên mọi thiết bị:
+\begin{itemize}
+    \item \textbf{Bảng hiển thị số liệu thời gian thực (Real-time Metrics Cards):} Cập nhật liên tục các chỉ số nhiệt độ, độ ẩm, trạng thái phát hiện ngập và trạng thái máy bơm với mã màu trực quan: Xanh lục (Bình thường trong ngưỡng GSP), Vàng cam (Cảnh báo) và Đỏ (Nguy hiểm / Báo động ngập).
+    \item \textbf{Đồ thị động với Chart.js:} Vẽ biểu đồ nhiệt độ, độ ẩm thời gian thực đa trục, cho phép theo dõi diễn biến nhiệt độ và độ ẩm trực quan, hiển thị rõ các dải ngưỡng an toàn GSP ($15^\circ\text{C} - 25^\circ\text{C}$ và độ ẩm $\le 75\%$).
+    \item \textbf{Bảng tra cứu lịch sử dữ liệu:} Cung cấp bộ lọc theo khoảng thời gian tùy chọn, hỗ trợ phân trang và tích hợp tính năng xuất dữ liệu ra file CSV/Excel phục vụ công tác thanh tra chất lượng và kiểm toán định kỳ.
+    \item \textbf{Bảng điều khiển máy bơm từ xa:} Cho phép người quản trị kích hoạt bật/tắt hoặc điều khiển máy bơm nước thủ công từ xa thông qua giao diện Web khi cần thiết.
+\end{itemize}

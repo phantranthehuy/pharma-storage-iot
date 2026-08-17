@@ -1,0 +1,89 @@
+% LTeX: language=vi-VN
+%===============================================================
+% phuluc.tex — Phụ lục
+%===============================================================
+\chapter*{Phụ lục}
+\addcontentsline{toc}{chapter}{Phụ lục: Sơ đồ nối dây, tập lệnh AT và cấu trúc CSDL}
+\markboth{Phụ lục}{Phụ lục}
+\label{chap:phuluc}
+
+\section*{Phụ lục A: Bảng phân bổ chân GPIO trên vi điều khiển ESP32}
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabularx}{\textwidth}{@{} l l l X @{}}
+		\toprule
+		\textbf{Chân GPIO} & \textbf{Khối kết nối} & \textbf{Chuẩn giao tiếp} & \textbf{Chức năng kỹ thuật} \\
+		\midrule
+		GPIO 32 & Cảm biến SHT30 & I2C SCL ($100\text{ kHz}$) & Xung nhịp đồng hồ bus I2C đọc nhiệt ẩm \\
+		GPIO 33 & Cảm biến SHT30 & I2C SDA ($100\text{ kHz}$) & Đường truyền dữ liệu bus I2C đọc nhiệt ẩm \\
+		GPIO 14 & Cảm biến phao từ & Digital In (Pull-up) & Phát hiện tín hiệu ngập nước tức thời \\
+		GPIO 26 & Mạch lái MOSFET & LEDC PWM ($5\text{ kHz}$) & Điều chế xung PWM 8-bit lái máy bơm 5V DC \\
+		GPIO 16 & Module SIM A7680C & UART1 RX & Nhận dữ liệu và phản hồi tập lệnh AT từ SIM \\
+		GPIO 17 & Module SIM A7680C & UART1 TX & Truyền tập lệnh AT sang module SIM A7680C \\
+		GPIO 15 & Module SIM A7680C & Digital Output & Điều khiển kích xung chân PWRKEY bật nguồn SIM \\
+		GPIO 2  & Đèn LED chỉ thị & Digital Output & Đèn LED báo hiệu trạng thái hệ thống \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Bảng phân bổ chi tiết chân GPIO trên vi điều khiển ESP32}
+	\label{tab:gpio_map_full}
+\end{table}
+
+\clearpage
+\section*{Phụ lục B: Bảng tập lệnh AT Commands điều khiển Module SIMCom A7680C}
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabularx}{\textwidth}{@{} l l X @{}}
+		\toprule
+		\textbf{Tập lệnh AT} & \textbf{Ý nghĩa / Chức năng} & \textbf{Cú pháp / Phản hồi kỳ vọng} \\
+		\midrule
+		\texttt{AT} & Kiểm tra kết nối UART & Phản hồi \texttt{OK} \\
+		\texttt{ATE0} & Tắt chế độ vọng lệnh (Echo) & Phản hồi \texttt{OK} \\
+		\texttt{AT+CPIN?} & Kiểm tra trạng thái thẻ SIM & Phản hồi \texttt{+CPIN: READY} \\
+		\texttt{AT+CSQ} & Đo cường độ tín hiệu sóng di động & Trả về mức sóng (\texttt{+CSQ: rssi,ber}) \\
+		\texttt{AT+CREG?} & Kiểm tra đăng ký mạng viễn thông & Phản hồi \texttt{+CREG: 0,1} (Đã đăng ký) \\
+		\texttt{AT+CMGF=1} & Chuyển chế độ tin nhắn dạng Text Mode & Phản hồi \texttt{OK} \\
+		\texttt{AT+CMGS="<SĐT>"} & Bắt đầu gửi nội dung tin nhắn SMS & Kết thúc bằng ký tự \texttt{Ctrl+Z} (\texttt{0x1A}) \\
+		\texttt{ATD<SĐT>;} & Thực hiện cuộc gọi thoại khẩn cấp & Module quay số gọi đến người quản lý \\
+		\texttt{ATH} & Ngắt cuộc gọi (gác máy) & Phản hồi \texttt{OK} sau thời gian chuông reo \\
+		\texttt{AT+CGDCONT} & Cấu hình APN mạng 4G (v-internet/m3-world) & Thiết lập thông số truy cập Internet di động \\
+		\bottomrule
+	\end{tabularx}
+	\caption{Bảng các tập lệnh AT Commands chính sử dụng trong dự án}
+	\label{tab:at_commands_list}
+\end{table}
+
+\clearpage
+\section*{Phụ lục C: Cấu trúc Cơ sở Dữ liệu Chuỗi Thời gian (SQLite3)}
+
+\begin{lstlisting}[language=SQL, caption={Lược đồ tạo các bảng cơ sở dữ liệu trên Node.js/SQLite3}, label={lst:sqlite_schema}]
+-- Bang 1: Luu tru lich su du lieu vi khi hau va cong suat may bom
+CREATE TABLE IF NOT EXISTS sensor_data (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    device_id TEXT NOT NULL,
+    temperature REAL NOT NULL,
+    humidity REAL NOT NULL,
+    water_detected INTEGER DEFAULT 0,
+    pump_duty INTEGER DEFAULT 0,
+    connection_type TEXT DEFAULT 'WIFI',
+    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Bang 2: Luu tru lich su cac su co canh bao he thong
+CREATE TABLE IF NOT EXISTS system_alerts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    alert_type TEXT NOT NULL,       -- 'WATER_BREACH', 'TEMP_THRESHOLD', 'HUM_THRESHOLD'
+    severity TEXT NOT NULL,         -- 'DANGER', 'WARNING', 'INFO'
+    message TEXT NOT NULL,
+    channels TEXT NOT NULL,         -- 'EMAIL, SMS, CALL'
+    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Index tang toc do truy van bao cao theo khoang thoi gian
+CREATE INDEX IF NOT EXISTS idx_sensor_time ON sensor_data(timestamp);
+CREATE INDEX IF NOT EXISTS idx_sensor_device ON sensor_data(device_id);
+\end{lstlisting}
+
