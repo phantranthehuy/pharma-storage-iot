@@ -12,7 +12,7 @@
 \textbf{2. Về mặt truyền thông và phần mềm:}
 \begin{itemize}
   \item Kiến trúc FreeRTOS đa nhiệm, bất đồng bộ với hàng đợi \texttt{emailQueue} và khóa \texttt{i2c\_mutex}.
-  \item Cơ chế dự phòng Wi-Fi $\leftrightarrow$ 4G LTE (Auto-failover) duy trì kết nối $99.9\%$ và hỗ trợ tra cứu ngoại tuyến qua tin nhắn SMS \texttt{"check"}.
+  \item Cảnh báo ngoại tuyến độc lập qua module SIM A7680C (SMS, Cuộc gọi thoại) và tra cứu thông số kho bằng cú pháp SMS \texttt{"check"} khi mất Internet.
   \item Triển khai Web Dashboard trên AWS EC2, cơ sở dữ liệu chuỗi thời gian SQLite3 đáp ứng Audit Trail GSP và hệ thống cảnh báo đa kênh (Web, Email, SMS, Call).
 \end{itemize}
 \end{frame}
@@ -22,15 +22,17 @@
 \textbf{1. Hạn chế hiện tại của đề tài:}
 \begin{itemize}
   \item Bo mạch thực nghiệm đang sử dụng các module rời ghép nối qua dây cắm.
+  \item Truyền dữ liệu 4G MQTT liên tục chưa hoàn thiện; hiện duy trì cảnh báo khẩn cấp qua SMS/Call.
   \item Chưa tích hợp cơ chế tự động ngắt nguồn điện lưới $220\text{V}$ khi phát hiện ngập nước.
   \item Các ngưỡng vi khí hậu GSP đang được cấu hình tĩnh trong mã nguồn firmware.
 \end{itemize}
-\vspace{0.25cm}
+\vspace{0.15cm}
 \textbf{2. Định hướng phát triển lên Đồ án tốt nghiệp:}
 \begin{enumerate}
   \item \textbf{Thiết kế bo mạch PCB:} Tích hợp nguồn AC-DC cách ly và vỏ hộp chuẩn IP65.
+  \item \textbf{Hoàn thiện 4G MQTT:} Tối ưu hóa ngăn xếp TCP/IP truyền dòng dữ liệu liên tục khi mất Wi-Fi.
   \item \textbf{Cơ chế ngắt điện tự động ATS 220V:} Triệt tiêu nguy cơ rò điện, chập cháy khi ngập.
   \item \textbf{Cấu hình động \& Nâng cấp từ xa (FOTA):} Thay đổi ngưỡng và nạp firmware qua Web.
-  \item \textbf{Ứng dụng AI/ML:} Dự báo xu hướng nhiệt độ, độ ẩm và cảnh báo sớm sự cố.
+  \item \textbf{Ứng dụng AI/ML \& Giọng nói:} Dự báo nhiệt ẩm sớm và điều khiển bằng giọng nói.
 \end{enumerate}
 \end{frame}

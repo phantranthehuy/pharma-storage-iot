@@ -41,7 +41,7 @@
 \end{frame}
 
 \begin{frame}
-\frametitle{Truyền thông MQTT \& Tự động chuyển mạng 4G}
+\frametitle{Truyền thông MQTT \& Cảnh báo ngoại tuyến qua SIM}
 \begin{columns}[T]
   \begin{column}{0.50\textwidth}
     \textbf{Giao thức MQTT \& Gói tin JSON:}
@@ -53,7 +53,7 @@
     \vspace{0.15cm}
     \textbf{Dự phòng mất mạng:}
     \begin{itemize}
-      \item Wi-Fi lỗi 3 lần liên tiếp $\rightarrow$ tự động chuyển sang \texttt{4G-SIM Fallback Mode}.
+      \item Khi mất Wi-Fi $\rightarrow$ Kích hoạt kênh ngoại tuyến SMS \& Cuộc gọi khẩn cấp qua module SIM A7680C.
       \item Thử kết nối lại Wi-Fi mỗi $30\text{s}$ và tự động kết nối lại khi có sóng.
     \end{itemize}
   \end{column}

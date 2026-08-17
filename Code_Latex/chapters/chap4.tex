@@ -15,7 +15,7 @@ Phần mềm trong hệ thống IoT giám sát kho dược phẩm và chống ng
 	\item \textbf{Đóng gói và truyền dữ liệu chuỗi thời gian:} Đóng gói các thông số môi trường thành bản tin chuỗi JSON gọn nhẹ và publish lên Broker MQTT (topic \texttt{v1/devices/me/telemetry}) định kỳ mỗi $10\text{ giây}$, kết hợp gửi HTTP POST đồng bộ mỗi $60\text{ giây}$.
 	\item \textbf{Xử lý cảnh báo vượt ngưỡng GSP:} Tự động so sánh dữ liệu với các ngưỡng an toàn ($15^\circ\text{C} \le \text{Nhiệt độ} \le 30^\circ\text{C}$, $\text{Độ ẩm} \le 70\%$). Khi vượt ngưỡng, kích hoạt hàng đợi \texttt{emailQueue} để gửi Email SMTP mã hóa SSL (Port 465) và gửi tin nhắn SMS cảnh báo qua module SIM A7680C (kèm cơ chế chống spam $15\text{ phút}$).
 	\item \textbf{Tự động kích hoạt chống ngập và Cooldown:} Khi phát hiện ngập nước ($\text{mực nước} \ge 1$), lập tức bật xung LEDC PWM $100\%$ (\texttt{duty = 255}) qua chân GPIO26 để chạy máy bơm xả nước, đồng thời thực hiện cuộc gọi khẩn cấp $15\text{ giây}$ và gửi SMS/Email báo động. Khi nước rút về 0, duy trì bơm chạy tiếp $5\text{ phút}$ ($300\text{ giây}$) rồi tự động ngắt.
-	\item \textbf{Chuyển mạng dự phòng tự động (Failover Mode):} Tự động phát hiện mất kết nối Wi-Fi (sau 3 lần gửi lỗi) để chuyển sang chế độ dự phòng qua mạng di động 4G LTE bằng module SIM A7680C, và tự động khôi phục về Wi-Fi khi có sóng trở lại.
+	\item \textbf{Cảnh báo ngoại tuyến và Chuyển mạng dự phòng:} Tự động phát hiện mất kết nối Wi-Fi (sau 3 lần gửi lỗi) để chuyển sang chế độ cảnh báo ngoại tuyến độc lập (SMS, Cuộc gọi thoại khẩn cấp) qua module SIM A7680C, và tự động khôi phục về Wi-Fi khi có sóng trở lại.
 	\item \textbf{Điều khiển từ xa và tra cứu ngoại tuyến:} Lắng nghe lệnh điều khiển công suất bơm từ xa qua topic MQTT \texttt{v1/devices/me/pump} để cập nhật duty cycle PWM tức thời; đồng thời lắng nghe lệnh SMS \texttt{"check"} qua cổng UART để phản hồi tin nhắn SMS thông số nhiệt độ, độ ẩm mà không cần kết nối Internet.
 \end{itemize}
 
@@ -169,7 +169,7 @@ void sensor(void* arg) {
 
 Tác vụ \texttt{send\_mqtt} vận hành với chu kỳ $10\text{ giây}$, chịu trách nhiệm đọc dữ liệu nhiệt độ, độ ẩm từ cảm biến SHT30 qua bus I2C, kiểm tra tài nguyên hệ thống (RSSI sóng Wi-Fi và bộ nhớ RAM Heap còn trống), sau đó đóng gói bản tin JSON và đẩy lên máy chủ AWS EC2.
 
-Thuật toán chuyển mạng dự phòng (Failover) hoạt động theo cơ chế phát hiện lỗi chủ động: nếu việc gửi gói tin qua mạng Wi-Fi thất bại 3 lần liên tiếp, hệ thống lập tức chuyển sang chế độ \texttt{4G-SIM Fallback Mode} sử dụng module SIM A7680C. Đồng thời, một bộ đếm nền định kỳ mỗi $30\text{ giây}$ sẽ tự động dò quét lại mạng Wi-Fi để khôi phục kết nối không dây chính khi mạng phục hồi. Lưu đồ thuật toán được minh họa trên Hình \ref{fig:flowchart_giam_sat_truyen_10s}.
+Thuật toán dự phòng (Failover) hoạt động theo cơ chế phát hiện lỗi chủ động: nếu việc gửi gói tin qua mạng Wi-Fi thất bại 3 lần liên tiếp, hệ thống lập tức chuyển sang chế độ \texttt{4G-SIM Fallback Mode} sử dụng module SIM A7680C để duy trì việc phát cảnh báo ngoại tuyến (SMS, Cuộc gọi thoại) và tiếp nhận tra cứu SMS. Đồng thời, một bộ đếm nền định kỳ mỗi $30\text{ giây}$ sẽ tự động dò quét lại mạng Wi-Fi để khôi phục kết nối không dây chính khi mạng phục hồi. Lưu đồ thuật toán được minh họa trên Hình \ref{fig:flowchart_giam_sat_truyen_10s}.
 
 \begin{figure}[H]
 	\centering

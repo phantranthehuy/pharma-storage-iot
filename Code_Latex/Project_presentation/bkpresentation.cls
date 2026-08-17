@@ -99,21 +99,21 @@
   \begingroup
     \setlength{\fboxrule}{0.6pt}%
     \setlength{\fboxsep}{1pt}%
-    \fcolorbox{BKTemplate}{white}{\includegraphics[width=#1]{#2}}%
+    \fcolorbox{BKTemplate}{white}{\includegraphics[width=\dimexpr#1-2\fboxrule-2\fboxsep\relax]{#2}}%
   \endgroup
 }
 \newcommand{\bkimageboxwh}[3]{%
   \begingroup
     \setlength{\fboxrule}{0.6pt}%
     \setlength{\fboxsep}{1pt}%
-    \fcolorbox{BKTemplate}{white}{\includegraphics[width=#1,height=#2,keepaspectratio]{#3}}%
+    \fcolorbox{BKTemplate}{white}{\includegraphics[width=\dimexpr#1-2\fboxrule-2\fboxsep\relax,height=\dimexpr#2-2\fboxrule-2\fboxsep\relax,keepaspectratio]{#3}}%
   \endgroup
 }
 \newcommand{\bkimageboxh}[2]{%
   \begingroup
     \setlength{\fboxrule}{0.6pt}%
     \setlength{\fboxsep}{1pt}%
-    \fcolorbox{BKTemplate}{white}{\includegraphics[height=#1]{#2}}%
+    \fcolorbox{BKTemplate}{white}{\includegraphics[height=\dimexpr#1-2\fboxrule-2\fboxsep\relax]{#2}}%
   \endgroup
 }
 

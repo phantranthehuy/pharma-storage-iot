@@ -43,7 +43,7 @@
 
 \begin{frame}
 \frametitle{Mạch công suất máy bơm PWM \& Module SIM 4G}
-\begin{columns}[T,totalwidth=\textwidth]
+\begin{columns}[T,onlytextwidth]
   \begin{column}{0.48\textwidth}
     \textbf{Mạch động lực máy bơm 5V DC:}
     \begin{itemize}
@@ -56,12 +56,12 @@
       \item Giao tiếp UART1 ($115200\text{ bps}$, AT Command).
       \item Hỗ trợ gửi SMS, gọi thoại cảnh báo \& dữ liệu 4G LTE dự phòng.
     \end{itemize}
-  \end{column}
-  
+  \end{column}%
+  \hfill
   \begin{column}{0.48\textwidth}
     \centering
     \bkimageboxwh{\textwidth}{0.68\textheight}{images/Schematic_pwm.png}
-  \end{column}
+  \end{column}%
 \end{columns}
 \end{frame}
 

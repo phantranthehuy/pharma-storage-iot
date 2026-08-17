@@ -3,7 +3,7 @@
 
 \begin{frame}
 \frametitle{Mô hình phần cứng thực tế \& Web Dashboard}
-\begin{columns}[T,totalwidth=\textwidth]
+\begin{columns}[T,onlytextwidth]
   \begin{column}{0.48\textwidth}
     \textbf{Mô hình thực nghiệm phần cứng:}
     \begin{itemize}
@@ -12,8 +12,8 @@
     \vspace{0.1cm}
     \centering
     \bkimageboxwh{\textwidth}{0.48\textheight}{images/mo_hinh.jpg}
-  \end{column}
-  
+  \end{column}%
+  \hfill
   \begin{column}{0.48\textwidth}
     \textbf{Web Dashboard sử dụng PORT3000:}
     \begin{itemize}
@@ -22,13 +22,13 @@
     \vspace{0.1cm}
     \centering
     \bkimageboxwh{\textwidth}{0.48\textheight}{images/dashboard.png}
-  \end{column}
+  \end{column}%
 \end{columns}
 \end{frame}
 
 \begin{frame}
 \frametitle{Kết quả thử nghiệm Cảnh báo đa kênh \& Điều khiển từ xa}
-\begin{columns}[T,totalwidth=\textwidth]
+\begin{columns}[T,onlytextwidth]
   \begin{column}{0.48\textwidth}
     \textbf{1. Cảnh báo phân cấp chuẩn GSP:}
     \begin{itemize}
@@ -39,8 +39,8 @@
     \vspace{0.1cm}
     \centering
     \bkimageboxwh{\textwidth}{0.40\textheight}{images/email.png}
-  \end{column}
-  
+  \end{column}%
+  \hfill
   \begin{column}{0.48\textwidth}
     \textbf{2. Điều khiển máy bơm từ xa:}
     \begin{itemize}
@@ -49,7 +49,7 @@
     \vspace{0.1cm}
     \centering
     \bkimageboxwh{\textwidth}{0.40\textheight}{images/giao_dien_pwm.png}
-  \end{column}
+  \end{column}%
 \end{columns}
 \end{frame}
 
@@ -66,9 +66,9 @@
     Thời gian gửi Email cảnh báo (SMTP SSL) & \textbf{$2.8$ giây} & Nhanh, đầy đủ nội dung \\
     Thời gian gửi tin nhắn SMS cảnh báo & \textbf{$3.5$ giây} & Đạt chuẩn mạng viễn thông \\
     Độ trễ cuộc gọi thoại khẩn cấp & \textbf{$4.2$ giây} & Đổ chuông $15\text{s}$ tức thì \\
-    Thời gian tự động chuyển mạng (Wi-Fi $\to$ 4G) & \textbf{$5.2$ giây} & Không gián đoạn dữ liệu \\
+    Phản hồi tra cứu ngoại tuyến (SMS \texttt{"check"}) & \textbf{$4.2$ giây} & Chính xác, không cần Internet \\
     Độ trễ cập nhật Web qua WebSocket & \textbf{$< 50$ ms} & Mượt mà, thời gian thực \\
-    Tỷ lệ truyền tin thành công (MQTT QoS 1) & \textbf{$100\%$} & Toàn vẹn chuỗi thời gian GSP \\
+    Tỷ lệ truyền tin thành công Wi-Fi MQTT & \textbf{$100\%$} & Toàn vẹn chuỗi thời gian GSP \\
     \bottomrule
   \end{tabular}
 \end{table}
