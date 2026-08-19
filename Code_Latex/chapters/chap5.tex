@@ -98,7 +98,7 @@ Kết quả thực nghiệm cho thấy:
 \begin{itemize}
 	\item \textbf{Cảnh báo Email SMTP SSL:} Tác vụ \texttt{send\_mqtt} khi phát hiện nhiệt độ vượt $30^\circ\text{C}$ hoặc khi có ngập nước sẽ đẩy thông điệp vào hàng đợi \texttt{emailQueue}. Trong vòng $2.85\text{ giây}$, email cảnh báo được gửi thành công đến hộp thư người quản lý qua cổng SMTP SSL 465 với đầy đủ tiêu đề và thông số vi phạm chi tiết (Hình \ref{fig:email_alert_result}).
 	\item \textbf{Cảnh báo trực quan và âm thanh Web Dashboard:} Web Dashboard tức thời hiển thị Banner thông báo màu vàng (khi vượt ngưỡng nhiệt ẩm) hoặc Banner màu đỏ khẩn cấp (khi phát hiện ngập nước), đồng thời bộ tổng hợp âm thanh Web Audio API tự động phát tiếng chuông bíp bíp cảnh báo ra loa máy tính với độ trễ $< 50\text{ms}$.
-	\item \textbf{Cơ chế chống ngập PWM và Cooldown 5 phút:} Trong thời gian $< 0.5\text{ giây}$ khi phao dâng, xung PWM trên chân GPIO26 lập tức nhảy lên mức cực đại $100\%$ (\texttt{duty = 255}), máy bơm chìm khởi động hút xả nước với lưu lượng tối đa. Khi mực nước được bơm cạn và phao từ hạ về mức 0, hệ thống duy trì bơm chạy tiếp $300\text{ giây}$ ($5\text{ phút}$) để xả sạch nước tù đọng dưới đáy kho trước khi tự động ngắt và gửi thông báo an toàn \texttt{WATER\_RESTORED} lên Web.
+	\item \textbf{Cơ chế chống ngập PWM và chờ 5 phút} Trong thời gian $< 0.5\text{ giây}$ khi phao dâng, xung PWM trên chân GPIO26 lập tức nhảy lên mức cực đại $100\%$ (\texttt{duty = 255}), máy bơm chìm khởi động hút xả nước với lưu lượng tối đa. Khi mực nước được bơm cạn và phao từ hạ về mức 0, hệ thống duy trì bơm chạy tiếp $300\text{ giây}$ ($5\text{ phút}$) để xả sạch nước tù đọng dưới đáy kho trước khi tự động ngắt và gửi thông báo an toàn \texttt{WATER\_RESTORED} lên Web.
 	\item \textbf{Bộ đếm chống spam:} Thuật toán khóa $15\text{ phút}$ hoạt động chính xác: không gửi email lặp lại trong suốt khoảng thời gian $15\text{ phút}$ tiếp theo nếu thông số vẫn còn dao động quanh ngưỡng.
 \end{itemize}
 
@@ -106,13 +106,13 @@ Kết quả thực nghiệm cho thấy:
 
 Mã nguồn firmware nhúng và thiết kế phần cứng của đồ án đã xây dựng đầy đủ cấu trúc lệnh AT và các hàm điều khiển module viễn thông SIMCom A7680C (bao gồm các hàm gửi tin nhắn SMS cảnh báo, quay số cuộc gọi thoại tự động khẩn cấp $15\text{s}$, tra cứu ngoại tuyến bằng cú pháp SMS \texttt{"check"} và thiết lập kết nối dữ liệu di động 4G MQTT).
 
-Tuy nhiên, trong quá trình đo kiểm thực tế trên mô hình phần cứng thử nghiệm tại phòng thí nghiệm, khối module viễn thông SIM A7680C gặp phải các vấn đề kỹ thuật sau:
+Tuy nhiên, trong quá trình đo kiểm thực tế trên mô hình phần cứng thử nghiệm, khối module viễn thông SIM A7680C gặp phải các vấn đề kỹ thuật sau:
 \begin{itemize}
 	\item \textbf{Hiện tượng sụt áp dòng đỉnh:} Module SIM A7680C đòi hỏi nguồn cấp dòng tức thời lên tới $2.0\text{A}$ khi kích hoạt bộ thu phát cao tần RF. Mạch nguồn pin và module chuyển đổi DC-DC trên mô hình thử nghiệm chưa đáp ứng đủ dung lượng dòng đỉnh, dẫn đến hiện tượng sụt áp và modem tự khởi động lại hoặc không phản hồi đúng tập lệnh AT.
 	\item \textbf{Giới hạn kết nối mạng di động:} Việc đăng ký dịch vụ dữ liệu TCP/IP và gửi SMS gặp lỗi gián đoạn từ khâu nhận diện thẻ SIM và khởi tạo ngữ cảnh mạng PDP trên kit phát triển rời.
 \end{itemize}
 
-Do đó, toàn bộ khối tính năng liên quan đến mạng di động của module SIM A7680C (gửi SMS cảnh báo, cuộc gọi thoại tự động, tra cứu SMS ngoại tuyến và truyền dữ liệu 4G MQTT) **chưa thể hoạt động ổn định trên mô hình thực nghiệm hiện tại**. Nhóm tác giả xác định đây là hạn chế phần cứng trọng tâm và đề xuất giải pháp thiết kế lại mạch nguồn công suất cao, tích hợp All-in-one PCB trong định hướng phát triển lên Đồ án tốt nghiệp.
+Do đó, toàn bộ khối tính năng liên quan đến mạng di động của module SIM A7680C (gửi SMS cảnh báo, cuộc gọi thoại tự động, tra cứu SMS ngoại tuyến và truyền dữ liệu 4G MQTT) chưa thể hoạt động ổn định trên mô hình thực nghiệm hiện tại. Đây là hạn chế phần cứng trọng tâm và đề xuất giải pháp thiết kế lại mạch nguồn công suất cao, tích hợp All-in-one PCB trong định hướng phát triển lên Đồ án tốt nghiệp.
 
 \section{Đánh giá hiệu năng và độ tin cậy của hệ thống}
 
@@ -159,7 +159,7 @@ Qua quá trình thử nghiệm toàn diện, hệ thống đã hoàn thành tố
 		\midrule
 		\textbf{Giám sát vi khí hậu} & Đo $T, H$ chu kỳ $10\text{s}$, chuẩn GSP & Sai số $T \pm 0.2^\circ\text{C}$, $H \pm 2\%$, chu kỳ $10\text{s}$ & \textbf{Đạt} \\
 		\addlinespace
-		\textbf{Chống ngập tự động} & Phao từ mức 1, bơm $100\%$, Cooldown $5\text{p}$ & Phản ứng $0.32\text{s}$, bơm $100\%$ PWM, trễ ngắt $300\text{s}$ & \textbf{Đạt} \\
+		\textbf{Chống ngập tự động} & Phao từ mức 1, bơm $100\%$, chờ $5\text{p}$ & Phản ứng $0.32\text{s}$, bơm $100\%$ PWM, trễ ngắt $300\text{s}$ & \textbf{Đạt} \\
 		\addlinespace
 		\textbf{Cảnh báo trực tuyến} & Email SMTP SSL, Web Banner \& Audio & Gửi Email $2.85\text{s}$, bíp Web Audio, chống spam $15\text{p}$ & \textbf{Đạt} \\
 		\addlinespace
