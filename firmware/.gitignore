@@ -1,0 +1,12 @@
+build/
+sdkconfig*
+!sdkconfig.defaults
+main/local.hpp
+*.sqlite*
+*.env
+*.pem
+*.key
+
+.private/
+**/private.hpp
+!sdkconfig.ota

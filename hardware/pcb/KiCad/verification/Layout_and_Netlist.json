@@ -1,0 +1,61 @@
+{
+  "revision": "R12-LITE – Hroparts J301, CCTC C117",
+  "schematic_pcb_bom_match": true,
+  "erc_before": {
+    "errors": 8,
+    "warnings": 26
+  },
+  "erc_errors": 0,
+  "erc_warnings": 0,
+  "pcb_footprints": 163,
+  "pcb_bom_positions": 162,
+  "pcb_numbered_pad_net_pairs": 467,
+  "schematic_connections_at_pcb_pads_same_as_user_version": true,
+  "field_wiring_symbols_off_board": [
+    "SW1",
+    "R509",
+    "R510",
+    "TP501"
+  ],
+  "routed_segments": 1700,
+  "drc_status": "KiCad 10.0.5: 0 errors, 0 unconnected items, 0 schematic parity issues.",
+  "bench_testing": "Pending",
+  "c103_c119_footprint": "Murata RDEC71H226MWK1H03B; PTH 5.00 mm pitch, 1.20 mm drills",
+  "c103_c119_courtyard_overlaps": 0,
+  "c103_c119_pth_drill_export_verified": true,
+  "board_size_mm": [
+    98,
+    98
+  ],
+  "corner_radius_mm": 3,
+  "mounting_hole_pitch_mm": [
+    89,
+    89
+  ],
+  "front_artwork_area_mm": {
+    "x": [
+      59,
+      89
+    ],
+    "y": [
+      1.4,
+      16.4
+    ]
+  },
+  "unconnected_items": 0,
+  "mcu": "ESP32-S3-WROOM-1U-N16R8",
+  "pcb_deliberately_unconnected_pads": 14,
+  "vias": 189,
+  "copper_ground_zones": 2,
+  "drc_errors": 0,
+  "drc_warnings": {
+    "lib_footprint_mismatch": 1,
+    "text_thickness": 22,
+    "text_height": 6,
+    "silk_overlap": 3
+  },
+  "schematic_parity_issues": 0,
+  "bom_status": "FAB_READY_WITH_CONDITIONS",
+  "bom_footprints_updated": 24,
+  "c117_footprint": "Pharma:C_1206_3216Metric"
+}

@@ -1,0 +1,36 @@
+\chapter{Quy trình kiểm thử đề xuất}
+\label{app:kiemthu}
+
+\section{Kiểm tra nguồn không tải và có tải}
+Mục tiêu là xác định ba đường nguồn hoạt động trong khoảng cho phép ở trạng thái khởi động và dưới các tải đại diện. Trước khi cấp nguồn, đối chiếu chiều các linh kiện phân cực, vị trí cầu chì, jumper, đầu nối và điện trở giữa từng đường nguồn với mass. Kiểm tra trực quan không thay thế phép đo cách điện hoặc kiểm tra linh kiện. Cần xác minh cấu hình jumper theo bản hướng dẫn tương ứng với đúng phiên bản PCB .
+
+Ở lần cấp đầu, tách các nhánh tải theo quy trình hồ sơ, đặt giới hạn dòng phù hợp với nguồn và tình trạng bo. Đo lần lượt TP101, TP103, TP107 và TP105 so với mass, ghi điện áp vào, điện áp từng rail và dòng nguồn sau khi ổn định. Không coi trị số danh định trong phép tính là giới hạn chấp nhận: trước khi thử phải xác định dải đầu vào cho từng tải từ tài liệu linh kiện và điều kiện làm việc thực tế.
+
+Sau kiểm tra không tải, thay bằng tải giả với công suất và khả năng tản nhiệt phù hợp. Thử từng nhánh, sau đó mới thử các nhánh đồng thời theo kế hoạch. Dùng máy hiện sóng kiểm tra ripple và quá độ lúc khởi động, khi tải thay đổi và khi modem phát; ghi phương pháp nối mass của đầu dò, băng thông và điều kiện đo. Với nhánh bơm, đo cả điện áp vi sai tại đầu nối tải, bởi sụt áp trên dây, cầu chì và công tắc làm điện áp tại tải khác điện áp đo ở đầu nguồn.
+
+Bảng kết quả nên gồm điện áp đầu vào, loại tải, dòng tải, giá trị trung bình, cực tiểu, cực đại, ripple và ghi chú. Nếu điện áp hoặc nhiệt độ vượt giới hạn đã chọn, ngừng thử, ghi lại điều kiện và phân tích nguyên nhân trước khi lặp. Một kết quả tại phòng thí nghiệm không đủ chứng minh biên trong mọi điều kiện nhiệt độ và sai số linh kiện.
+\section{Hiệu chuẩn và kiểm tra cảm biến nhiệt độ, độ ẩm}
+Đặt SHT30 cạnh đầu đo tham chiếu, tránh luồng khí trực tiếp, nguồn nhiệt cục bộ và nước đọng. Ghi vị trí, thời gian ổn định, model và tình trạng hiệu chuẩn của thiết bị tham chiếu. Thu thập cặp số đo cùng thời điểm tại nhiều điều kiện trong dải dự kiến, không chỉ một điểm nhiệt độ và một điểm độ ẩm. Lặp phép đo theo các chu kỳ độc lập và kiểm tra độ trễ thay đổi khi môi trường biến thiên.
+
+Với $n$ cặp quan sát, sai lệch tại điểm $i$ là $e_i=x_i-x_{ref,i}$. Sai lệch trung bình $\bar e=(1/n)\sum_i e_i$ mô tả độ lệch có hệ thống ở các điều kiện đã thử. Có thể báo cáo thêm sai lệch tuyệt đối lớn nhất và độ phân tán, nhưng cần phân biệt sai số hệ thống với độ không đảm bảo của đầu đo tham chiếu. Việc hiệu chỉnh phải lưu phiên bản hệ số, thời gian và phương pháp; không hiệu chỉnh chỉ để che đi một lỗi lắp đặt.
+
+Thử ngắt dây và nối lại SHT30 trong điều kiện an toàn để đánh giá phát hiện lỗi I\textsuperscript{2}C. Hệ thống phải phân biệt dữ liệu lỗi hoặc dữ liệu cũ với phép đo mới; dữ liệu lỗi cần có dấu thời gian và mã trạng thái. Ghi cách hệ thống phục hồi khi cảm biến trở lại, không mặc định việc khởi tạo lại luôn thành công.
+\section{Kiểm tra phao và logic mực nước}
+Dùng điện trở thay thế tại từng đầu nối để tạo các trạng thái hở, chập, ướt và khô. Với mỗi ngõ LOW, MID, HIGH, đo điện áp tại đầu ADC đồng thời thu mã ADC và điện áp nguồn 3,3 V. Ghi nhiều mẫu sau khi ổn định, sau đó lặp khi điện áp nguồn và nhiệt độ thay đổi trong các điều kiện có thể tạo ra an toàn. So sánh phân bố các mức để chọn ngưỡng có khoảng cách; nếu các phân bố giao nhau, không khẳng định có thể phân loại tin cậy.
+
+Sau thử điện trở, dùng phao thực và nước trong khay thử. Ghi thứ tự chuyển trạng thái khi mực nước lên và xuống, ảnh hưởng rung tiếp điểm và thời gian xác nhận. Trường hợp LOW khô nhưng MID hoặc HIGH ướt là trạng thái bất nhất cần được báo lỗi, không lấy trung bình để suy ra mực nước hợp lệ. Đứt và chập dây phải được thử riêng cho từng phao. Bản ghi thử gồm đầu nối, điện trở, mức nước, điện áp, mã ADC, trạng thái phân loại và trạng thái bơm.
+\section{Đo dòng và đánh giá bơm}
+Trước khi dùng bơm thật, đo offset mạch INA180 và kiểm tra ít nhất hai mức dòng đã biết bằng tải giả. Hệ số có thể ước lượng từ chênh điện áp đầu ra chia cho chênh dòng tương ứng; so sánh với độ dốc danh định 2 V/A. Vì tín hiệu đi qua bộ lọc RC, cần ghi thời gian chờ trước khi đọc và không dùng đầu ra đã lọc để suy trực tiếp dòng đỉnh .
+
+Khi thử với bơm, ghi điện áp hai đầu bơm, dòng xác lập, phương pháp đo dòng khởi động, duty PWM và thời gian hoạt động. Đo lưu lượng bằng bình chia độ và đồng hồ: $Q=60V/t$ với $V$ tính bằng lít, $t$ tính bằng giây. Mỗi lần thử cần giữ và ghi chiều cao xả, đường kính và chiều dài ống, điều kiện đầu hút và thể tích ban đầu. Lặp trong các điều kiện đại diện, báo cáo từng lần và trung bình; không trình bày ví dụ tính lý thuyết thành số đo.
+
+Thử các trường hợp bơm không khởi động hoặc dòng khác thường chỉ khi đã có cách giới hạn năng lượng và tiêu chí dừng phù hợp. Ngưỡng phát hiện lỗi được xác định từ dữ liệu, độ trễ bộ lọc và sai số ADC; phải thử cả PWM thấp, quá độ và dòng chạy bình thường để đánh giá báo động giả. Phần mềm cần giới hạn thời gian hoạt động và giữ khả năng dừng tại chỗ.
+\section{Đánh giá đường truyền và lưu trữ}
+Ghi phiên bản firmware, phiên bản máy chủ, mạng sử dụng và cấu hình thời gian. Tạo chuỗi sự kiện có định danh, thời gian gửi và thời gian máy chủ nhận; đồng bộ hoặc xác định sai lệch giữa các đồng hồ trước khi tính độ trễ. Kiểm tra bản ghi thiếu, trùng, sai thứ tự và cách đánh dấu chất lượng dữ liệu. Đối với MQTT, ghi mức QoS, trạng thái phiên và các thông số liên quan; với HTTP, ghi mã phản hồi và chính sách thử lại.
+
+Thử mất Wi-Fi ngắn và dài, phục hồi máy chủ, khởi động lại thiết bị và đầy bộ đệm. Khi thử modem, ghi loại carrier, SIM, chất lượng sóng và điện áp tại carrier lúc đăng ký mạng. Chức năng dự phòng chỉ được đánh giá thành công sau khi xác định rõ hành vi trong từng giai đoạn mất mạng và khôi phục; không suy luận từ việc modem trả lời lệnh AT. Kiểm tra lệnh trùng, lệnh cũ, xác thực và điều kiện từ chối lệnh điều khiển trước khi kết luận hệ thống có thể vận hành từ xa.
+\section{Cách tổng hợp kết quả}
+Với mỗi hạng mục, báo cáo phải nêu yêu cầu hoặc tiêu chí đã thống nhất, phương pháp, điều kiện, kết quả từng lần, đánh giá và các ngoại lệ. Đối với độ trễ, ngoài giá trị trung bình cần ghi số mẫu, giá trị lớn nhất và cách xác định điểm bắt đầu -- kết thúc; không mô tả trung bình là giới hạn bảo đảm. Với tỷ lệ thành công, công bố cả số lần thành công và tổng số lần thử, thời gian thử và nguyên nhân thất bại đã quan sát.
+
+Khi có kết quả khác tính toán, trước tiên kiểm tra cấu hình, hiệu chuẩn dụng cụ, cách nối đầu đo và phiên bản thiết kế, sau đó phân tích ảnh hưởng linh kiện và điều kiện môi trường. Dữ liệu đầy đủ có thể đặt ở phụ lục, còn đồ thị và nhận xét đại diện đặt trong chương này. Những ô chưa đo tiếp tục để trống hoặc ghi chưa thực hiện; không ghi đạt dựa trên tài liệu thiết kế.
+

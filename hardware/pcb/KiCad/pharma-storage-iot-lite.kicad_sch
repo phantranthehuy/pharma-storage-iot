@@ -1,0 +1,1192 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "e13d29ac-a167-566a-ae81-2db4076c33a7")
+	(paper "A4")
+	(title_block
+		(title "System Overview")
+		(date "2026-11-24")
+		(company "Pharma Storage IoT")
+		(comment 1 "Graduation Project")
+		(comment 2 "Hardware Schematic")
+	)
+	(lib_symbols)
+	(text "+4.8V supplies the pump and buzzer."
+		(exclude_from_sim no)
+		(at 52.832 155.702 0)
+		(effects
+			(font
+				(size 1.2 1.2)
+			)
+			(justify left)
+		)
+		(uuid "2b97e14e-1d84-5439-b747-65957e7db943")
+	)
+	(text "PHARMA STORAGE IoT"
+		(exclude_from_sim no)
+		(at 142.494 22.606 0)
+		(effects
+			(font
+				(size 3.81 3.81)
+				(thickness 0.762)
+				(bold yes)
+			)
+		)
+		(uuid "337f7ff9-08a7-41b7-997f-37e58ef46458")
+	)
+	(text "SYSTEM OVERVIEW"
+		(exclude_from_sim no)
+		(at 143.51 27.94 0)
+		(effects
+			(font
+				(size 2.54 2.54)
+				(thickness 0.3175)
+			)
+		)
+		(uuid "3c424fd6-8a44-4e13-b889-288542852291")
+	)
+	(text "NOTES"
+		(exclude_from_sim no)
+		(at 52.832 151.638 0)
+		(effects
+			(font
+				(face "KiCad Font")
+				(size 1.905 1.905)
+				(thickness 0.24)
+				(bold yes)
+			)
+			(justify left)
+		)
+		(uuid "71e66eda-709e-559b-9fde-e1db2ef324f0")
+	)
+	(text "Power, ESP32-S3 and peripherals"
+		(exclude_from_sim no)
+		(at 118.872 32.004 0)
+		(effects
+			(font
+				(size 1.905 1.905)
+			)
+			(justify left)
+		)
+		(uuid "d9bb40eb-127f-5ef1-965c-53fd63f1484e")
+	)
+	(wire
+		(pts
+			(xy 91.44 83.82) (xy 115.57 83.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "106aba23-7100-5aa2-8500-09241459aebe")
+	)
+	(wire
+		(pts
+			(xy 231.14 99.06) (xy 237.49 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1339ae85-6f99-5985-9c4a-32f9b1a2a57b")
+	)
+	(wire
+		(pts
+			(xy 162.56 63.5) (xy 167.64 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "18225c8c-2423-4586-aebe-9f7973614a41")
+	)
+	(wire
+		(pts
+			(xy 91.44 118.11) (xy 115.57 118.11)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "466ac6fa-1c21-4673-90da-4bd66690ece7")
+	)
+	(wire
+		(pts
+			(xy 91.44 78.74) (xy 96.52 78.74)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "69f9718e-025e-4639-8f72-16a978ec8d86")
+	)
+	(wire
+		(pts
+			(xy 91.44 123.19) (xy 115.57 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6da6b7aa-6bf3-4c50-bb9c-37842ea921f1")
+	)
+	(wire
+		(pts
+			(xy 187.96 99.06) (xy 191.77 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "71edb654-91ff-4d40-b302-9ceb8a3b40e2")
+	)
+	(wire
+		(pts
+			(xy 167.64 88.9) (xy 191.77 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "84102e25-17f9-5c42-a5a5-5b834ec89e1c")
+	)
+	(wire
+		(pts
+			(xy 167.64 118.11) (xy 191.77 118.11)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8a6b912a-3330-5ab7-9780-2f7e1ffa75c3")
+	)
+	(wire
+		(pts
+			(xy 167.64 133.35) (xy 172.72 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8c858191-accb-4f18-a6dd-a7db161644e7")
+	)
+	(wire
+		(pts
+			(xy 91.44 113.03) (xy 115.57 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9f89a347-0a67-4bdc-ad42-248b45d1ae69")
+	)
+	(wire
+		(pts
+			(xy 91.44 138.43) (xy 96.52 138.43)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "af84ba64-ae80-4f14-a431-ca1b517173e9")
+	)
+	(wire
+		(pts
+			(xy 167.64 123.19) (xy 191.77 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b0243b79-aa58-54d5-ba00-bc54c77e1094")
+	)
+	(wire
+		(pts
+			(xy 91.44 93.98) (xy 115.57 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bd3fe197-b517-543d-b4fe-cb6cead66b9a")
+	)
+	(wire
+		(pts
+			(xy 167.64 128.27) (xy 191.77 128.27)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "becf4ada-814d-5579-bf25-043f7e2dc4dd")
+	)
+	(wire
+		(pts
+			(xy 162.56 53.34) (xy 167.64 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c07c2ae0-3ec0-4e07-9516-dc6161ce734f")
+	)
+	(wire
+		(pts
+			(xy 91.44 133.35) (xy 115.57 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d11dbd6c-db49-4d34-aab1-e0f3c85f93bd")
+	)
+	(wire
+		(pts
+			(xy 91.44 128.27) (xy 115.57 128.27)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e02a083a-a630-472f-a4a4-4f53ea17c75c")
+	)
+	(wire
+		(pts
+			(xy 167.64 93.98) (xy 191.77 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e286b18f-5e4f-5d21-9402-9d8d25571804")
+	)
+	(wire
+		(pts
+			(xy 167.64 83.82) (xy 191.77 83.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f9c189c3-e46b-573e-8b8b-391353f2d20b")
+	)
+	(wire
+		(pts
+			(xy 91.44 88.9) (xy 115.57 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fdc3b592-313f-5a96-8e33-63a1e5bc5164")
+	)
+	(wire
+		(pts
+			(xy 187.96 133.35) (xy 191.77 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fddc49aa-16fb-4ca3-9a11-3492320fff25")
+	)
+	(wire
+		(pts
+			(xy 162.56 58.42) (xy 167.64 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ff340c0a-4c43-4580-a920-5076e08ed1f2")
+	)
+	(label "+3V3"
+		(at 96.52 78.74 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "10f23bc4-dba9-45c7-bc89-09d28563b974")
+	)
+	(label "ALARM_EN"
+		(at 175.26 128.27 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "12903583-1fb3-5f6c-bbc0-04377d129082")
+	)
+	(label "FLOAT_MID_SENSE"
+		(at 95.25 118.11 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "194790a6-a3c8-59b9-a252-a54cd9d38521")
+	)
+	(label "I2C_SCL"
+		(at 95.25 133.35 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "2394fc89-d7a1-5b2f-b970-a2b518f1c120")
+	)
+	(label "PUMP_PWM"
+		(at 175.26 118.11 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "2d2c1fd0-a335-5a26-89e6-987457813022")
+	)
+	(label "+3V3"
+		(at 237.49 99.06 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "327f66c4-0aa2-5838-be08-3bebb1d02f3a")
+	)
+	(label "+6V"
+		(at 187.96 99.06 180)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify right)
+		)
+		(uuid "3715ae78-6346-4154-822f-9e850d17e470")
+	)
+	(label "+3V3"
+		(at 167.64 63.5 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "3f523d8c-d05a-40b9-9f44-cce95ebf98a1")
+	)
+	(label "FLOAT_LOW_SENSE"
+		(at 95.25 113.03 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "4d36329f-3221-5757-987d-68f6567ea8fb")
+	)
+	(label "+6V"
+		(at 167.64 53.34 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "53e664cb-0f01-4f9a-9dbb-6ef7d3b5ea64")
+	)
+	(label "LTE_UART_TX"
+		(at 173.355 88.9 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "5ac5f3ce-b170-5fee-9cb0-5741e5d0e80c")
+	)
+	(label "LTE_UART_RX"
+		(at 173.355 93.98 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "9c451b29-a40b-5c35-b358-6885cb77eccd")
+	)
+	(label "PUMP_I_FILT"
+		(at 175.26 123.19 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "9f1e75a2-ac29-5933-9d80-93f1f6a5d8d2")
+	)
+	(label "USB_D_N"
+		(at 93.98 83.82 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "a06be5f2-eaf2-52a9-9c55-e4b754b58797")
+	)
+	(label "+3V3"
+		(at 96.52 138.43 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "abfcda00-762e-4c8d-be4d-5263a471970c")
+	)
+	(label "+3V3"
+		(at 172.72 133.35 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "ad6238b5-55a3-42dd-9787-d02bc87f8340")
+	)
+	(label "I2C_SDA"
+		(at 95.25 128.27 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "ce1399bc-16a8-5e3e-b2d3-f8aee80bcefb")
+	)
+	(label "FLOAT_HIGH_SENSE"
+		(at 95.25 123.19 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "da3cea98-8469-5a5b-bbdd-c326dd80670f")
+	)
+	(label "+4V8"
+		(at 187.96 133.35 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "de4eff1d-eb44-4951-9f0f-ed669ceeaa18")
+	)
+	(label "+4V8"
+		(at 167.64 58.42 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "e359cb57-49a4-4af9-a2d9-4a46ce82a50e")
+	)
+	(label "USB_D_P"
+		(at 93.98 88.9 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "e736e945-8235-5fa2-93cb-03ec853f4a4a")
+	)
+	(label "LTE_PWR_EN"
+		(at 173.355 83.82 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "f642b3db-9b7f-5b11-9670-ed65cec8bd1f")
+	)
+	(label "USB_VBUS_SENSE"
+		(at 93.98 93.98 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "fddc41b5-3407-52a6-abcd-af466d6d7297")
+	)
+	(sheet
+		(at 191.77 113.665)
+		(size 55.245 23.495)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "07b853c9-c5bd-556d-a869-841337c0d356")
+		(property "Sheetname" "PUMP, CURRENT SENSE AND BUZZER"
+			(at 191.77 111.125 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.905 1.905)
+					(thickness 0.381)
+					(bold yes)
+				)
+				(justify left)
+			)
+		)
+		(property "Sheetfile" "06_Pump.kicad_sch"
+			(at 191.77 138.43 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(pin "PUMP_PWM" input
+			(at 191.77 118.11 180)
+			(uuid "1180288b-5a93-5882-9234-dc6b90667e48")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(pin "PUMP_I_FILT" output
+			(at 191.77 123.19 180)
+			(uuid "e00523f8-1b2c-5115-91e1-535da3e96a36")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(pin "ALARM_EN" input
+			(at 191.77 128.27 180)
+			(uuid "880d09cc-bd32-58db-90be-4eb36ebbb2a6")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(pin "+4V8" input
+			(at 191.77 133.35 180)
+			(uuid "eabc4c4c-c328-436d-aabe-68c9feef014e")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72"
+					(page "7")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 115.57 80.01)
+		(size 52.07 58.42)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "1544ddd9-ac48-52f2-bebb-384503e0ac47")
+		(property "Sheetname" "ESP32-S3 MICROCONTROLLER"
+			(at 115.316 77.978 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.905 1.905)
+					(thickness 0.381)
+					(bold yes)
+				)
+				(justify left)
+			)
+		)
+		(property "Sheetfile" "02_MCU.kicad_sch"
+			(at 115.57 139.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+				(justify left)
+			)
+		)
+		(pin "USB_D_N" bidirectional
+			(at 115.57 83.82 180)
+			(uuid "779a385f-f322-5134-834c-e82db1ed2487")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(pin "USB_D_P" bidirectional
+			(at 115.57 88.9 180)
+			(uuid "5fa06600-9177-5fde-a770-41fb9846af86")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(pin "USB_VBUS_SENSE" input
+			(at 115.57 93.98 180)
+			(uuid "77cc646b-e213-5af2-8af1-fed5cb53a8e4")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(pin "FLOAT_LOW_SENSE" input
+			(at 115.57 113.03 180)
+			(uuid "99063cef-3361-5314-88b6-0f9c83ce82bb")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(pin "FLOAT_MID_SENSE" input
+			(at 115.57 118.11 180)
+			(uuid "f65ffb49-2eec-5333-a9f5-59f1399709b3")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(pin "FLOAT_HIGH_SENSE" input
+			(at 115.57 123.19 180)
+			(uuid "4fd5f4bf-6ee4-587d-a974-cee06f69efbe")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(pin "I2C_SDA" bidirectional
+			(at 115.57 128.27 180)
+			(uuid "6f194bd1-bce0-5d73-9dcf-4a18128dca57")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(pin "I2C_SCL" bidirectional
+			(at 115.57 133.35 180)
+			(uuid "bc50d525-a80e-5d74-b82e-9431b55a072b")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(pin "LTE_PWR_EN" output
+			(at 167.64 83.82 0)
+			(uuid "814cf359-473b-5f59-9e1b-9a51fa74e1ca")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(pin "LTE_UART_TX" output
+			(at 167.64 88.9 0)
+			(uuid "daaaa45e-3f5b-5afe-a41e-11678955c99e")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(pin "LTE_UART_RX" input
+			(at 167.64 93.98 0)
+			(uuid "2e54c04a-62aa-595c-be8e-ff2121de2e84")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(pin "PUMP_PWM" output
+			(at 167.64 118.11 0)
+			(uuid "2bb6e670-a951-51a2-ade7-8d42130d7098")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(pin "PUMP_I_FILT" input
+			(at 167.64 123.19 0)
+			(uuid "26680cca-73ef-57ad-be75-b042f0b48237")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(pin "ALARM_EN" output
+			(at 167.64 128.27 0)
+			(uuid "dbe52c59-c777-5637-bb81-403b08953982")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(pin "+3V3" input
+			(at 167.64 133.35 0)
+			(uuid "2e1ba995-dc4a-400d-ac1d-7f6e521c7eae")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 57.15 74.93)
+		(size 34.29 22.86)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "181a45e1-0c5c-50f0-8194-d7f7533718bc")
+		(property "Sheetname" "USB-C SERIAL / JTAG"
+			(at 57.15 72.39 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.905 1.905)
+					(thickness 0.381)
+					(bold yes)
+				)
+				(justify left)
+			)
+		)
+		(property "Sheetfile" "03_USB.kicad_sch"
+			(at 57.15 98.806 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+				(justify left)
+			)
+		)
+		(pin "USB_D_N" bidirectional
+			(at 91.44 83.82 0)
+			(uuid "2112b0a8-bc1d-5d20-8457-194da749c52b")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(pin "USB_D_P" bidirectional
+			(at 91.44 88.9 0)
+			(uuid "9ed7c4c9-4502-5d0e-b0ed-3c1b1c754891")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(pin "USB_VBUS_SENSE" output
+			(at 91.44 93.98 0)
+			(uuid "cb1bfc96-062b-50f3-b978-3bac2f61b956")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(pin "+3V3" input
+			(at 91.44 78.74 0)
+			(uuid "cd405879-b820-407c-8120-413919f417d2")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 191.77 80.01)
+		(size 39.37 22.86)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "1f710e22-bb07-56d2-a587-bac86816aab4")
+		(property "Sheetname" "TDM2520 PRO LTE"
+			(at 191.516 77.724 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.905 1.905)
+					(thickness 0.381)
+					(bold yes)
+				)
+				(justify left)
+			)
+		)
+		(property "Sheetfile" "04_LTE.kicad_sch"
+			(at 191.77 104.14 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(pin "LTE_PWR_EN" input
+			(at 191.77 83.82 180)
+			(uuid "ca23cad0-1878-5166-a229-9ee29e56e2f3")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(pin "LTE_UART_TX" input
+			(at 191.77 88.9 180)
+			(uuid "414bac5c-4aef-5012-a1c4-2b1e88031263")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(pin "LTE_UART_RX" output
+			(at 191.77 93.98 180)
+			(uuid "5d0da777-2f59-57b2-9aee-c9d3df7db185")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(pin "+6V" input
+			(at 191.77 99.06 180)
+			(uuid "03dee665-ed56-5a16-971d-e7093f3f4d6c")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(pin "+3V3" input
+			(at 231.14 99.06 0)
+			(uuid "cf2f1bc8-f0d5-5c9b-a769-109eeb9eb51d")
+			(effects
+				(font
+					(size 0.94 0.94)
+				)
+				(justify right)
+			)
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 120.65 49.53)
+		(size 41.91 17.78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "b9612082-98ca-54ed-b27d-28ad905f9410")
+		(property "Sheetname" "ADAPTER AND POWER RAILS"
+			(at 120.396 46.99 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.905 1.905)
+					(thickness 0.381)
+					(bold yes)
+				)
+				(justify left)
+			)
+		)
+		(property "Sheetfile" "01_Power.kicad_sch"
+			(at 120.396 68.834 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+				(justify left)
+			)
+		)
+		(pin "+6V" output
+			(at 162.56 53.34 0)
+			(uuid "094f063d-d8e2-5b18-a68a-9e0cf64c1074")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(pin "+4V8" output
+			(at 162.56 58.42 0)
+			(uuid "f63b381e-f843-442e-8408-9df71190ae1d")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(pin "+3V3" output
+			(at 162.56 63.5 0)
+			(uuid "faa98686-aef6-461d-82df-0a5ab287bb1f")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 53.34 109.22)
+		(size 38.1 33.02)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "debb2a53-e876-5088-b8e4-c29130bf4549")
+		(property "Sheetname" "SHT30 AND FLOAT INPUTS"
+			(at 53.34 106.68 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.905 1.905)
+					(thickness 0.381)
+					(bold yes)
+				)
+				(justify left)
+			)
+		)
+		(property "Sheetfile" "05_Sensors.kicad_sch"
+			(at 53.34 143.256 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.016 1.016)
+				)
+				(justify left)
+			)
+		)
+		(pin "FLOAT_LOW_SENSE" output
+			(at 91.44 113.03 0)
+			(uuid "b140ff5b-4dad-53f2-b641-1aa19faa3972")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(pin "FLOAT_MID_SENSE" output
+			(at 91.44 118.11 0)
+			(uuid "b5120fd4-1f6a-56d8-a356-219b4c037f98")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(pin "FLOAT_HIGH_SENSE" output
+			(at 91.44 123.19 0)
+			(uuid "388599ba-153d-5fc9-aa1a-563e341c563a")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(pin "I2C_SDA" bidirectional
+			(at 91.44 128.27 0)
+			(uuid "ed693621-b3ae-513f-9947-1021ecdaaa0c")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(pin "I2C_SCL" bidirectional
+			(at 91.44 133.35 0)
+			(uuid "8dd1f939-aee7-518f-adb6-f934b8d2d187")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(pin "+3V3" input
+			(at 91.44 138.43 0)
+			(uuid "75097820-4afc-4611-8b96-2ef6d820e85d")
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

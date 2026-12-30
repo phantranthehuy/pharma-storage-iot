@@ -1,0 +1,1417 @@
+\chapter{THIẾT KẾ VÀ THỰC HIỆN PHẦN CỨNG}
+\section{Yêu cầu thiết kế}
+Phần cứng của hệ thống được thiết kế nhằm đáp ứng
+các yêu cầu về thu thập dữ liệu môi trường, phát hiện
+mức nước, điều khiển bơm tự động, cảnh báo tại chỗ
+và truyền thông từ xa.
+
+Hệ thống sử dụng nguồn điện một chiều 15 V, được
+cung cấp bởi adapter có dòng điện định mức 2 A,
+tương ứng với công suất định mức 30 W.
+
+Do các khối chức năng sử dụng những mức điện áp
+khác nhau, khối nguồn được thiết kế với ba bộ
+biến đổi hạ áp, tạo ra các mức điện áp 6 V,
+4,8 V và 3,3 V. Chức năng của từng đường nguồn
+được trình bày trong Bảng~\ref{tab:rails}.
+
+\begin{table}[htbp]
+\centering
+\caption{Yêu cầu cấp nguồn cho các khối chức năng}
+\label{tab:rails}
+\begin{tabularx}{\linewidth}{c c X}
+\toprule
+Điện áp & IC nguồn & Khối chức năng được cấp nguồn\\
+\midrule
+6 V   & TPS54302 & Modem truyền thông LTE\\
+4,8 V & TPS54302 & Bơm DC, còi cảnh báo và bộ nguồn 3,3 V\\
+3,3 V & TLV62569 & Vi điều khiển ESP32-S3, cảm biến
+và các mạch tín hiệu\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\section{Phân tích lựa chọn và sơ đồ khối}
+Phần cứng của hệ thống được thiết kế trên PCB tích hợp,
+bao gồm các khối nguồn, xử lý, cảm biến, điều khiển tải
+và truyền thông. Các bộ biến đổi hạ áp Buck cung cấp
+điện áp phù hợp cho từng khối chức năng. Ba công tắc
+phao được bố trí tại các độ cao khác nhau để xác định
+trạng thái mực nước theo từng mức rời rạc. Mạng điện
+trở cuối dây EOL kết hợp với bộ ADC của vi điều khiển
+cho phép phân biệt trạng thái tiếp điểm và các lỗi
+hở dây, chập dây.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+ x=1cm,y=1cm,>=stealth,
+ every node/.style={font=\small},
+ blk/.style={
+  draw,
+  rounded corners=1pt,
+  align=center,
+  text width=3.1cm,
+  minimum height=10mm,
+  inner sep=3pt
+ }
+]
+
+\node[blk] (p) at (0,3)
+ {Khối nguồn\\15 V DC};
+
+\node[blk] (s) at (-4,0)
+ {Khối cảm biến\\SHT30 và phao};
+
+\node[blk] (m) at (0,0)
+ {Khối xử lý\\ESP32-S3};
+
+\node[blk] (a) at (4,0)
+ {Khối chấp hành\\Bơm DC và còi};
+
+\node[blk] (c) at (0,-2)
+ {Khối truyền thông\\Wi-Fi / LTE};
+
+\node[blk] (v) at (0,-4)
+ {Máy chủ\\Giao diện giám sát};
+
+% Duong cap nguon (net dut)
+\coordinate (branch) at (0,1.8);
+
+\draw[dashed,->] (p.south) -- (branch)
+ -- node[right] {3,3 V} (m.north);
+
+\draw[dashed,->] (branch) -| 
+ node[pos=0.85,right] {3,3 V} (s.north);
+
+\draw[dashed,->] (branch) -|
+ node[pos=0.85,right] {4,8 V} (a.north);
+
+\fill (branch) circle (1.2pt);
+
+% Cap nguon modem LTE
+\draw[dashed,->] (p.east) -- (6.1,3)
+ -- (6.1,-2)
+ -- node[above] {6 V (LTE)} (c.east);
+
+% Duong tin hieu va du lieu
+\draw[->] (s.east) -- (m.west);
+
+\draw[->] ([yshift=3mm]m.east)
+ -- ([yshift=3mm]a.west);
+
+\draw[->] ([yshift=-3mm]a.west)
+ -- ([yshift=-3mm]m.east);
+
+\draw[<->] (m.south) -- (c.north);
+\draw[<->] (c.south) -- (v.north);
+
+\end{tikzpicture}
+\caption{Sơ đồ khối tổng quát của hệ thống}
+\label{fig:block}
+\end{figure}
+
+Trong Hình~\ref{fig:block}, nét đứt biểu thị đường
+cấp nguồn, nét liền biểu thị đường truyền tín hiệu
+và dữ liệu. Nhiệm vụ và chức năng của từng khối
+được trình bày như sau:
+
+\begin{itemize}
+
+\item \textbf{Khối nguồn:} Tiếp nhận điện áp 15 V DC
+từ adapter, thực hiện bảo vệ đầu vào và chuyển đổi
+thành các mức điện áp 6 V, 4,8 V và 3,3 V để cấp
+nguồn cho các khối chức năng.
+
+\item \textbf{Khối cảm biến:} Sử dụng cảm biến SHT30
+để thu thập nhiệt độ và độ ẩm môi trường. Ba công
+tắc phao kết hợp với mạng điện trở EOL cung cấp
+tín hiệu xác định trạng thái mực nước và tình
+trạng đường dây cảm biến.
+
+\item \textbf{Khối xử lý:} Sử dụng module
+ESP32-S3-WROOM-1U-N16R8 để thu thập và xử lý dữ
+liệu cảm biến, xác định trạng thái môi trường,
+thực hiện thuật toán dự báo, xử lý cảnh báo và
+tạo tín hiệu điều khiển các thiết bị chấp hành.
+
+\item \textbf{Khối chấp hành:}
+Tiếp nhận tín hiệu điều khiển từ vi điều khiển
+để vận hành bơm DC và còi cảnh báo thông qua
+các MOSFET kênh N AO3400A. Mạch đo dòng sử dụng
+bộ khuếch đại INA180A1 kết hợp với điện trở shunt
+để cung cấp tín hiệu phản hồi dòng điện của bơm
+về khối xử lý.
+
+\item \textbf{Khối truyền thông:} Sử dụng kết nối
+Wi-Fi tích hợp trên ESP32-S3 và bo modem SIMCOM
+A7680C TDM4G-V2 (model A7680C-LNXV) để trao đổi dữ liệu
+giữa bộ điều khiển và máy chủ thông qua mạng Internet.
+Modem LTE còn phục vụ chức năng cảnh báo qua tin nhắn SMS.
+
+\item \textbf{Khối máy chủ và giao diện giám sát:}
+Tiếp nhận, lưu trữ và hiển thị dữ liệu môi trường,
+trạng thái ngập và trạng thái hoạt động của thiết
+bị; cung cấp chức năng giám sát và điều khiển
+hệ thống từ xa.
+
+\end{itemize}
+
+Cấu trúc và nguyên lý hoạt động của từng khối
+được trình bày chi tiết trong các mục tiếp theo.
+Sơ đồ nguyên lý đầy đủ của hệ thống được trình
+bày tại Phụ lục~\ref{app:schematic}.
+\section{Thiết kế khối nguồn}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    x=1cm,y=1cm,>=stealth,
+    every node/.style={font=\small},
+    blk/.style={
+        draw,
+        rounded corners=1pt,
+        align=center,
+        text width=3.1cm,
+        minimum height=10mm,
+        inner sep=3pt
+    }
+]
+
+% Cac khoi chuc nang
+\node[blk] (a) at (0,0)
+    {Adapter\\15 V, 2 A};
+
+\node[blk] (b) at (0,-1.8)
+    {Bảo vệ đầu vào\\Cầu chì, TVS, diode};
+
+\node[blk] (c) at (-3,-3.6)
+    {Buck TPS54302\\6 V};
+
+\node[blk] (d) at (3,-3.6)
+    {Buck TPS54302\\4,8 V};
+
+\node[blk] (e) at (-3,-5.4)
+    {Modem LTE};
+
+\node[blk] (f) at (3,-5.4)
+    {Bơm và còi};
+
+\node[blk] (g) at (-1,-7.2)
+    {Buck TLV62569\\3,3 V};
+
+\node[blk] (h) at (3,-7.2)
+    {ESP32-S3\\và cảm biến};
+
+% Duong noi nguon
+\draw[->] (a.south) -- (b.north);
+
+\coordinate (branch) at (0,-2.9);
+
+\draw (b.south) -- (branch);
+\draw[->] (branch) -| (c.north);
+\draw[->] (branch) -| (d.north);
+
+\draw[->] (c.south) -- (e.north);
+\draw[->] (d.south) -- (f.north);
+
+% Nguon 4,8 V cap cho Buck 3,3 V
+\draw[->] (d.west) -| (g.north);
+
+\draw[->] (g.east) -- (h.west);
+
+\end{tikzpicture}
+\caption{Sơ đồ khối chi tiết nguồn}
+\label{fig:nguonct}
+\end{figure}
+Hình~\ref{fig:nguonct} thể hiện khối bảo vệ đầu vào, hai bộ hạ áp TPS54302 cấp nguồn cho modem và tải, cùng bộ hạ áp TLV62569 nhận nguồn từ nhánh 4,8 V để cấp cho vi điều khiển và cảm biến. Các khối bảo vệ, chuyển đổi và phân phối nguồn được phân tích dưới đây.
+
+\subsection{Nguồn đầu vào và bảo vệ}
+
+Hệ thống sử dụng adapter 15 V DC, dòng điện định
+mức 2 A, tương ứng với công suất định mức 30 W.
+Nguồn điện được kết nối với bo mạch thông qua
+jack DC5525 (J101), có kích thước 5,5 mm
+$\times$ 2,5 mm và cực dương ở tâm.
+Jumper JP101 cho phép lựa chọn nguồn điện từ
+jack DC hoặc đầu nối cấp nguồn ngoài J110.
+
+Mạch bảo vệ đầu vào gồm cầu chì chậm T2A (F101),
+diode TVS hai chiều SMBJ15CA (D101) và diode
+Schottky SS54 (D102).
+
+Cầu chì F101 được mắc nối tiếp trên đường cấp
+nguồn để bảo vệ mạch khi xảy ra quá dòng.
+Diode TVS SMBJ15CA được mắc song song giữa đường
+nguồn sau cầu chì và GND nhằm hạn chế các xung
+quá áp. Diode Schottky SS54 được mắc nối tiếp
+trên đường cấp nguồn để bảo vệ mạch khi nguồn
+điện bị đấu ngược cực tính.
+
+Tụ điện phân C101 có điện dung 100 $\mu$F và
+điện áp định mức 35 V, được bố trí trên đường
+VIN\_PROT để lọc nguồn và hỗ trợ ổn định điện
+áp đầu vào của các bộ biến đổi hạ áp.
+
+Sơ đồ nguyên lý của mạch bảo vệ nguồn đầu vào
+được trình bày trong Phụ lục~\ref{app:schematic}.
+
+\subsection{Cấu trúc và lựa chọn IC nguồn}
+
+Khối nguồn sử dụng ba bộ biến đổi hạ áp (Buck)
+để tạo ra các mức điện áp 6 V, 4,8 V và 3,3 V,
+đáp ứng yêu cầu cấp nguồn của từng khối chức năng.
+
+Hai bộ biến đổi sử dụng IC TPS54302 (U101 và U104)
+nhận điện áp đầu vào từ đường VIN\_PROT.
+Bộ nguồn U101 tạo điện áp 6 V cấp cho modem LTE,
+trong khi bộ nguồn U104 tạo điện áp 4,8 V cấp
+cho bơm DC, còi cảnh báo và bộ nguồn 3,3 V.
+
+IC TPS54302 có dải điện áp đầu vào từ 4,5 V
+đến 28 V, dòng điện đầu ra định mức 3 A và
+tần số đóng cắt 400 kHz \cite{tps}.
+
+Bộ biến đổi sử dụng IC TLV62569 (U103) tạo
+điện áp 3,3 V cấp cho vi điều khiển ESP32-S3,
+cảm biến và các mạch tín hiệu. IC TLV62569
+có dải điện áp đầu vào từ 2,5 V đến 5,5 V,
+dòng điện đầu ra định mức 2 A và tần số
+đóng cắt 1,5 MHz \cite{tlv}.
+
+Do giới hạn điện áp đầu vào của TLV62569,
+bộ biến đổi này được cấp nguồn từ đường
+4,8 V. Cấu trúc phân phối nguồn được thể
+hiện trong Hình~\ref{fig:nguonct}.
+
+Các thông số linh kiện và thông số danh định
+của IC được sử dụng trong quá trình tính toán
+thiết kế được trình bày trong Bảng~\ref{tab:tinh1}.
+
+\begin{table}[htbp]
+\centering
+\caption{Thông số tính toán thiết kế khối nguồn}
+\label{tab:tinh1}
+\small
+\begin{tabularx}{\linewidth}{p{3.8cm} p{3cm} X}
+\toprule
+Linh kiện & Giá trị & Thông số và chức năng \\
+\midrule
+
+Adapter DC
+& 15 V, 2 A
+& Công suất định mức 30 W \\
+
+IC hạ áp TPS54302 (U101, U104)
+& 3 A
+& $V_{\mathrm{FB}}=0{,}596$ V;
+  $f_{\mathrm{SW}}=400$ kHz \cite{tps} \\
+
+IC hạ áp TLV62569 (U103)
+& 2 A
+& $V_{\mathrm{FB}}=0{,}600$ V;
+  $f_{\mathrm{SW}}=1{,}5$ MHz \cite{tlv} \\
+
+Cuộn cảm L101, L104
+& $10\,\mu\mathrm{H}$
+& Bộ nguồn 6 V và 4,8 V \\
+
+Cuộn cảm L103
+& $2{,}2\,\mu\mathrm{H}$
+& Bộ nguồn 3,3 V \\
+
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Trong đó, $V_{\mathrm{FB}}$ là điện áp tham
+chiếu tại chân hồi tiếp của IC, được sử dụng
+để xác định điện áp đầu ra thông qua mạng
+điện trở phân áp. $f_{\mathrm{SW}}$ là tần số
+đóng cắt, được sử dụng trong quá trình tính
+toán cuộn cảm và độ gợn dòng điện.
+
+\subsection{Kết quả thiết kế khối nguồn}
+
+Các đường nguồn được thiết kế với điện áp danh định 6 V, 4,8 V và 3,3 V. Khoảng điện áp tính theo dung sai linh kiện lần lượt là 5,724--6,240 V, 4,563--4,970 V và 3,199--3,440 V. Quá trình xác định điện áp, gợn dòng cuộn cảm, lựa chọn tụ lọc và cân bằng công suất được trình bày trong Phụ lục~\ref{app:powercalc}.
+
+\section{Thiết kế khối vi điều khiển}
+\subsection{Lựa chọn module và mạch phụ trợ}
+
+Module ESP32-S3-WROOM-1U-N16R8 được lựa chọn
+làm bộ xử lý trung tâm của hệ thống. Module
+tích hợp bộ xử lý hai nhân Xtensa LX7,
+bộ nhớ Flash 16 MB, PSRAM 8 MB và hỗ trợ
+kết nối Wi-Fi 2,4 GHz thông qua anten ngoài
+\cite{esp}.
+
+Các ngoại vi tích hợp được sử dụng để đáp ứng
+yêu cầu thu thập dữ liệu, truyền thông và điều
+khiển của hệ thống, bao gồm ADC để đọc tín hiệu
+tương tự, I\textsuperscript{2}C để giao tiếp
+với cảm biến SHT30, UART để giao tiếp với modem
+LTE và LEDC để tạo tín hiệu PWM điều khiển bơm.
+
+Module hoạt động với nguồn điện áp 3,3 V.
+Hai tụ điện C202 (10 $\mu$F) và C203 (100 nF)
+được bố trí trên đường cấp nguồn nhằm giảm
+nhiễu và hỗ trợ ổn định điện áp tại module.
+
+Mạch RESET gồm điện trở kéo lên R201
+(10 k$\Omega$), tụ điện C201 (1 $\mu$F)
+và nút nhấn SW201 kết nối với chân EN.
+Mạng RC tạo thời gian trễ khi cấp nguồn,
+trong khi nút nhấn SW201 cho phép đưa chân
+EN xuống mức thấp để khởi động lại module.
+
+Mạch BOOT gồm điện trở kéo lên R202
+(10 k$\Omega$) và nút nhấn SW202 kết nối
+với GPIO0. Khi GPIO0 được giữ ở mức thấp
+trong quá trình reset, vi điều khiển có
+thể được đưa vào chế độ nạp chương trình.
+
+\subsection{Phân bố chân và mạch giao tiếp}
+
+Các chân GPIO của ESP32-S3 được phân bố
+theo chức năng của từng khối phần cứng,
+bao gồm thu thập dữ liệu cảm biến, điều
+khiển cơ cấu chấp hành, giao tiếp modem
+LTE và hiển thị trạng thái hoạt động.
+
+Bảng~\ref{tab:pins} trình bày chức năng
+của các chân GPIO được sử dụng trong
+thiết kế. Các tín hiệu TX và RX tại
+đầu nối J401 được đặt tên theo phía modem.
+
+\bang{Phân bố chân GPIO của ESP32-S3}{pins}
+{p{2.9cm}p{2.6cm}X}
+
+Khối chức năng & GPIO & Tín hiệu và chức năng\\
+\midrule
+
+Cảm biến SHT30
+& 8, 9
+& SDA, SCL của giao tiếp I\textsuperscript{2}C
+tại J501.\\
+
+Cảm biến mức nước
+& 5, 6, 7
+& Đọc tín hiệu tương tự từ các cảm biến
+LOW, MID và HIGH tại J502, J503 và J504.\\
+
+Điều khiển bơm
+& 10
+& Tạo tín hiệu PWM điều khiển MOSFET
+đóng cắt bơm DC.\\
+
+Đo dòng bơm
+& 1
+& Đọc tín hiệu điện áp tương tự từ
+mạch đo dòng INA180A1.\\
+
+Còi cảnh báo
+& 11
+& Điều khiển mạch đóng cắt còi
+tại đầu nối J602.\\
+
+Nguồn modem LTE
+& 12
+& Điều khiển mạch đóng cắt nguồn
+cấp cho modem LTE.\\
+
+Giao tiếp UART1
+& 17, 18
+& GPIO17 (TX) truyền dữ liệu đến RX
+của modem; GPIO18 (RX) nhận dữ liệu
+từ TX của modem.\\
+
+Nút BOOT
+& 0
+& Lựa chọn chế độ khởi động
+và nạp chương trình.\\
+
+LED trạng thái
+& 15
+& Hiển thị trạng thái hoạt động
+của hệ thống.\\
+
+\hetbang
+
+Trong quá trình khởi tạo chương trình,
+các ngõ ra điều khiển bơm và còi được
+thiết lập ở mức thấp để giữ cơ cấu
+chấp hành ở trạng thái tắt.
+
+Bơm DC được điều khiển bằng tín hiệu PWM
+tạo bởi ngoại vi LEDC tại GPIO10, cho phép
+thay đổi hệ số lấp đầy của tín hiệu điều
+khiển. Còi chủ động tích hợp mạch tạo
+dao động bên trong nên được điều khiển
+bằng tín hiệu bật/tắt tại GPIO11.
+
+Mặc dù sử dụng chung đường nguồn 4,8 V,
+bơm và còi có các mạch đóng cắt độc lập,
+cho phép vi điều khiển thực hiện chức
+năng xử lý ngập và cảnh báo âm thanh
+riêng biệt.
+\section{Thiết kế khối cảm biến}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    x=1cm,y=1cm,>=stealth,
+    every node/.style={font=\small},
+    blk/.style={
+        draw,
+        rounded corners=1pt,
+        align=center,
+        text width=3.1cm,
+        minimum height=10mm,
+        inner sep=3pt
+    }
+]
+
+\node[blk] (a) at (-4,0)
+    {Cảm biến SHT30};
+
+\node[blk] (b) at (-4,-2)
+    {Ba công tắc phao};
+
+\node[blk] (c) at (0,-2)
+    {Mạng điện trở\\EOL và phân áp};
+
+\node[blk] (d) at (4,-1)
+    {ESP32-S3};
+
+\draw[<->] (a.east)
+    -- node[above]{I\textsuperscript{2}C}
+    (4,0) -- (d.north);
+
+\draw[->] (b.east) -- (c.west);
+
+\draw[->] (c.east)
+    -- node[below]{ADC}
+    (4,-2) -- (d.south);
+
+\end{tikzpicture}
+\caption{Sơ đồ khối chi tiết cảm biến}
+\label{fig:camct}
+\end{figure}
+
+Khối cảm biến thực hiện hai chức năng chính:
+giám sát nhiệt độ, độ ẩm môi trường và phát
+hiện mức nước tại khu vực giám sát.
+
+Như thể hiện trong Hình~\ref{fig:camct},
+cảm biến SHT30 trao đổi dữ liệu số với
+vi điều khiển thông qua giao tiếp
+I\textsuperscript{2}C. Ba công tắc phao
+được kết nối với các mạng điện trở cuối
+đường dây (End-of-Line -- EOL) và mạch
+phân áp để chuyển đổi trạng thái tiếp
+điểm thành các mức điện áp tương ứng.
+Các mức điện áp này được đọc và phân
+loại thông qua ADC của ESP32-S3.
+
+\subsection{Cảm biến nhiệt độ và độ ẩm}
+
+Cảm biến SHT30 được lựa chọn để đo đồng
+thời nhiệt độ và độ ẩm tương đối của
+môi trường. Cảm biến tích hợp phần tử
+đo, mạch xử lý tín hiệu và bộ chuyển
+đổi tương tự sang số bên trong, cho
+phép truyền dữ liệu trực tiếp đến
+vi điều khiển thông qua giao tiếp
+I\textsuperscript{2}C \cite{sht}.
+
+Cảm biến được kết nối với bo mạch
+thông qua đầu nối J501 gồm bốn đường
+tín hiệu: nguồn 3,3 V, GND, SDA và SCL.
+Hai đường SDA và SCL được kết nối
+tương ứng với GPIO8 và GPIO9 của
+ESP32-S3.
+
+\subsection{Thiết kế điện trở kéo lên I\textsuperscript{2}C}
+
+Hai đường tín hiệu SDA và SCL của
+giao tiếp I\textsuperscript{2}C hoạt
+động theo nguyên lý cực máng hở
+(Open-drain). Các thiết bị trên bus
+tạo mức logic thấp bằng cách kéo
+đường tín hiệu xuống GND, trong khi
+mức logic cao được thiết lập thông
+qua điện trở kéo lên nguồn.
+
+Trong thiết kế, hai điện trở R501
+và R502 có giá trị 4,7 k$\Omega$,
+được sử dụng để kéo hai đường SDA
+và SCL lên nguồn 3,3 V.
+
+Dòng điện qua điện trở kéo lên khi
+đường tín hiệu ở mức logic thấp
+được xác định:
+
+\begin{equation}
+I_{\mathrm{LOW}}=
+\frac{V_{\mathrm{DD}}-V_{\mathrm{OL}}}
+{R_{\mathrm{PU}}}.
+\end{equation}
+
+Trong đó, $V_{\mathrm{DD}}$ là điện áp
+nguồn, $V_{\mathrm{OL}}$ là điện áp
+tại mức logic thấp và $R_{\mathrm{PU}}$
+là giá trị điện trở kéo lên.
+
+Với $V_{\mathrm{DD}}=3{,}3$ V,
+$R_{\mathrm{PU}}=4{,}7$ k$\Omega$
+và giả thiết $V_{\mathrm{OL}}\approx0$ V,
+dòng điện kéo xuống được ước lượng:
+
+\begin{equation}
+I_{\mathrm{LOW}}\approx
+\frac{3{,}3}{4700}
+\approx0{,}702~\mathrm{mA}.
+\end{equation}
+
+Trong trường hợp module cảm biến
+tích hợp thêm điện trở kéo lên có
+cùng giá trị 4,7 k$\Omega$, điện trở
+kéo lên tương đương trên mỗi đường
+tín hiệu là:
+
+\begin{equation}
+R_{\mathrm{eq}}=
+\frac{4{,}7\times4{,}7}{4{,}7+4{,}7}
+=2{,}35~\mathrm{k}\Omega.
+\end{equation}
+
+Khi đó, dòng điện kéo xuống tương ứng:
+
+\begin{equation}
+I_{\mathrm{LOW}}\approx
+\frac{3{,}3}{2350}
+\approx1{,}404~\mathrm{mA}.
+\end{equation}
+
+Giá trị điện trở kéo lên ảnh hưởng
+đến dòng điện tại mức logic thấp
+và thời gian sườn lên của tín hiệu.
+Điện trở nhỏ giúp giảm thời gian
+sườn lên nhưng làm tăng dòng điện
+mà thiết bị phải kéo xuống khi
+truyền mức logic thấp.
+\subsection{Thiết kế mạch đầu vào phao và tính toán điện áp ADC}
+
+Hệ thống sử dụng ba công tắc phao để phát hiện
+các mức nước LOW, MID và HIGH. Mỗi kênh cảm biến
+được thiết kế với mạng điện trở cuối đường dây
+(End-of-Line -- EOL), cho phép phân biệt trạng
+thái tiếp điểm phao và các sự cố trên đường dây
+kết nối.
+
+Trên PCB, các điện trở kéo lên R503, R505 và R507
+có giá trị 10 k$\Omega$, tương ứng với ba kênh
+cảm biến mức nước.
+
+Mạng điện trở EOL được bố trí tại đầu cảm biến,
+gồm một điện trở 2,2 k$\Omega$ mắc nối tiếp
+với nhánh gồm điện trở 10 k$\Omega$ mắc song
+song với tiếp điểm công tắc phao.
+
+Sự thay đổi trạng thái tiếp điểm làm thay đổi
+điện trở tương đương của mạng EOL, từ đó tạo
+ra các mức điện áp khác nhau tại đầu vào ADC
+của vi điều khiển.
+
+Bỏ qua dòng điện đi vào ADC và dòng rò của
+các linh kiện bảo vệ, điện áp tại đầu vào
+ADC được xác định theo công thức phân áp:
+
+\begin{equation}
+V_{\mathrm{ADC}}\approx
+V_{\mathrm{CC}}
+\frac{R_{\mathrm{EOL}}}
+{R_{\mathrm{PU}}+R_{\mathrm{EOL}}}.
+\end{equation}
+
+Trong đó, $V_{\mathrm{CC}}=3{,}3$ V là điện áp
+nguồn danh định, $R_{\mathrm{PU}}=10$ k$\Omega$
+là điện trở kéo lên trên PCB và
+$R_{\mathrm{EOL}}$ là điện trở tương đương
+của mạng điện trở tại đầu cảm biến.
+
+Khi tiếp điểm phao đóng, điện trở
+10 k$\Omega$ tại đầu cảm biến bị nối tắt.
+Điện trở tương đương của mạng EOL là:
+
+\begin{equation}
+R_{\mathrm{EOL,closed}}=
+2{,}2~\mathrm{k}\Omega.
+\end{equation}
+
+Điện áp tương ứng tại đầu vào ADC:
+
+\begin{equation}
+V_{\mathrm{ADC,closed}}\approx
+3{,}3\frac{2{,}2}{10+2{,}2}
+\approx0{,}595~\mathrm{V}.
+\end{equation}
+
+Khi tiếp điểm phao mở, hai điện trở tại
+đầu cảm biến được mắc nối tiếp, tạo thành
+điện trở tương đương:
+
+\begin{equation}
+R_{\mathrm{EOL,open}}=
+2{,}2+10=12{,}2~\mathrm{k}\Omega.
+\end{equation}
+
+Điện áp tương ứng tại đầu vào ADC:
+
+\begin{equation}
+V_{\mathrm{ADC,open}}\approx
+3{,}3\frac{12{,}2}{10+12{,}2}
+\approx1{,}814~\mathrm{V}.
+\end{equation}
+
+Kết quả tính toán điện áp đối với bốn
+trạng thái của đường tín hiệu được trình
+bày trong Bảng~\ref{tab:tinh3}.
+
+\begin{table}[htbp]
+\centering
+\caption{Trạng thái phao và điện áp ADC danh định}
+\label{tab:tinh3}
+\small
+\begin{tabularx}{\linewidth}{Xcc}
+\toprule
+Trạng thái &
+Điện trở tương đương &
+Điện áp ADC \\
+\midrule
+
+Chập đường dây
+& $0~\Omega$
+& $0~\mathrm{V}$ \\
+
+Khô, tiếp điểm đóng
+& $2{,}2~\mathrm{k}\Omega$
+& $0{,}595~\mathrm{V}$ \\
+
+Ướt, tiếp điểm mở
+& $12{,}2~\mathrm{k}\Omega$
+& $1{,}814~\mathrm{V}$ \\
+
+Hở đường dây
+& Hở mạch
+& $\approx3{,}3~\mathrm{V}$ \\
+
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mạng điện trở EOL tạo ra bốn mức điện áp
+danh định tương ứng với bốn trạng thái:
+chập dây, khô, ướt và hở dây. Đây là cơ sở
+để xây dựng thuật toán phân loại trạng thái
+cảm biến trong phần mềm nhúng.
+
+Các ngưỡng phân loại điện áp được trình bày
+tại Chương 4. Kết quả tính toán trên sử dụng
+điện áp nguồn và giá trị điện trở danh định.
+
+
+\section{Thiết kế khối chấp hành}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    x=1cm,y=1cm,>=stealth,
+    every node/.style={font=\small},
+    blk/.style={
+        draw,
+        rounded corners=1pt,
+        align=center,
+        text width=3.1cm,
+        minimum height=10mm,
+        inner sep=3pt
+    }
+]
+
+\node[blk] (m) at (-4.8,0)
+    {ESP32-S3};
+
+\node[blk] (q) at (0,1.6)
+    {MOSFET AO3400A\\Điều khiển PWM};
+
+\node[blk] (b) at (4,1.6)
+    {Bơm DC};
+
+\node[blk] (i) at (0,0)
+    {Shunt và INA180A1\\Lọc tín hiệu};
+
+\node[blk] (c) at (0,-1.6)
+    {MOSFET AO3400A\\Đóng cắt còi};
+
+\node[blk] (z) at (4,-1.6)
+    {Còi cảnh báo};
+
+\draw[->] (m.north) |- (q.west)
+    node[pos=0.75,above]{PWM};
+
+\draw[->] (q.east) -- (b.west);
+
+\draw[->] (b.south) |- (i.east);
+
+\draw[->] (i.west) --
+    node[above]{ADC} (m.east);
+
+\draw[->] (m.south) |- (c.west)
+    node[pos=0.75,below]{ON/OFF};
+
+\draw[->] (c.east) -- (z.west);
+
+\end{tikzpicture}
+\caption{Sơ đồ khối chi tiết khối chấp hành}
+\label{fig:taict}
+\end{figure}
+
+Khối chấp hành thực hiện hai chức năng:
+điều khiển bơm DC để xử lý nước ngập và
+phát tín hiệu cảnh báo bằng còi.
+
+Như thể hiện trong Hình~\ref{fig:taict},
+bơm và còi được điều khiển thông qua hai
+mạch đóng cắt độc lập sử dụng MOSFET
+kênh N AO3400A.
+
+Mạch điều khiển bơm nhận tín hiệu PWM từ
+vi điều khiển, cho phép thay đổi hệ số
+lấp đầy của tín hiệu cấp cho bơm. Mạch
+điều khiển còi nhận tín hiệu bật/tắt để
+phát cảnh báo âm thanh.
+
+Mạch giám sát dòng điện bơm sử dụng điện
+trở shunt, IC khuếch đại đo dòng INA180A1
+và bộ lọc tín hiệu. Điện áp đầu ra của
+mạch đo dòng được đưa về ADC của ESP32-S3
+để phục vụ chức năng giám sát tải.
+
+\subsection{Lựa chọn bơm và mạch điều khiển PWM}
+
+Bơm DC được lựa chọn để thực hiện chức năng
+thoát nước khi hệ thống phát hiện tình trạng
+ngập. Bơm có kích thước nhỏ, sử dụng điện áp
+thấp và có thể điều khiển thông qua tín hiệu PWM.
+
+Các thông số do nhà cung cấp công bố được
+trình bày trong Bảng~\ref{tab:pump_specs}.
+
+\begin{table}[htbp]
+\centering
+\caption{Thông số kỹ thuật của bơm DC}
+\label{tab:pump_specs}
+\small
+\begin{tabularx}{\linewidth}{XX}
+\toprule
+Thông số & Giá trị công bố \\
+\midrule
+Điện áp hoạt động & 3--5 V DC \\
+Dòng điện hoạt động & 100--200 mA \\
+Lưu lượng & 1,2--1,6 L/phút \\
+Kích thước & $42{,}6\times23{,}9$ mm \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Mạch điều khiển sử dụng MOSFET kênh N
+AO3400A (Q601) mắc theo cấu hình đóng cắt
+phía GND (Low-side Switching).
+
+Tín hiệu PWM từ GPIO10 của ESP32-S3 được
+đưa đến chân Gate của MOSFET thông qua
+điện trở R601 (100 $\Omega$), có chức năng
+hạn chế dòng nạp và xả điện dung cổng.
+
+Điện trở kéo xuống R602 (100 k$\Omega$)
+giữ chân Gate ở mức thấp khi GPIO ở trạng
+thái trở kháng cao, giúp duy trì trạng thái
+ngắt của MOSFET.
+
+Diode Schottky SS34 (D601) được mắc song
+song ngược chiều với bơm, tạo đường dẫn
+cho dòng điện của tải cảm khi MOSFET
+chuyển sang trạng thái ngắt.
+
+Nhánh bơm được bảo vệ bằng cầu chì chậm
+T0.5A (F601). Jumper JP601 cho phép cô lập
+nhánh tải trong quá trình lắp ráp và đo kiểm.
+Bơm được kết nối tại đầu nối J601.
+
+Điện trở shunt R610 được bố trí trên
+đường cấp nguồn của bơm để phục vụ chức
+năng giám sát dòng điện tải.
+
+
+\subsection{Thiết kế mạch đo dòng bơm}
+
+Mạch đo dòng sử dụng phương pháp đo điện
+áp rơi trên điện trở shunt kết hợp với
+IC khuếch đại đo dòng INA180A1 (U603).
+
+Điện trở shunt R610 có điện trở danh định
+0,1 $\Omega$, dung sai $\pm1\%$ và công
+suất định mức 2 W.
+
+Theo định luật Ohm, điện áp rơi trên điện
+trở shunt được xác định:
+
+\begin{equation}
+V_{\mathrm{shunt}}=
+I_{\mathrm{pump}}R_{\mathrm{shunt}}.
+\end{equation}
+
+Công suất tiêu tán trên điện trở shunt:
+
+\begin{equation}
+P_{\mathrm{shunt}}=
+I_{\mathrm{pump}}^2R_{\mathrm{shunt}}.
+\end{equation}
+
+Kết quả tính toán tại các mức dòng điện
+một chiều được trình bày trong
+Bảng~\ref{tab:tinh4}.
+
+\begin{table}[htbp]
+\centering
+\caption{Điện áp và công suất trên điện trở shunt}
+\label{tab:tinh4}
+\small
+\begin{tabularx}{\linewidth}{Xcc}
+\toprule
+Dòng điện (A) &
+Điện áp shunt (mV) &
+Công suất (mW) \\
+\midrule
+0,10 & 10 & 1 \\
+0,20 & 20 & 4 \\
+0,50 & 50 & 25 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Tại dòng điện 0,5 A, công suất tiêu tán
+tính toán trên điện trở shunt là 25 mW,
+nhỏ hơn công suất định mức 2 W của linh
+kiện. Điện áp rơi trên điện trở tại mức
+dòng này là 50 mV.
+
+Giá trị điện trở shunt nhỏ giúp hạn chế
+tổn hao công suất và sụt áp trên đường
+cấp nguồn cho bơm.
+
+
+\subsubsection{Mạch khuếch đại INA180A1}
+
+IC INA180A1 có hệ số khuếch đại điện áp
+danh định $G=20$ V/V. Điện áp đầu ra
+của mạch đo dòng được biểu diễn gần đúng:
+
+\begin{equation}
+V_{\mathrm{OUT}}\approx
+V_{\mathrm{offset}}+
+G I_{\mathrm{pump}}R_{\mathrm{shunt}}.
+\end{equation}
+
+Với $R_{\mathrm{shunt}}=0{,}1~\Omega$,
+độ nhạy danh định của mạch đo dòng là:
+
+\begin{equation}
+S=G R_{\mathrm{shunt}}
+=20\times0{,}1
+=2~\mathrm{V/A}.
+\end{equation}
+
+Do đó, điện áp đầu ra được biểu diễn:
+
+\begin{equation}
+V_{\mathrm{OUT}}\approx
+V_{\mathrm{offset}}+2I_{\mathrm{pump}}.
+\end{equation}
+
+Dòng điện bơm có thể được ước lượng
+từ điện áp đầu ra theo biểu thức:
+
+\begin{equation}
+I_{\mathrm{pump}}\approx
+\frac{V_{\mathrm{OUT}}-V_{\mathrm{offset}}}{2}.
+\end{equation}
+
+Với dòng điện tính bằng A và điện áp
+tính bằng V, các mức tín hiệu danh định
+sau khi loại bỏ thành phần offset là:
+
+\begin{table}[htbp]
+\centering
+\caption{Điện áp đầu ra danh định của mạch đo dòng}
+\label{tab:ina180_output}
+\small
+\begin{tabularx}{\linewidth}{Xcc}
+\toprule
+Dòng điện bơm &
+Điện áp shunt &
+Điện áp sau khuếch đại \\
+\midrule
+100 mA & 10 mV & 0,20 V \\
+200 mA & 20 mV & 0,40 V \\
+500 mA & 50 mV & 1,00 V \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Quan hệ chuyển đổi trên được xác định
+theo hệ số khuếch đại và điện trở shunt
+danh định, chưa bao gồm sai số offset,
+sai số hệ số khuếch đại và giới hạn
+điện áp đầu ra của IC.
+
+
+\subsubsection{Thiết kế bộ lọc thông thấp RC}
+
+Tín hiệu đầu ra của INA180A1 được đưa
+qua bộ lọc thông thấp RC gồm điện trở
+R613 (10 k$\Omega$) và tụ điện C610
+(10 $\mu$F) trước khi đưa đến ADC
+của ESP32-S3.
+
+Hằng số thời gian của bộ lọc:
+
+\begin{equation}
+\tau=RC=
+10\,000\times10\times10^{-6}
+=0{,}100~\mathrm{s}.
+\end{equation}
+
+Tần số cắt của bộ lọc thông thấp
+bậc một được xác định:
+
+\begin{equation}
+f_c=\frac{1}{2\pi RC}
+\approx1{,}59~\mathrm{Hz}.
+\end{equation}
+
+Thời gian tăng từ 10\% đến 90\% giá trị
+xác lập đối với tín hiệu bước là:
+
+\begin{equation}
+t_{10-90\%}\approx2{,}2\tau
+=0{,}22~\mathrm{s}.
+\end{equation}
+
+Bộ lọc có chức năng giảm các thành
+phần biến thiên nhanh của tín hiệu
+đo dòng do quá trình đóng cắt PWM,
+tạo tín hiệu điện áp biến thiên chậm
+hơn tại đầu vào ADC.
+
+Điểm đo TP604 nằm trên đường tín hiệu
+sau bộ lọc. Do đó, điện áp tại điểm
+đo này phản ánh thành phần dòng điện
+đã được lọc, thay vì dòng điện tức
+thời hoặc dòng điện đỉnh của bơm.
+
+Các thông số của bộ lọc được tính
+theo mô hình RC bậc một và giá trị
+linh kiện danh định.
+
+
+\subsection{Thiết kế mạch điều khiển còi}
+
+Còi chủ động được kết nối tại đầu nối
+J602 và sử dụng nguồn 4,8 V thông qua
+jumper JP602.
+
+Mạch đóng cắt sử dụng MOSFET kênh N
+AO3400A (Q604), được điều khiển bởi
+GPIO11 của ESP32-S3 thông qua điện
+trở cổng R605 (100 $\Omega$).
+
+Điện trở kéo xuống R606 (100 k$\Omega$)
+giữ chân Gate ở mức thấp khi tín hiệu
+điều khiển ở trạng thái trở kháng cao.
+Diode Schottky SS14 (D602) được bố trí
+trên nhánh còi để tạo đường dẫn dòng
+khi ngắt tải có thành phần cảm.
+
+Do còi chủ động tích hợp mạch tạo dao
+động bên trong, vi điều khiển chỉ cần
+cung cấp tín hiệu bật hoặc tắt để
+điều khiển thời gian phát âm thanh.
+
+Mạch điều khiển còi hoạt động độc lập
+với mạch điều khiển bơm.
+
+
+\subsection{Bảo vệ các nhánh tải}
+
+Hệ thống sử dụng cầu chì chậm tại các
+vị trí bảo vệ nguồn đầu vào và các
+nhánh tải, bao gồm cầu chì T2A tại
+F101 và F401, cùng cầu chì T0.5A
+tại F601.
+
+Cầu chì chậm cho phép duy trì hoạt
+động khi xuất hiện các xung quá dòng
+ngắn hạn trong phạm vi đặc tuyến
+thời gian--dòng điện của linh kiện.
+
+Dòng điện định mức của cầu chì không
+phải là ngưỡng ngắt tức thời. Thời gian
+ngắt phụ thuộc vào mức quá dòng và
+đặc tuyến của cầu chì.
+\section{Thiết kế khối truyền thông LTE}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    x=1cm,y=1cm,>=stealth,
+    every node/.style={font=\small},
+    blk/.style={
+        draw,
+        rounded corners=1pt,
+        align=center,
+        text width=3.1cm,
+        minimum height=10mm,
+        inner sep=3pt
+    }
+]
+
+\node[blk] (m) at (-4,0)
+    {ESP32-S3};
+
+\node[blk] (w) at (0,2)
+    {Wi-Fi tích hợp};
+
+\node[blk] (u) at (0,0)
+    {Đệm UART\\SN74LVC1G17};
+
+\node[blk] (l) at (4,0)
+    {Modem SIMCOM\\A7680C-LNXV};
+
+\node[blk] (p) at (0,-2)
+    {Khóa nguồn\\AO4407A, 2N7002};
+
+\node[blk] (v) at (4,2)
+    {Máy chủ};
+
+\node[blk] (a) at (4,-2)
+    {Dịch vụ SMS};
+
+% Ket noi Wi-Fi
+\draw[<->] (m.north) |- (w.west);
+\draw[<->] (w.east) -- (v.west);
+
+% Ket noi UART va LTE
+\draw[<->] (m.east) -- (u.west);
+\draw[<->] (u.east) -- (l.west);
+\draw[<->] (l.north) -- (v.south);
+
+% Dieu khien khoa nguon
+\draw[->] (m.south) |- (p.west);
+
+% Cap nguon modem
+\draw[->] (p.east)
+    -- (2,-2)
+    -- (2,-1)
+    -| ([xshift=-10mm]l.south);
+
+% Dich vu SMS
+\draw[->] (l.south) -- (a.north);
+
+\end{tikzpicture}
+\caption{Sơ đồ khối chi tiết truyền thông}
+\label{fig:modh}
+\end{figure}
+
+Hình~\ref{fig:modh} thể hiện hai phương thức
+truyền dữ liệu giữa ESP32-S3 và máy chủ:
+kết nối Wi-Fi tích hợp và kết nối mạng
+di động thông qua modem LTE.
+
+Hai bộ đệm Schmitt SN74LVC1G17DBVR
+(U401 và U402) được sử dụng trên các
+đường tín hiệu UART. Bộ ổn áp tuyến
+tính TLV70433DBVR (U403) cấp nguồn
+riêng cho bộ đệm trên đường phát.
+
+Mạch đóng cắt nguồn sử dụng MOSFET
+kênh P AO4407A (Q401) kết hợp với
+MOSFET kênh N 2N7002 (Q402), cho phép
+ESP32-S3 điều khiển nguồn cấp cho modem
+thông qua GPIO12.
+
+Ngoài chức năng truyền dữ liệu qua
+mạng LTE, modem còn được sử dụng để
+triển khai chức năng cảnh báo qua SMS.
+Kết quả kiểm tra các chức năng truyền thông
+được trình bày tại Chương 5.
+
+\subsection{Lựa chọn modem LTE}
+
+Hệ thống sử dụng bo modem SIMCOM A7680C
+TDM4G-V2, model A7680C-LNXV, để thực hiện
+kết nối mạng di động.
+
+Bo modem được kết nối với ESP32-S3 thông
+qua giao tiếp UART1 và nhận nguồn từ
+đường điện áp danh định 6 V của bo
+điều khiển.
+
+Điện áp 6 V là điện áp cấp cho bo modem
+hoàn chỉnh, không phải điện áp cấp trực
+tiếp cho IC modem SIMCOM bên trong.
+
+Việc sử dụng modem LTE cho phép thiết
+bị triển khai đường truyền dữ liệu qua
+mạng di động bên cạnh kết nối Wi-Fi.
+
+
+\subsection{Thiết kế mạch giao tiếp UART}
+
+ESP32-S3 giao tiếp với modem thông qua
+hai đường tín hiệu UART1, sử dụng GPIO17
+làm chân TX và GPIO18 làm chân RX.
+
+Hai IC đệm Schmitt SN74LVC1G17DBVR
+(U401 và U402) được sử dụng trên các
+đường truyền và nhận UART.
+
+Đặc tính Schmitt Trigger tạo ra hai
+ngưỡng chuyển trạng thái khác nhau
+đối với sườn lên và sườn xuống của
+tín hiệu, giúp hạn chế chuyển trạng
+thái ngoài ý muốn khi tín hiệu có
+nhiễu tại vùng ngưỡng logic.
+
+IC ổn áp tuyến tính TLV70433DBVR (U403)
+tạo nguồn 3,3 V riêng cho bộ đệm
+trên đường truyền dữ liệu đến modem.
+
+Jumper JP402 và JP403 được bố trí trên
+hai đường UART, cho phép cô lập đường
+tín hiệu trong quá trình đo kiểm
+và bảo trì phần cứng.
+
+
+\subsection{Thiết kế mạch điều khiển nguồn modem}
+
+Nguồn cấp cho modem được tạo bởi bộ
+biến đổi hạ áp TPS54302 (U101), có
+điện áp đầu ra danh định xấp xỉ 6 V.
+
+Mạch điều khiển nguồn sử dụng MOSFET
+kênh P AO4407A (Q401) mắc theo cấu
+hình đóng cắt phía nguồn
+(High-side Switching), kết hợp với
+MOSFET kênh N 2N7002 (Q402).
+
+GPIO12 của ESP32-S3 điều khiển Q402.
+Khi Q402 dẫn, điện áp tại chân Gate
+của Q401 được kéo xuống thấp hơn
+điện áp chân Source, tạo điện áp
+$V_{\mathrm{GS}}$ âm và cho phép
+Q401 dẫn để cấp nguồn cho modem.
+
+Khi Q402 ngắt, điện trở R406 kéo
+chân Gate của Q401 về điện áp chân
+Source. Khi đó, điện áp
+$V_{\mathrm{GS}}$ tiến về 0 V và
+Q401 chuyển sang trạng thái ngắt.
+
+Điện trở R401 có chức năng duy trì
+mức tín hiệu điều khiển xác định
+khi GPIO ở trạng thái trở kháng cao.
+
+Nhánh nguồn modem được bảo vệ bằng
+cầu chì chậm T2A (F401). Jumper JP401
+cho phép cô lập đường cấp nguồn
+đến modem trong quá trình đo kiểm.
+
+Mạch đóng cắt nguồn cho phép ESP32-S3
+thực hiện điều khiển cấp nguồn và
+khởi động lại modem thông qua
+phần mềm nhúng.
+
+Kết quả kiểm tra chức năng truyền
+dữ liệu và cảnh báo SMS được trình
+bày tại Chương 5.
+
+\section{Thiết kế mạch in và lắp ráp}
+
+Bo mạch được thiết kế bằng phần mềm KiCad,
+sử dụng PCB hai lớp đồng với kích thước
+$98\times98$ mm. Bốn lỗ bắt vít có đường
+kính 3,2 mm, được bố trí tại bốn góc bo
+mạch với khoảng cách giữa các tâm lỗ
+là 89 mm theo hai phương.
+
+Các linh kiện được bố trí theo từng khối
+chức năng, bao gồm khối nguồn, khối xử lý
+trung tâm, khối cảm biến, khối chấp hành
+và khối giao tiếp modem LTE.
+
+\photo{width=.85\linewidth}
+{PCB_FCu.png}
+{Bố trí linh kiện và đường đồng trên lớp F.Cu}
+{pcb_front}
+
+Hình~\ref{fig:pcb_front} thể hiện bố trí
+linh kiện và đường đồng trên lớp mặt trên
+(F.Cu) của PCB.
+
+Module ESP32-S3-WROOM-1U-N16R8 được bố trí
+ở khu vực phía trên của bo mạch, gần đầu
+nối USB-C, các nút nhấn RESET, BOOT và
+đèn LED trạng thái.
+
+Khối nguồn được bố trí tại khu vực giữa
+bo mạch. Các đầu nối cấp nguồn ngoài
+và jumper lựa chọn nguồn được đặt dọc
+theo cạnh trái, thuận tiện cho quá trình
+kiểm tra độc lập từng nhánh nguồn.
+
+Các đầu nối cảm biến LOW, MID, HIGH và
+SHT30 được bố trí dọc theo cạnh phải.
+Đầu nối modem LTE, bơm DC và còi cảnh báo
+được bố trí tại khu vực phía dưới bo mạch,
+gần các mạch điều khiển tương ứng.
+
+\photo{width=.85\linewidth}
+{PCB_BCu.png}
+{Bố trí đường đồng trên lớp B.Cu}
+{pcb_back}
+
+Hình~\ref{fig:pcb_back} thể hiện hệ thống
+đường đồng trên lớp mặt dưới (B.Cu).
+Hai lớp đồng được sử dụng kết hợp để
+thực hiện các kết nối nguồn, tín hiệu
+điều khiển và tín hiệu cảm biến.
+
+Các vùng đổ đồng GND được bố trí trên
+PCB nhằm tạo đường hồi dòng điện và
+giảm trở kháng của hệ thống nối đất.
+Các via được sử dụng để thực hiện kết
+nối điện giữa hai lớp đồng.
+
+Các đường cấp nguồn và đường dẫn dòng
+tải được thiết kế với độ rộng lớn hơn
+các đường tín hiệu điều khiển. Mạch đo
+dòng điện được bố trí gần điện trở
+shunt R610 và đầu nối bơm J601 nhằm
+hạn chế chiều dài đường lấy mẫu điện áp.
+
+Các điểm đo (Test Point) và jumper
+được bố trí tại những vị trí phục vụ
+kiểm tra điện áp nguồn, tín hiệu điều
+khiển và tín hiệu đo dòng điện.
+
+Đầu nối USB-C và jack nguồn DC được
+bố trí trên cùng một cạnh bo mạch,
+thuận tiện cho việc cấp nguồn và nạp
+chương trình sau khi lắp đặt vào hộp.
+
+Module ESP32-S3 sử dụng anten ngoài,
+cho phép bố trí anten phù hợp với
+không gian lắp đặt của hệ thống.
+
+Sau khi hoàn thành thiết kế mạch in,
+PCB được chế tạo và lắp ráp linh kiện.
+Kết quả đo kiểm và đánh giá hoạt động
+của bo mạch được trình bày tại Chương 5.
+
+\section{Thiết kế hộp và bố trí mô hình}
+
+Hộp bảo vệ bo mạch được thiết kế gồm hai
+chi tiết cơ khí: thân hộp và nắp hộp.
+Kích thước tổng thể sau khi lắp ráp là
+$114\times114\times30$ mm, chưa kể đầu vít.
+
+\subsection{Thiết kế thân hộp}
+
+\photo{width=.85\linewidth}
+{Hop_Than.png}
+{Mô hình 3D thân hộp bảo vệ PCB}
+{box_body}
+
+Hình~\ref{fig:box_body} thể hiện thiết kế
+thân hộp với kích thước
+$114\times114\times28$ mm.
+
+Bên trong thân hộp bố trí bốn trụ đỡ
+để cố định PCB kích thước
+$98\times98$ mm. Khoảng cách giữa
+các tâm trụ đỡ là 89 mm.
+
+Các trụ đỡ giữ mặt dưới PCB cách
+đáy trong của hộp 4 mm, tạo khoảng
+trống cho phần chân linh kiện xuyên
+lỗ và các mối hàn.
+
+Các cửa tiếp cận đầu nối được bố trí
+tương ứng với vị trí jack nguồn DC,
+cổng USB-C và các đường dây kết nối
+với thiết bị bên ngoài.
+
+\subsection{Thiết kế nắp hộp}
+
+\photo{width=.85\linewidth}
+{Hop_Nap.png}
+{Mô hình 3D nắp hộp bảo vệ PCB}
+{box_lid}
+
+Hình~\ref{fig:box_lid} thể hiện thiết kế
+nắp hộp với kích thước
+$114\times114\times2$ mm.
+
+Nắp hộp được bố trí các khe thoáng
+để hỗ trợ trao đổi nhiệt với môi
+trường bên ngoài.
+
+Hai lỗ tiếp cận nút nhấn có đường
+kính 7,4 mm, cho phép thao tác RESET
+và BOOT mà không cần tháo nắp hộp.
+
+Thân hộp và nắp hộp được chế tạo
+bằng phương pháp in 3D.
+
+\subsection{Lắp ráp và bố trí mô hình}
+
+Hộp bảo vệ được đặt tại khu vực khô
+của mô hình. Cảm biến nhiệt độ và
+độ ẩm SHT30 được bố trí bên ngoài
+hộp nhằm hạn chế ảnh hưởng nhiệt
+từ các linh kiện điện tử.
+
+Ba công tắc phao được bố trí tại
+các độ cao tương ứng với ba mức
+nước LOW, MID và HIGH.
+
+Cụm điện trở EOL được lắp trên bo
+mạch phụ, cho phép kết nối và kiểm
+tra độc lập từng kênh cảm biến.
+
+\photo{width=\linewidth}
+{photo4.jpg}
+{Bo mạch điều khiển sau khi lắp ráp
+cùng anten ngoài và modem LTE}
+{assembled}
+
+Hình~\ref{fig:assembled} thể hiện
+bo mạch điều khiển sau khi lắp vào
+thân hộp, cùng với anten ngoài và
+bo modem LTE.
+
+Các phép tính bổ sung trong quá
+trình thiết kế phần cứng được trình
+bày tại Phụ lục~\ref{app:tinh}.
+Toàn bộ sơ đồ nguyên lý của hệ thống
+được trình bày tại
+Phụ lục~\ref{app:schematic}.

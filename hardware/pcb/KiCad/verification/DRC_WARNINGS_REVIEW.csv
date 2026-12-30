@@ -1,0 +1,34 @@
+﻿STT,KiCad,Đối tượng,Vị trí mm,Phân loại,Ảnh hưởng / xử lý
+1,lib_footprint_mismatch,Footprint REF**,"74.000, 4.500",Chấp nhận cho mẫu,"Logo tùy biến REF**. Chỉ ảnh hưởng đồ họa trong dự án, giữ bản trên PCB."
+2,text_thickness,PCB text 'VIETNAM NATIONAL UNIVERSITY HO CHI MINH CITY' on F.Silkscreen,"56.172, 10.076",Chấp nhận cho mẫu,Chữ in nhận diện có thể mờ nếu xưởng giới hạn nét in. Giữ nội dung nhận diện.
+3,text_thickness,"PCB text 'HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY
+' on F.Silkscreen","56.859, 11.576",Chấp nhận cho mẫu,Chữ in nhận diện có thể mờ nếu xưởng giới hạn nét in. Giữ nội dung nhận diện.
+4,text_thickness,PCB text '2211259 - PHAN TRẦN THẾ HUY' on F.Silkscreen,"63.115, 15.500",Chấp nhận cho mẫu,Chữ in nhận diện có thể mờ nếu xưởng giới hạn nét in. Giữ nội dung nhận diện.
+5,text_thickness,PCB text 'CAPSTONE PROJECT' on F.Silkscreen,"66.317, 13.500",Chấp nhận cho mẫu,Chữ in nhận diện có thể mờ nếu xưởng giới hạn nét in. Giữ nội dung nhận diện.
+6,text_thickness,Value field of TP105 (+3V3),"80.311, 24.188",Ảnh hưởng đọc nhãn,Có thể in mảnh hoặc khó đọc khi thao tác. Dùng sơ đồ lắp / vị trí KiCad để nhận đúng pad hoặc linh kiện.
+7,text_thickness,Reference field of C101,"39.500, 48.000",Ảnh hưởng đọc nhãn,Có thể in mảnh hoặc khó đọc khi thao tác. Dùng sơ đồ lắp / vị trí KiCad để nhận đúng pad hoặc linh kiện.
+8,text_thickness,Reference field of R610,"78.400, 79.850",Ảnh hưởng đọc nhãn,Có thể in mảnh hoặc khó đọc khi thao tác. Dùng sơ đồ lắp / vị trí KiCad để nhận đúng pad hoặc linh kiện.
+9,text_height,Reference field of R610,"78.400, 79.850",Ảnh hưởng đọc nhãn,Có thể in mảnh hoặc khó đọc khi thao tác. Dùng sơ đồ lắp / vị trí KiCad để nhận đúng pad hoặc linh kiện.
+10,text_thickness,Reference field of C601,"59.250, 67.600",Ảnh hưởng đọc nhãn,Có thể in mảnh hoặc khó đọc khi thao tác. Dùng sơ đồ lắp / vị trí KiCad để nhận đúng pad hoặc linh kiện.
+11,text_thickness,Value field of TP608 (PUMP_PROBE_GND),"59.940, 96.376",Ảnh hưởng đọc nhãn,Có thể in mảnh hoặc khó đọc khi thao tác. Dùng sơ đồ lắp / vị trí KiCad để nhận đúng pad hoặc linh kiện.
+12,text_thickness,Reference field of R407,"43.990, 80.024",Ảnh hưởng đọc nhãn,Có thể in mảnh hoặc khó đọc khi thao tác. Dùng sơ đồ lắp / vị trí KiCad để nhận đúng pad hoặc linh kiện.
+13,text_height,Reference field of R407,"43.990, 80.024",Ảnh hưởng đọc nhãn,Có thể in mảnh hoặc khó đọc khi thao tác. Dùng sơ đồ lắp / vị trí KiCad để nhận đúng pad hoặc linh kiện.
+14,text_thickness,Value field of TP604 (PUMP_I_FILT),"85.900, 67.000",Ảnh hưởng đọc nhãn,Có thể in mảnh hoặc khó đọc khi thao tác. Dùng sơ đồ lắp / vị trí KiCad để nhận đúng pad hoặc linh kiện.
+15,text_thickness,Reference field of C605,"94.076, 82.500",Ảnh hưởng đọc nhãn,Có thể in mảnh hoặc khó đọc khi thao tác. Dùng sơ đồ lắp / vị trí KiCad để nhận đúng pad hoặc linh kiện.
+16,text_thickness,Reference field of R408,"48.192, 87.742",Ảnh hưởng đọc nhãn,Có thể in mảnh hoặc khó đọc khi thao tác. Dùng sơ đồ lắp / vị trí KiCad để nhận đúng pad hoặc linh kiện.
+17,text_height,Reference field of R408,"48.192, 87.742",Ảnh hưởng đọc nhãn,Có thể in mảnh hoặc khó đọc khi thao tác. Dùng sơ đồ lắp / vị trí KiCad để nhận đúng pad hoặc linh kiện.
+18,text_thickness,Reference field of C104,"33.226, 64.776",Ảnh hưởng đọc nhãn,Có thể in mảnh hoặc khó đọc khi thao tác. Dùng sơ đồ lắp / vị trí KiCad để nhận đúng pad hoặc linh kiện.
+19,text_height,Reference field of C104,"33.226, 64.776",Ảnh hưởng đọc nhãn,Có thể in mảnh hoặc khó đọc khi thao tác. Dùng sơ đồ lắp / vị trí KiCad để nhận đúng pad hoặc linh kiện.
+20,text_thickness,Reference field of R601,"94.066, 86.538",Ảnh hưởng đọc nhãn,Có thể in mảnh hoặc khó đọc khi thao tác. Dùng sơ đồ lắp / vị trí KiCad để nhận đúng pad hoặc linh kiện.
+21,text_thickness,Value field of TP602 (PUMP_GATE),"60.582, 84.890",Ảnh hưởng đọc nhãn,Có thể in mảnh hoặc khó đọc khi thao tác. Dùng sơ đồ lắp / vị trí KiCad để nhận đúng pad hoặc linh kiện.
+22,text_thickness,Value field of TP601 (PUMP_DRAIN),"60.775, 83.454",Ảnh hưởng đọc nhãn,Có thể in mảnh hoặc khó đọc khi thao tác. Dùng sơ đồ lắp / vị trí KiCad để nhận đúng pad hoặc linh kiện.
+23,text_height,Reference field of C106,"36.800, 65.005",Ảnh hưởng đọc nhãn,Có thể in mảnh hoặc khó đọc khi thao tác. Dùng sơ đồ lắp / vị trí KiCad để nhận đúng pad hoặc linh kiện.
+24,text_thickness,Reference field of C401,"24.000, 78.500",Ảnh hưởng đọc nhãn,Có thể in mảnh hoặc khó đọc khi thao tác. Dùng sơ đồ lắp / vị trí KiCad để nhận đúng pad hoặc linh kiện.
+25,text_thickness,Reference field of R508,"86.500, 33.000",Ảnh hưởng đọc nhãn,Có thể in mảnh hoặc khó đọc khi thao tác. Dùng sơ đồ lắp / vị trí KiCad để nhận đúng pad hoặc linh kiện.
+26,text_height,Reference field of R508,"86.500, 33.000",Ảnh hưởng đọc nhãn,Có thể in mảnh hoặc khó đọc khi thao tác. Dùng sơ đồ lắp / vị trí KiCad để nhận đúng pad hoặc linh kiện.
+27,text_thickness,Value field of TP603 (PUMP_I_RAW),"71.323, 76.248",Ảnh hưởng đọc nhãn,Có thể in mảnh hoặc khó đọc khi thao tác. Dùng sơ đồ lắp / vị trí KiCad để nhận đúng pad hoặc linh kiện.
+28,text_thickness,Reference field of D601,"67.453, 87.682",Ảnh hưởng đọc nhãn,Có thể in mảnh hoặc khó đọc khi thao tác. Dùng sơ đồ lắp / vị trí KiCad để nhận đúng pad hoặc linh kiện.
+29,text_thickness,Value field of TP607 (PUMP_POS),"61.455, 89.893",Ảnh hưởng đọc nhãn,Có thể in mảnh hoặc khó đọc khi thao tác. Dùng sơ đồ lắp / vị trí KiCad để nhận đúng pad hoặc linh kiện.
+30,silk_overlap,Reference field of C120 / Segment of C119 on F.Silkscreen,"53.364, 55.785 / 56.050, 57.600",Ảnh hưởng đọc nhãn,Hai nhãn hoặc đường in lụa có thể khó đọc. Đối chiếu vị trí bằng sơ đồ lắp hoặc KiCad khi hàn và đo.
+31,silk_overlap,Reference field of R306 / Reference field of R307,"14.800, 35.000 / 18.300, 35.000",Ảnh hưởng đọc nhãn,Hai nhãn hoặc đường in lụa có thể khó đọc. Đối chiếu vị trí bằng sơ đồ lắp hoặc KiCad khi hàn và đo.
+32,silk_overlap,Value field of TP604 (PUMP_I_FILT) / Reference field of C610,"85.900, 67.000 / 80.340, 67.980",Ảnh hưởng đọc nhãn,Hai nhãn hoặc đường in lụa có thể khó đọc. Đối chiếu vị trí bằng sơ đồ lắp hoặc KiCad khi hàn và đo.

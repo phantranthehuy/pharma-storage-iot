@@ -1,0 +1,79 @@
+\begin{tikzpicture}[
+    flow,
+    node distance=7mm,
+    >=Stealth,
+    connection/.style={
+        draw=blue!35!black,
+        line width=0.8pt,
+        <->,
+        shorten <=2pt,
+        shorten >=2pt
+    }
+]
+
+\node[process,text width=8cm] (a)
+{Khởi động hệ thống\\
+Đặt đầu ra về trạng thái mức thấp};
+
+\node[process,text width=8cm,below=of a] (b)
+{Đọc cấu hình và mô hình dự báo từ NVS};
+
+\node[process,text width=8cm,below=of b] (c)
+{Khởi tạo ngoại vi, Wi-Fi\\
+và máy chủ web nội bộ};
+
+\node[process,text width=8cm,below=of c] (d)
+{Khởi tạo các tác vụ FreeRTOS};
+
+% Ba tác vụ song song
+\node[process,text width=3.3cm,below=14mm of d] (f)
+{\textbf{Tác vụ modem}\\
+AT, SMS, PPP\\
+Độ ưu tiên: 5};
+
+\node[process,text width=3.3cm,left=5mm of f] (e)
+{\textbf{Tác vụ điều khiển}\\
+Cảm biến, lỗi, bơm\\
+Độ ưu tiên: 8};
+
+\node[process,text width=3.3cm,right=5mm of f] (g)
+{\textbf{Tác vụ truyền tin}\\
+Wi-Fi, HTTPS\\
+Độ ưu tiên: 4};
+
+% Khung dữ liệu chung mở rộng
+\node[process,text width=11.8cm,below=13mm of f] (h)
+{\textbf{Vùng dữ liệu dùng chung}\\
+Số đo, trạng thái lỗi, dự báo và kết nối};
+
+\node[process,text width=8cm,below=of h] (i)
+{Giao diện web nội bộ\\
+Lưu cấu hình và mô hình vào NVS};
+
+% Luồng khởi tạo
+\draw[edge] (a)--(b);
+\draw[edge] (b)--(c);
+\draw[edge] (c)--(d);
+
+% Điểm phân nhánh chung
+\coordinate (branch) at
+($(d.south)!0.5!(f.north)$);
+
+\draw[edge] (d.south)--(f.north);
+\draw[edge] (branch)-|(e.north);
+\draw[edge] (branch)-|(g.north);
+
+% Ba mũi tên hai chiều thẳng đứng
+\draw[connection]
+(e.south)--(e.south |- h.north);
+
+\draw[connection]
+(f.south)--(h.north);
+
+\draw[connection]
+(g.south)--(g.south |- h.north);
+
+% Kết nối giao diện và lưu trữ
+\draw[connection] (h.south)--(i.north);
+
+\end{tikzpicture}

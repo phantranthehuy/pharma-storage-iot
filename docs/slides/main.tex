@@ -1,0 +1,223 @@
+% !TeX program = xelatex
+\documentclass{bkpresentation}
+\usetikzlibrary{positioning,calc,shapes.geometric,arrows.meta,decorations.pathreplacing,fit,backgrounds}
+\definecolor{ink}{HTML}{183A54}
+\definecolor{signal}{HTML}{006967}
+\definecolor{warn}{HTML}{9E4A1F}
+\tikzset{process/.style={align=center,draw=ink,fill=ink!4,rounded corners=2pt,minimum height=8.8mm,text width=6.3cm,inner sep=3pt},decision/.style={diamond,aspect=3.7,draw=signal,fill=signal!5,align=center,inner sep=1pt,text width=3.9cm},branch/.style={process,text width=3.85cm,fill=warn!4,draw=warn},flow/.style={font=\fontsize{10.5}{11.5}\selectfont,>=Stealth,node distance=6mm,thick},edge/.style={->,draw=ink},tag/.style={font=\fontsize{9}{10}\selectfont,fill=white,inner sep=1pt}}
+\newsavebox{\diagrammeasure}
+\newcommand{\fitdiagram}[1]{\sbox{\diagrammeasure}{\resizebox{!}{.72\textheight}{#1}}\ifdim\wd\diagrammeasure>.94\linewidth\resizebox{.94\linewidth}{!}{\usebox{\diagrammeasure}}\else\usebox{\diagrammeasure}\fi}
+\newsavebox{\framedcontent}
+\newcommand{\blueframe}[1]{\sbox{\framedcontent}{#1}\tikz[baseline=(art.base)]\node[draw=BKTemplate,line width=.65pt,rounded corners=3pt,inner sep=2pt,fill=white] (art) {\usebox{\framedcontent}};}
+\title[Giám sát kho dược phẩm]{Hệ thống IoT giám sát môi trường và cảnh báo, xử lý ngập lụt tự động thời gian thực cho kho dược phẩm quy mô nhỏ}
+\author[Phan Trần Thế Huy]{Phan Trần Thế Huy -- 2211259}
+\institute[HCMUT]{Khoa Điện -- Điện tử\\Trường Đại học Bách khoa\\Đại học Quốc gia Thành phố Hồ Chí Minh}
+\date[23/12/2026]{Ngày 23 tháng 12 năm 2026}
+\begin{document}
+\setfrontbackground
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=north,align=center,text=BKTemplate,font=\fontsize{12}{14}\selectfont\bfseries]
+    at ([yshift=-1.85cm]current page.north) {ĐỒ ÁN TỐT NGHIỆP};
+  \node[anchor=north,align=center,text width=11.3cm,text=BKTemplate,
+    font=\fontsize{10}{12.5}\selectfont\bfseries]
+    at ([yshift=-2.50cm]current page.north)
+    {Hệ thống IoT giám sát môi trường và cảnh báo, xử lý ngập lụt tự động thời gian thực cho kho dược phẩm quy mô nhỏ};
+  \node[anchor=north,align=center,text width=11.3cm,text=BKTemplate,
+    font=\fontsize{8.5}{10.5}\selectfont]
+    at ([yshift=-3.70cm]current page.north)
+    {Real-time IoT environmental monitoring and automated flood warning\\and mitigation system for small-scale pharmaceutical warehouses};
+  \node[anchor=north,align=center,font=\fontsize{9.5}{12}\selectfont]
+    at ([yshift=-4.96cm]current page.north)
+    {GVHD: ThS. Nguyễn Phan Hải Phú\\SVTH: Phan Trần Thế Huy -- 2211259};
+  \node[anchor=north,align=center,font=\fontsize{9}{11}\selectfont]
+    at ([yshift=-6.19cm]current page.north)
+    {Khoa Điện -- Điện tử\\Trường Đại học Bách khoa\\Đại học Quốc gia Thành phố Hồ Chí Minh};
+  \node[anchor=north,align=center,font=\fontsize{9.5}{12}\selectfont]
+    at ([yshift=-7.62cm]current page.north) {Ngày 23 tháng 12 năm 2026};
+\end{tikzpicture}
+\end{frame}
+\setmainbackground
+\begin{frame}{Nội dung}\tableofcontents\end{frame}
+\section{Giới thiệu}
+\begin{frame}{Bối cảnh ứng dụng}
+\begin{columns}[T]
+\column{.48\textwidth}\centering
+\blueframe{\includegraphics[width=.94\linewidth,height=.60\textheight,keepaspectratio]{images/kho-duoc.jpg}}\\[1mm]
+{\scriptsize\href{https://logatech.com.vn/kho-gsp-la-gi.html}{Nguồn ảnh minh họa: LOGATECH}}
+\column{.48\textwidth}
+\begin{itemize}\item Kho dược phẩm cần được theo dõi điều kiện môi trường.\item Nguy cơ ngập nước từ môi trường xung quanh cần được phát hiện và xử lý sớm.\end{itemize}
+\end{columns}
+\end{frame}
+\begin{frame}{Bài toán và mục tiêu}
+\begin{itemize}
+\item Kho dược phẩm cần theo dõi nhiệt độ, độ ẩm và nguy cơ ngập nước.
+\item Xây dựng hệ thống IoT giám sát, cảnh báo và điều khiển bơm theo mức nước.
+\item Duy trì hoạt động khi kết nối mạng gián đoạn.
+\item Hiển thị dữ liệu, hỗ trợ dự báo và điều khiển qua giao diện web.
+\end{itemize}
+\end{frame}
+\section{Lý thuyết}
+\begin{frame}{Kiến trúc hệ thống}
+\centering\blueframe{\fitdiagram{\input{block.tex}}}
+\end{frame}
+\section{Thiết kế và thực hiện phần cứng}
+\begin{frame}{Phần cứng đã thực hiện}
+\begin{columns}[T]
+\column{.49\textwidth}
+\begin{itemize}
+\item ESP32-S3, cảm biến SHT30 và ba ngõ vào phao.
+\item MOSFET điều khiển PWM bơm, INA180A1 đo dòng.
+\item Modem SIMCOM A7680C, kết nối UART.
+\item Các khối nguồn 6 V, 4,8 V và 3,3 V.
+\end{itemize}
+\column{.49\textwidth}
+\centering\blueframe{\includegraphics[width=.94\linewidth,height=.65\textheight,keepaspectratio]{images/photo4.jpg}}
+\end{columns}
+\end{frame}
+\begin{frame}{Sơ đồ nguyên lý khối cảm biến và phao}
+\centering\blueframe{\includegraphics[page=2,width=.98\linewidth,height=.78\textheight,keepaspectratio]{images/schematic.pdf}}
+\end{frame}
+\begin{frame}{Sơ đồ nguyên lý khối nguồn}
+\centering\blueframe{\includegraphics[page=5,width=.98\linewidth,height=.78\textheight,keepaspectratio]{images/schematic.pdf}}
+\end{frame}
+\begin{frame}{Sơ đồ nguyên lý bơm, đo dòng và còi}
+\centering\blueframe{\includegraphics[page=7,width=.98\linewidth,height=.78\textheight,keepaspectratio]{images/schematic.pdf}}
+\end{frame}
+\begin{frame}{Sơ đồ khối nguồn}
+\centering\blueframe{\fitdiagram{\input{nguonct.tex}}}
+\end{frame}
+\begin{frame}{Khối cảm biến}
+\centering\blueframe{\fitdiagram{\input{camct.tex}}}
+\end{frame}
+\begin{frame}{Khối chấp hành}
+\centering\blueframe{\fitdiagram{\input{taict.tex}}}
+\end{frame}
+\begin{frame}{Khối truyền thông LTE}
+\centering\blueframe{\fitdiagram{\input{modh.tex}}}
+\end{frame}
+\begin{frame}{Thiết kế PCB}
+\centering\blueframe{\includegraphics[width=.45\linewidth,height=.69\textheight,keepaspectratio]{images/PCB_FCu.png}}\hfill\blueframe{\includegraphics[width=.45\linewidth,height=.69\textheight,keepaspectratio]{images/PCB_BCu.png}}
+\end{frame}
+\begin{frame}{Thiết kế hộp bảo vệ}
+\centering\blueframe{\includegraphics[width=.46\linewidth,height=.69\textheight,keepaspectratio]{images/Hop_Than.png}}\hfill\blueframe{\includegraphics[width=.46\linewidth,height=.69\textheight,keepaspectratio]{images/Hop_Nap.png}}
+\end{frame}
+\section{Thiết kế và thực hiện phần mềm}
+\begin{frame}{Kiến trúc đa tác vụ FreeRTOS}
+\centering\blueframe{\fitdiagram{\input{sw.tex}}}
+\end{frame}
+\begin{frame}{Thu thập dữ liệu và cảnh báo}
+\begin{itemize}
+\item SHT30 được đọc định kỳ và kiểm tra CRC.
+\item Ba phao xác định mức dưới LOW, LOW, MID và HIGH.
+\item Điện trở cuối dây hỗ trợ phát hiện bất thường trên đường phao.
+\item Cảnh báo nhiệt độ, độ ẩm, mức nước và lỗi bơm hiển thị trên dashboard.
+\item SMS được gửi theo sự kiện đã cấu hình.
+\end{itemize}
+\end{frame}
+\begin{frame}{Điều khiển bơm tự động}
+\begin{columns}[T]
+\column{.52\textwidth}
+\begin{itemize}
+\item Cho phép chọn điểm khởi động MID hoặc HIGH.
+\item PWM được đặt theo từng mức nước.
+\item Theo dõi trạng thái cảm biến, dòng điện và thời gian chạy.
+\item OFF dừng bơm. Lỗi được ghi nhận và khóa điều khiển.
+\end{itemize}
+\column{.46\textwidth}
+\centering\blueframe{\includegraphics[width=.94\linewidth,height=.65\textheight,keepaspectratio]{images/dashboard-v8-pump.png}}
+\end{columns}
+\end{frame}
+\begin{frame}{Dự báo và giao diện}
+\begin{columns}[T]
+\column{.51\textwidth}
+\begin{itemize}
+\item RLS dự báo nhiệt độ và độ ẩm sau 5, 10, 20, 30 và 60 phút.
+\item Sai số được đối chiếu khi có số đo tại thời điểm dự báo.
+\item Dashboard cung cấp biểu đồ, lịch sử cảnh báo và cấu hình ngưỡng GSP.
+\end{itemize}
+\column{.47\textwidth}
+\centering\blueframe{\includegraphics[width=.94\linewidth,height=.66\textheight,keepaspectratio]{images/dashboard-v8-settings.png}}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Lưu đồ đọc SHT30 và kiểm tra CRC}
+\centering\blueframe{\fitdiagram{\input{shtflow.tex}}}
+\end{frame}
+\begin{frame}{Lưu đồ điều khiển bơm AUTO}
+\centering\blueframe{\fitdiagram{\input{pumpflow.tex}}}
+\end{frame}
+\begin{frame}{Lưu đồ cập nhật dữ liệu lên AWS}
+\centering\blueframe{\fitdiagram{\input{upload.tex}}}
+\end{frame}
+\begin{frame}{Lưu đồ dự báo và cập nhật RLS}
+\centering\blueframe{\fitdiagram{\input{rls.tex}}}
+\end{frame}
+\begin{frame}{Lưu đồ giải mã trạng thái phao}
+\centering\blueframe{\fitdiagram{\input{eol.tex}}}
+\end{frame}
+\begin{frame}{Lưu đồ xác nhận cảnh báo}
+\centering\blueframe{\fitdiagram{\input{alarmflow.tex}}}
+\end{frame}
+\begin{frame}{Lưu đồ lựa chọn đường truyền}
+\centering\blueframe{\fitdiagram{\input{fail.tex}}}
+\end{frame}
+\begin{frame}{Kiến trúc dự báo RLS}
+\centering\blueframe{\fitdiagram{\input{rls_architecture.tex}}}
+\end{frame}
+\begin{frame}{Trình tự chuyển lệnh điều khiển}
+\centering\blueframe{\fitdiagram{\input{command_sequence.tex}}}
+\end{frame}
+\section{Kết quả thực hiện}
+\begin{frame}{Dự báo trên dashboard AWS}
+\centering\blueframe{\includegraphics[width=.94\linewidth,height=.72\textheight,keepaspectratio]{images/d-forecast-live.png}}
+\end{frame}
+\begin{frame}{Kết quả thực nghiệm}
+\begin{itemize}
+\item Bo gửi dữ liệu lên AWS qua Wi-Fi và 4G.
+\item Kiểm tra tín hiệu 4G theo yêu cầu ghi nhận CSQ 22/31, PPP kết nối lại.
+\item Điện thoại đã nhận SMS thử và SMS cảnh báo.
+\item Bảy cấu hình bảo quản được lưu và bo xác nhận phản hồi.
+\end{itemize}
+\vspace{2mm}
+\small Các kết quả tương ứng với các điều kiện và số lượt thử được nêu trong báo cáo.
+\end{frame}
+\begin{frame}{Kết quả điều khiển bơm trên firmware v8}
+\begin{itemize}
+\item Ở MID, bản tin ghi nhận PWM 50\% và dòng 61 mA.
+\item Khi mực nước hạ về LOW, bơm tiếp tục chạy ở 50\%, dòng 58 mA.
+\item Khi nước xuống dưới LOW, bơm dừng và dòng về 0 mA.
+\item Người quan sát xác nhận nước chảy và dừng tại đầu ống.
+\end{itemize}
+\vspace{2mm}\small Các bản tin nhận theo chu kỳ nên không biểu thị chính xác độ trễ đáp ứng.
+\end{frame}
+\begin{frame}{Điều khiển bơm trên firmware v10}
+\begin{itemize}
+\item Khi phao LOW hạ, bơm ở chế độ AUTO chạy thêm từ 0 đến 3 giây, mặc định 3 giây.
+\item Sau 90 giây, nếu phao LOW vẫn nổi, hệ thống cảnh báo và bơm tiếp tục chạy.
+\item Bơm dừng và khóa khi dòng điện vượt 325 mA hoặc khi thời gian chạy đạt 120 giây, kể cả thời gian chạy thêm.
+\item Ở chế độ thủ công, bơm dừng ngay khi phao LOW hạ.
+\item SMS, email và giao diện web phân biệt cảnh báo chạy lâu với lỗi làm bơm dừng.
+\end{itemize}
+\end{frame}
+\section{Kết luận và hướng phát triển}
+\begin{frame}{Giới hạn và hướng phát triển}
+\begin{itemize}
+\item Chưa hiệu chuẩn cảm biến nhiệt ẩm bằng thiết bị chuẩn, chưa đo dòng đỉnh và lưu lượng bơm.
+\item Cần kiểm chứng AUTO sau mất điện và độ lặp lại qua nhiều chu kỳ.
+\item Cuộc gọi cảnh báo chưa thành công. Gmail qua giao diện cấu hình mới chưa xác nhận bằng thư thử.
+\item Chưa đánh giá lượng nước còn lại sau khi bơm chạy thêm 3 giây trên firmware v10.
+\end{itemize}
+\end{frame}
+\begin{frame}{Kết luận}
+\begin{itemize}
+\item Đã xây dựng mô hình giám sát kho và xử lý nước ngập với ESP32-S3.
+\item Thu thập nhiệt ẩm, trạng thái phao và điều khiển bơm theo mức nước.
+\item Kết nối AWS qua Wi-Fi hoặc 4G, hỗ trợ giám sát và cảnh báo SMS.
+\item Các thử nghiệm bước đầu xác nhận hoạt động của hệ thống trong điều kiện đã nêu.
+\end{itemize}
+\end{frame}
+\setendbackground
+\setbeamertemplate{footline}{}
+\begin{frame}\centering\color{white}\vspace{1cm}{\Huge Xin cảm ơn thầy}\\[5mm]{\Large Kính mời thầy đặt câu hỏi.}\end{frame}
+\end{document}

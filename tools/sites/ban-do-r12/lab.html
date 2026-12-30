@@ -1,0 +1,316 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R12 Lite • Bàn đo mô phỏng</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f6;color:#172f42;font:14px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header,.row,nav button,.toolbar{display:flex;align-items:center;gap:9px}header{background:#10293b;color:white;padding:14px 3%;gap:14px}header b{font-size:19px}header small{color:#90e4ce;letter-spacing:1.5px}header button{background:#284355;color:white;border:0}i{margin-left:auto}main{max-width:1550px;padding:20px 2%;margin:auto;display:grid;grid-template-columns:214px minmax(360px,1fr) minmax(405px,34%);gap:16px;align-items:start}section,aside,nav,dialog{background:white;border:1px solid #dce4e9;border-radius:17px;box-shadow:0 4px 14px #122d4106;overflow:hidden}nav,aside,dialog{padding:17px}button,select,input{color:inherit;border:1px solid #d6e0e5;border-radius:9px;background:white;padding:9px 12px;font:inherit;font-weight:550;cursor:pointer}button:hover,select:hover{border-color:#009986;background:#e1f6ef;color:#006c5d}button:disabled{opacity:.55;cursor:default}h2,h3,p{margin:0 0 9px}h2{font-size:20px;line-height:1.25}h3{font-size:15px}small,.muted{color:#586f80;font-size:12px}label,.cap{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1.2px;font-weight:700;color:#527082;margin:12px 0 6px}nav button{width:100%;border:0;text-align:left;font-size:13px;padding:7px 6px;font-weight:500}nav button span{width:23px;text-align:center;color:#688297;font:12px monospace}.active,.on{background:#dff7f0!important;color:#007764!important;font-weight:700}progress{width:100%;height:7px;accent-color:#009481}nav{max-height:calc(100vh - 95px);overflow:auto}.toolbar{padding:12px 16px}.toolbar button{padding:6px 10px}#stage{height:clamp(425px,60vh,760px);position:relative;overflow:hidden;background-color:#172f40;background-image:radial-gradient(#395064 1px,transparent 1px);background-size:17px 17px;touch-action:none;cursor:grab}#board{position:absolute;background:#0c554f url(data:image/svg+xml;base64,__PCB__) center/100% 100%;border-radius:3.1%;box-shadow:0 12px 28px #0006,inset 0 0 0 2px #438577}#overlay{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#tip{position:absolute;pointer-events:none;background:#fff;padding:6px 9px;max-width:210px;border-radius:7px;font-size:12px;box-shadow:0 2px 12px #0003}#probe{padding:14px 16px}.row>*{min-width:0}.stretch>*{flex:1}.red{color:#c43339}.black{color:#152839}.selected{outline:2px solid currentColor}.primary{background:#007f70;color:white;border-color:#007f70}.full,select,input{width:100%}#meter{background:#1b3548;border-radius:13px;color:white;padding:10px;margin-top:12px}#meter svg{display:block;border-radius:7px;background:#fff9e9;width:100%}#reading{font: bold 23px monospace;color:#91efd6}#meter .row{margin-top:8px}#setup{padding:10px;background:#f0f5f8;border-radius:10px;margin:10px 0;font-size:13px}#setup button,#setup select{padding:7px;font-size:13px;margin:3px 0}#power{background:#f1f4f6}#power.live{background:#fff0d6;color:#954600}#notice{padding:9px 11px;background:#fff5e3;color:#874c11;border-radius:9px;margin:10px 0;font-size:13px}#notice.good{background:#e2f7f1;color:#00685a}dialog{max-width:min(640px,95vw);color:inherit;max-height:90vh;overflow:auto}dialog::backdrop{background:#10293999}a{color:#007567}details{margin-top:12px;font-size:13px}summary{cursor:pointer;font-weight:600}details p{margin:8px 0}.mini{font-size:12px;padding:6px 8px}#desc{font-size:13px}#mobile{display:none}#wire svg{width:100%;display:block}#info{font-size:13px;color:#455d71}#range{font-size:13px;padding:8px}#board text{user-select:none}#board g{cursor:pointer}
+@media(max-width:1110px){main{grid-template-columns:1fr 390px}nav{display:none}#mobile{display:block;grid-column:1/-1}#stage{height:52vw}}
+@media(max-width:810px){main{display:block;padding:10px}section,aside,#mobile{margin-bottom:10px}header{gap:7px}header small,header svg{display:none}header b{font-size:16px}header button,.toolbar button,#probe button{font-size:12px;padding:7px}#stage{height:96vw}.toolbar{padding:9px}#meter svg{max-height:160px}#probe{padding:11px}h3{font-size:14px}}
+
+#meter{background:#252d33;padding:9px;border:2px solid #48545c;box-shadow:inset 0 1px 2px #fff5,0 4px 8px #1232}
+#meter svg{max-height:none;background:none}#meter .row{margin-top:4px}#meter button,#meter select{font-size:12px;padding:7px;background:#394651;border:1px solid #63707a;color:white}#meter .on{color:#014d41!important}
+#tabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:#eaf0f4;margin-bottom:10px}#tabs button{flex:1;padding:8px 4px;background:transparent;border:none;font-size:13px}#tabs .on{background:white!important;box-shadow:0 1px 5px #1232}
+#reading{font-size:19px}#setup{margin:7px 0;padding:7px}#hint{font-size:13px;padding:8px;background:#fff4da;color:#68450c;border-radius:7px;margin-top:8px}
+#lcd{padding:13px;border:5px solid #12191a;background:#d2e2cf;color:#15281c;font: bold clamp(30px,3vw,44px) monospace;text-align:right;border-radius:9px}#lcd div{font-size:12px;letter-spacing:1px;text-align:left}
+#meter .keys{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}#meter .keys button{flex:auto}#meter small{color:#ccdae4}#meter .scope{background:#0b1925}#meter .scope text{font-family:monospace}#meter .knob{cursor:pointer}
+#meter .knob:hover text{fill:#ffce56}#meter .knob:hover circle{fill:#74632c}
+#tools{font-size:12px;color:#c7d5df}#tools p{margin:6px 0}#tools b{color:#ffce56}
+@media(min-width:1111px){section,nav{position:sticky;top:10px}main{padding-top:13px;gap:12px}aside{padding:12px}#stage{height:clamp(400px,56vh,710px)}}
+@media(max-width:810px){#meter{padding:6px}#tabs{position:sticky;top:0}aside{padding:11px}}
+#quick{display:flex;align-items:center;gap:7px;overflow:auto;padding:9px 2%;background:white;border-bottom:1px solid #dae4eb;white-space:nowrap}#quick button{font-size:13px;padding:7px 12px}#quick button:first-of-type{background:#007868;color:white}#quick strong{font-size:13px;margin-right:5px}#loop{margin-top:9px}#loop svg{width:100%;display:block}#loop p{font-size:13px;color:#496070}
+@media(max-width:810px){#quick{flex-wrap:wrap;gap:5px}#quick button{font-size:12px;padding:5px 8px}}
+
+header{padding:8px 2%}#quick{padding:6px 2%}#deck{background:white;position:sticky;top:0;z-index:10;border-bottom:1px solid #cddce4;box-shadow:0 3px 10px #10293b0d;padding:8px 2%;display:grid;gap:7px}
+.deckhead,#console,#probe,#setup,#scaleKeys{display:flex;align-items:center;gap:7px;min-width:0}
+#deck button,#deck select{font-size:13px;padding:8px 11px;line-height:1.25;min-height:35px;white-space:nowrap}
+#deck button:disabled{opacity:1;color:#677986;background:#eff3f5;cursor:not-allowed}
+#deck button.on{background:#007c6c!important;color:white!important;border-color:#007c6c}
+#deck #mobile{display:block;margin:0;width:auto;max-width:32%;font-weight:700;background:#f5f8fa}
+#live{font:bold 17px monospace;color:#a2fbe2;background:#112e40;padding:9px 14px;border-radius:8px;min-width:127px;text-align:center}
+#tabs{margin:0;position:static;padding:2px}#deck #range{display:none!important}
+#setup,#probe,#console{flex-wrap:wrap;margin:0;padding:0;background:none}#setup{flex:1}#setup .row{gap:4px}#setup select{width:auto}
+#console{background:#f2f6f8;padding:6px;border-radius:11px}#console button{margin:0}
+#deck button.switch{display:flex;align-items:center;gap:8px}
+.switch:before{content:"";width:32px;height:18px;border-radius:20px;background:radial-gradient(circle at 9px 9px,white 6px,transparent 7px),#8d9fab;flex:none}
+.switch[aria-checked=true]:before{background:radial-gradient(circle at 23px 9px,white 6px,transparent 7px),#009579}
+#power.live{background:#fff2d9!important;color:#8e4400!important;border-color:#f0a937}
+#deck #power.live:before{background:radial-gradient(circle at 23px 9px,white 6px,transparent 7px),#e27a00}
+#scaleKeys{gap:3px}#deck #scaleKeys button{padding:6px 8px}#scaleKeys b{font-size:12px;margin-right:5px}
+#deck #notice{margin:0;flex:1;min-width:220px;padding:7px 10px}#deck #pair{background:#143b53;color:white}#deck #pair:disabled{background:#657c89}
+#probe .selected{outline:none;box-shadow:inset 0 0 0 2px currentColor}#probe .red{background:#fff3f3}
+#report{padding:12px}#target{margin-bottom:4px}#meter{margin:0 0 8px}#hint{margin:0 0 7px}#desc{margin-bottom:7px}
+main{padding-top:10px}nav,section{position:static}nav{max-height:calc(100vh - 280px)}#stage{height:clamp(330px,calc(100vh - 395px),680px)}
+#setup .group{display:flex;gap:3px;align-items:center}#setup .group button{padding:7px 9px}
+#setup .group b{font-size:12px;margin-right:3px}
+@media(max-width:1200px){#setup{flex:auto}#deck button,#deck select{font-size:12px;padding:7px}#deck{padding:6px 1%}#deck #scaleKeys button{padding:6px}#console,#setup{gap:5px}}
+@media(max-width:810px){
+#deck{display:flex;flex-direction:column;padding:6px;gap:5px}#deck .deckhead{flex-wrap:wrap;gap:4px}#deck #mobile{max-width:calc(100% - 108px);flex:1;width:0}#tabs{order:5;flex:1}#deck #tabs button{padding:4px}#live{order:6;min-width:82px;font-size:13px;padding:9px 5px}#deck .deckhead i{display:none}
+#deck button,#deck select,#deck #scaleKeys button,#setup .group button{font-size:11px;padding:6px;min-height:32px}#deck #notice{font-size:12px;padding:5px 7px;flex-basis:100%}#console,#probe{gap:4px;justify-content:space-between}#console{padding:4px}#setup{display:contents}#setup .row{gap:2px}#scaleKeys{flex-wrap:wrap}#deck #probe button{flex:1;padding:6px 4px}#probe .selected{box-shadow:inset 0 0 0 1px currentColor}#deck button.switch{gap:4px}.switch:before{width:26px;height:16px;background:radial-gradient(circle at 8px 8px,white 5px,transparent 6px),#8d9fab}.switch[aria-checked=true]:before,#deck #power.live:before{background:radial-gradient(circle at 18px 8px,white 5px,transparent 6px),#009579}
+#stage{height:92vw}#quick{padding:5px}#quick button{min-height:30px}#deck #mobile{min-width:60%}#deck #tabs{min-width:65%}#deck #probe button{white-space:normal}#probe #lift{flex:0 0 61px}#deck #setup{font-size:11px}
+}
+@media(max-height:610px){#deck{position:static}}
+#deck #next{min-width:90px}#deck #next:disabled{border:1px solid #bfd3da}
+@media(max-width:810px){#deck #mobile{min-width:0;max-width:none}#deck #next{min-width:52px}#deck #back{padding:5px 9px}#deck #retry{width:57px;white-space:normal;padding:2px 4px}#deck .deckhead i{display:block;flex-basis:100%;height:0;margin:-2px 0}}
+
+html.touring{overflow:hidden;scroll-behavior:auto}
+.touring #deck{position:relative}
+#walk{position:fixed;inset:0;background:transparent;border:0;max-width:none;max-height:none;width:100%;height:100%;padding:0;margin:0;overflow:hidden;box-shadow:none;border-radius:0}
+#walk::backdrop{background:transparent}
+#spot{position:absolute;outline:3px solid #ffda63;box-shadow:0 0 0 5px #0c243247,0 0 0 200vmax #061929b8;border-radius:16px;cursor:pointer}
+#coach{position:absolute;max-height:calc(100% - 16px);overflow:auto;width:min(345px,100% - 20px);padding:15px;border-radius:16px;background:white;box-shadow:0 10px 40px #0004}
+#coach h2{font-size:18px;margin:10px 0 5px}#coach p{font-size:14px;line-height:1.45;margin-bottom:14px}
+#coach button{padding:8px 11px;font-size:13px}#coach #leave{border:0;padding:4px;background:#eff3f6}
+#coach #ordinal{font-size:12px;font-weight:700;color:#007567;letter-spacing:.8px}
+#coach progress{display:block;margin-top:7px;height:5px}
+#coach #safety{color:#326174;font-size:12px;border:none;padding:4px}
+#coach button:focus-visible{outline:3px solid #ffcd4c}
+@media(max-height:480px){#coach{padding:9px}#coach h2{margin:4px 0;font-size:16px}#coach p{font-size:13px;margin-bottom:6px}}
+#lessonBar{display:flex;align-items:center;gap:10px}#brief{color:#39566a;font-size:13px}#faultLab{margin-left:auto;color:#a2490d;background:#fff5dc}#lessonBar [hidden],#walk [hidden]{display:none}
+#coach #wrong{width:100%;color:#913a0b;background:#fff4e6;border:1px solid #efd5b8;margin-bottom:9px}
+#coach #advance{max-width:45%;white-space:normal}#coach .row{gap:5px}
+#walk.learning #spot{outline-color:#ffd154}
+#coach #ordinal{font-size:11px}#coach #practiceValue{font-family:monospace;margin:5px 0;color:#006458;font-weight:bold}
+@media(max-width:810px){#lessonBar{gap:5px}#brief{font-size:11px;line-height:1.2}#coach button{font-size:12px;padding:7px}#coach{padding:12px}}
+#deck #atShop,.rank0{background:#ffedbc;border:1px solid #f2c048;color:#754000}.rank1{background:#e4efff;color:#194c97}.rank2{background:#eef4f6;color:#385264}.rank3{color:#61707d}
+#list button{margin-bottom:3px}#list button.rank0,#list button.rank1{border-left:4px solid #f2b12b}#list button.rank1{border-left-color:#558ee2}
+#shop{width:min(745px,96vw);max-width:96vw;padding:0 16px 16px;scroll-padding-top:115px}#shopTop{position:sticky;top:0;background:white;padding:12px 0;border-bottom:1px solid #d6e3eb}#recordCount{font-size:13px;color:#016b5b}#shopStop,.risk,#alertStep{color:#913707;background:#fff1e5;padding:6px 9px;border-radius:7px;font-size:13px;margin:5px 0}#alertStep[hidden]{display:none}
+.shopIntro{padding:12px 0}#tasks h3{padding:9px;border-radius:6px;background:#17384e;color:white;margin-top:12px}
+#tasks article{padding:10px 0;border-bottom:1px solid #cfdce5}#tasks article b{padding:4px;border-radius:5px;white-space:nowrap}#tasks .row{margin:5px 0;gap:6px}#tasks select{width:145px}#tasks select[data-warn=true]{color:#aa340d;background:#ffe9d8}#tasks input{cursor:text;font-weight:400}
+@media(max-width:810px){#lessonBar{flex-wrap:wrap}#brief{order:5;width:100%}#deck #atShop{padding:6px}#tasks .row{font-size:12px}#tasks input,#tasks select{padding:7px 5px}#tasks select{width:115px}#tasks button{flex-shrink:0}#shop{padding:0 10px 10px}#alertStep{font-size:12px}}
+#jumps{display:flex;gap:3px;margin-top:6px;flex-wrap:wrap}#jumps button{font-size:12px;padding:6px;flex:auto;white-space:nowrap}#jumps button:nth-child(-n+2){background:#fff2cc}#jumps button:nth-child(3){background:#e4efff}#tasks select{flex-shrink:0}#tasks input{min-width:0;width:0;flex:1}#tasks article{scroll-margin-top:8px}
+@media(max-width:480px){#jumps button{font-size:11px;padding:5px 3px}#tasks select{width:125px}}
+</style>
+<header><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#16b99c"/><path d="M4 18H11L15 8 20 26 24 16H30" stroke="white" fill="none" stroke-width="2.3"/></svg><b>R12 Lite</b><small>BÀN ĐO MÔ PHỎNG</small><i></i><button id="help" onclick="tourStart()">Hướng dẫn</button><button onclick="save()">Xuất CSV</button></header>
+<div id="quick"><strong>Thử nhanh</strong><button onclick="demo('amps')">Đo dòng mA</button><button onclick="demo('input')">Dòng nguồn</button><button onclick="demo('pwm')">Xung PWM</button><button onclick="demo('diff')">CH1 − CH2</button><button onclick="demo('ripple')">Ripple</button><button onclick="demo('rc')">Lọc RC</button><button onclick="demo('res')">Đo Ω</button></div>
+<div id="deck">
+<div class="deckhead"><select id="mobile" onchange="go(+this.value)"></select><button id="retry" onclick="go(index)">Làm lại bước</button><button id="back" aria-label="Bước trước" onclick="go(index-1)">←</button><button class="primary" id="next" onclick="done()"></button><i></i><div id="tabs"><button onclick="mode(0)">VOM kim</button><button onclick="mode(1)">Đồng hồ số</button><button onclick="mode(2)">Oscilloscope</button></div><output id="live"></output></div>
+<div id="lessonBar"><button id="atShop" onclick="showShop()">★ Đo nhanh tại tiệm</button><button class="primary" id="learn" onclick="practice()">▶ Đo từng bước</button><span id="brief"></span><button id="faultLab" onclick="practice(true)">Luyện tìm chập</button></div><div id="console"><button id="power" onclick="toggle()"></button><div id="setup"></div><select id="range" aria-label="Thang đo" onchange="changeRange()"><option value="0">Ω · rà chập</option><option value="50">DCV 50 V</option><option value="10">DCV 10 V</option><option value="2.5">DCV 2,5 V</option></select><div id="scaleKeys"></div></div>
+<div id="probe"><button id="black" class="black" onclick="choose(0)"></button><button id="red" class="red" onclick="choose(1)"></button><button id="pair" onclick="place()">Đặt cả hai</button><button id="lift" onclick="probes=['',''];which=0;update()">Nhấc que</button><div id="notice" role="status"></div></div></div>
+<main><nav id="list"></nav><section><div class="toolbar"><b>PCB · Mặt trên</b><i></i><button id="all" onclick="showAll=!showAll;draw()">Tất cả TP</button><button onclick="zoom(.75)">−</button><button onclick="resetView()">Vừa</button><button onclick="zoom(1.4)">+</button></div>
+<div id="stage"><div id="board"><svg id="overlay"></svg></div><div id="tip" hidden></div></div>
+<div id="report"><div id="target"></div><div class="muted">Chọn que rồi chạm nhãn trên bo. Kéo đầu que để đổi điểm đo.</div><div id="wire"></div><div id="loop"></div></div></section>
+<aside><div id="hint"></div><div id="meter"><div id="instrument"></div><div id="tools"></div><div class="row"><small id="caption" style="color:#c8dbe7">KIM MÔ PHỎNG</small><i></i><span id="reading"></span></div></div>
+<small id="count"></small><h2 id="title"></h2><div id="desc"></div><div id="info"></div>
+<details><summary>Ghi số đo thật</summary><p>Ghi cả thang, điều kiện tải và đơn vị. Xuất CSV trước khi đóng trang.</p><input id="note" placeholder="Ví dụ 3,3 V / DCV 10 V" oninput="notes[index]=this.value;persist()"></details>
+</aside></main>
+<dialog id="shop" aria-label="Phiếu đo tại tiệm">
+<div id="shopTop"><div class="row"><b>Phiếu đo tại tiệm</b><i></i><button class="mini" onclick="save()">Xuất CSV</button><button class="mini" onclick="$('shop').close()">Đóng</button></div><div id="recordCount"></div><div id="jumps"><button onclick="jumpShop(0)">1 Rà chập</button><button onclick="jumpShop(1)">2 Nguồn</button><button onclick="jumpShop(2)">3 Xung</button><button onclick="jumpShop(3)">4 Phụ kiện</button><button onclick="jumpShop(4)">5 Sau</button></div><div id="shopStop" hidden>Đang có mục cần kiểm tra. Xử lý lỗi trước khi cấp lại điện hoặc thêm tải.</div></div>
+<div class="shopIntro"><b>Ít thời gian? Làm nhóm 1 và 2 trước.</b> Nhờ thợ chụp đỉnh khởi động và ripple TP107, TP105 ngay khi kiểm nguồn. Ghi kết quả từng điểm, không cần chạy hết bài mô phỏng. Chưa có firmware thì bỏ qua thử PWM và LTE. VOM kim ở nhà chỉ giúp kiểm tra DC cơ bản.
+<div class="risk">Dừng nếu gần 0 Ω kéo dài, nguồn kẹt giới hạn dòng, nóng nhanh hoặc có mùi. Rút cả adapter và USB. Không tăng giới hạn dòng để thử tiếp.</div>
+<small>Dải DC là tham khảo thiết kế. Ghi kết quả thật riêng với mô phỏng. Chọn “Chỉ cách đo” để xem vị trí que. Xuất CSV trước khi về.</small></div>
+<div id="tasks"></div><p>Trước khi về, lưu ảnh scope có tên điểm đo, thang V/div và thời gian. Rút nguồn, trả đồng hồ về VΩ và kiểm tra lại jumper tải. <a href="https://www.tek.com/en/support/faqs/how-can-i-make-differential-measurement-passive-probes" target="_blank">Cách đo vi sai của Tektronix</a></p></dialog>
+<dialog id="walk" aria-labelledby="tourTitle" aria-describedby="explain">
+<div id="spot" aria-hidden="true" onclick="tourMove(1)"></div>
+<div id="coach"><div class="row"><span id="ordinal"></span><i></i><button id="leave" onclick="tourEnd()">Thoát ×</button></div>
+<progress id="path"></progress>
+<div aria-live="polite"><h2 id="tourTitle"></h2><p id="explain"></p></div>
+<div id="alertStep" hidden></div><div id="practiceValue" hidden></div><button hidden id="wrong" onclick="problem()">Kết quả khác dự kiến?</button><div class="row"><button id="safety" onclick="$('guide').showModal()">An toàn đo</button><i></i><button id="prior" onclick="tourMove(-1)">Quay lại</button><button id="advance" class="primary" onclick="tourMove(1)" autofocus>Tiếp →</button></div></div>
+</dialog>
+<dialog id="guide"><button style="float:right" onclick="guide.close()">Đóng</button><h2>Trước khi chạm que đo</h2>
+<p>Đây là bài tập trên mô hình lý tưởng. Dấu ✓ chỉ xác nhận thao tác mô phỏng. Trang không kết nối bo thật, không phát hiện lỗi hàn.</p>
+<ol><li>Rút adapter, USB và mọi nguồn ngoài. Tháo tải. Soi cầu hàn, chiều diode, tụ, Q301 và cực J101. Đặt JP101–104 ở 1–2, mở JP401–403, JP601, JP602. Đợi xả tụ, kiểm tra hết áp bằng DCV trước khi đo Ω. Chỉ dùng thang Ω có điện áp thử phù hợp linh kiện. Không rõ thông số thì dùng đồng hồ khác phù hợp.</li>
+<li>Que đen vào COM, đỏ vào V/Ω. Không dùng thang dòng mắc ngang nguồn. Đo Ω cần chập hai que để chỉnh 0 Ω trước, đọc từ phải sang trái. Khi đo DCV chọn thang cao trước, nhìn thẳng kim. Không đổi dây, jumper hoặc tải khi đang cấp điện.</li>
+<li>Lần đầu dùng nguồn bàn giới hạn dòng thấp, J101 tâm dương 15 V. Ngắt ngay nếu nguồn kẹt giới hạn dòng hoặc linh kiện nóng nhanh. Chỉ thử ngoại vi sau khi xác minh nguồn và nạp firmware thử riêng từng ngõ ra.</li>
+<li>Mặt DEPEE DE-360TRᴇ dựng theo ảnh, giản lược các thang không dùng. Mô hình DC giả định 20 kΩ/V như nhãn hộp. Đối chiếu mặt số máy bạn. Số hiển thị làm tròn để học đọc kim. Ví dụ, sai số ±3% toàn thang 10 V đã là ±0,3 V. Dùng DMM trở kháng cao để xác minh DC chính xác.</li>
+<li>Kim không bắt được đỉnh, ripple, thời gian khởi động. Dùng scope kẹp mass ở GND, hai kênh trừ nhau hoặc đầu dò vi sai khi đo qua tải. Giữ tải giả nếu chưa xác nhận đỉnh TP607 và J601 kể cả sai số ≤5,00 V. Không chạy bơm khô.</li></ol>
+<p>Vị trí theo KiCad R12 Lite ngày 26/11/2026. Linh kiện và dây nối được minh họa giản lược. Mỗi bài tự đưa mô hình về trạng thái mất nguồn và tháo tải. Trên bo thật bạn phải thực hiện thủ công.</p><p><b>Đo dòng</b> · Chỉ thực hành trên điện trở giả tải. Tắt nguồn, tháo jumper JP601, cắm đúng cổng đo dòng có cầu chì và chọn thang đủ lớn trước khi mắc nối tiếp. Trên VOM kim dùng COM và + theo nhãn máy. Không dùng thang 250 mA cho bơm thật. Tắt nguồn trước khi tháo đồng hồ, chuyển que về VΩ và lắp lại jumper khi cần.</p>
+<p><b>Scope</b> · Dùng đầu dò ×10 và cài đúng hệ số. Kẹp mass chung GND. Khi đo qua tải, hai kênh cùng thang, dùng CH1 − CH2. Dạng sóng ổn định lý tưởng, tần số PWM tùy chọn và ripple minh họa. Không suy ra đỉnh thực từ mô hình.</p>
+<p>Đọc thêm · <a target="_blank" href="https://tcnthhn.edu.vn/wp-content/uploads/GIAO-TRINH-DO-LUONG-CAM-BIENMOI-NHAT-OI.pdf#page=49">Đọc DE-360TRE</a> · <a target="_blank" href="https://assets.fluke.com/manuals/106_____umeng0100.pdf#page=18">Mắc nối tiếp</a> · <a target="_blank" href="https://www.tek.com/en/support/faqs/how-can-i-make-differential-measurement-passive-probes">Đo vi sai Tektronix</a></p></dialog>
+<script>
+const P=__POINTS__, $=id=>document.getElementById(id),steps=[],rails=['TP101','TP103','TP107','TP105'],vals=[14.6,5.978,4.764,3.318],bands=['15 V trừ sụt áp bảo vệ. Minh họa sụt 0,4 V.','5,724–6,240 V','4,563–4,970 V','3,199–3,440 V · D202 sáng']
+function add(group,name,r,b,scale,desc,info,type='',conn='',jp=''){steps.push({group,name,r,b,scale,desc,info,type,conn,jp})}
+rails.forEach((r,i)=>add('01 · Chưa cấp nguồn','Rà chập '+r,r,'TP102',0,'Rút toàn bộ nguồn và tải. Kiểm tra hết áp, chỉnh 0 Ω rồi chạm hai que.','Kim có thể nhích khi tụ nạp. Nếu vẫn sát 0 Ω, dừng và tìm cầu hàn. Mô hình chỉ minh họa hai trạng thái.','ohm'))
+rails.forEach((r,i)=>add('02 · Nguồn trên bo',['Đầu vào 15 V','Nguồn LTE 6 V','Nguồn phụ 4,8 V','Nguồn MCU 3,3 V'][i],r,'TP102',i?10:50,'JP101–104 nối 1–2. Mở toàn bộ jumper tải. Dùng nguồn bàn giới hạn dòng tại J101, tâm dương.','DC tham khảo · '+bands[i],'','J101'))
+add('03 · USB và cảm biến','USB · Q301','J801.11','J801.1',10,'Gắn USB ở J301. So sánh khi tắt và bật nguồn chính. Đo chân 11 trên J801 để tránh trượt que tại Q301.','USB 5 V, hệ thống tắt → gần 0 V. Bật → lý tưởng 3 V. Cầu chia 100 kΩ / 150 kΩ bị tải bởi đồng hồ kim. Kiểm thêm TP105 khi chỉ có USB để phát hiện cấp ngược.','usb','J301')
+add('03 · USB và cảm biến','SHT30 · J501','J501.1','J501.2',10,'Đo đầu cắm khi chưa gắn SHT30. Chân 1 nguồn, 2 GND, 3 SDA, 4 SCL.','Khoảng 3,3 V. Tắt điện trước khi gắn cảm biến, sau đó kiểm tra dữ liệu I²C bằng firmware.')
+;['LOW','MID','HIGH'].forEach((v,i)=>add('03 · USB và cảm biến','Phao '+v,'J801.'+(3+i),'J801.1',10,'Tháo phao và bơm. Gắn điện trở giữa chân 1 và 2 của J'+(502+i)+'. Đo sau lọc ở J801.','Lý tưởng · chập 0 V, ướt 0,60 V, khô 1,81 V, hở 3,3 V. So với ADC GPIO'+(5+i)+'. Chỉ chập đúng đầu vào phao khi giả lập lỗi.','float','J'+(502+i)))
+;[['TP607','Dương tải'],['TP602','Gate PWM'],['TP601','Drain bơm'],['J601.1','Hai đầu tải'],['TP603','Dòng thô'],['TP604','Dòng sau lọc']].forEach(([r,n],i)=>add('04 · Tải giả bơm',n,r,i===3?'J601.2':'TP608',i>3?2.5:10,'Dùng điện trở công suất ≥2 W thay bơm. Nối J601 chân 1 và 2, đóng JP601. Điều khiển PWM bằng firmware.', ['Gần 4,76 V. Chưa kiểm đỉnh bằng scope thì giữ tải giả.','0–3,3 V. Kim hiển thị trung bình, kiểm duty bằng scope.','Tắt → gần 4,76 V qua tải. Bật → gần 0 V.','Chân 2 là âm đóng cắt, không nối thẳng GND. Không kẹp mass scope ở đây.','INA180A1 · 2 V/A. Đo offset khi PWM 0%.','R613 và C610 · τ ≈ 100 ms. Đợi ổn định. Trở vào đồng hồ làm giảm số đọc.'][i],'pump','J601','JP601'))
+add('05 · Còi và LTE','Còi active','J602.1','J602.3',10,'Nối còi đúng cực chân 1 (+) và 3 (−), bỏ trống chân 2. Đóng JP602.','GPIO11 điều khiển còi. Tắt khi reset. Điện áp khi tắt phụ thuộc còi thực.','buzz','J602','JP602')
+add('05 · Còi và LTE','Carrier LTE','TP401','TP102',10,'Xác minh carrier chịu được 6 V và mức UART phù hợp. J401 chân 1 VCC, 2 GND, 3 TX modem, 4 RX modem. Gắn SIM và anten.','GPIO12 bật nguồn. Đo lại ngay tại carrier, ghi Vmin bằng scope khi phát và kiểm AT/OK.','lte','J401','JP401–403')
+add('06 · Thực hành VOM','Dòng tải JP601','JP601.1','JP601.2',250,'Rút mọi nguồn. Tháo cầu nối JP601. Gắn điện trở ≥2 W ở J601, mắc VOM thay cầu nối. Chỉ dùng tải giả.','Đỏ chân 1 (+4V8), đen chân 2 (PUMP_FEED_LINK). Không mắc ngang nguồn. Tắt nguồn trước khi tháo que và trả về VΩ.','pump','J601','JP601')
+add('06 · Thực hành VOM','Điện trở tải rời','B','A',0,'Tách hẳn điện trở khỏi bo. Chọn giá trị, chạm hai đầu A và B để luyện đọc thang Ω.','VOM kim cần chập hai que và chỉnh 0 Ω mỗi khi đổi thang. Đồng hồ số không cần chỉnh 0.','res')
+P.A=[27,49,'Đầu trái điện trở rời'];P.B=[71,49,'Đầu phải điện trở rời']
+steps.splice(17,0,steps.splice(21,1)[0]);steps[17].group='04 · Tải giả bơm';steps[17].name='Đo dòng mA · JP601'
+add('07 · Nguồn bàn','Dòng vào 15 V','TP101','TP102',50,'Đọc dòng trên nguồn bàn 15 V cấp vào J101. VOM ở DCV đo TP101. Giữ giới hạn dòng phù hợp, không chuyển VOM sang mA.','Ví dụ cân bằng công suất. Không dùng làm ngưỡng giới hạn dòng hoặc dự báo dòng đỉnh.','input','J101')
+let extras=0,rc=false
+let device=0,amps=false,bench=false,zero=false,mult=1,held='',func='',freq=1000,div=1,time=200,ac=false,freeze='',edge=1,minVal,maxVal
+let moving=null,index,s,probes,which,powerOn,attached,linked,drive,load,ok,showAll=false,z=1,x=0,y=0,size,drag,notes={},finished={}
+try{[notes,finished]=JSON.parse(localStorage.r12lab2||localStorage.r12lab);if(!localStorage.r12lab2)for(let map of [notes,finished])for(let j=20;j>=17;j--)if(j in map){map[j+1]=map[j];delete map[j]}}catch{}
+function persist(){try{localStorage.r12lab2=JSON.stringify([notes,finished])}catch{}}
+const fmt=n=>n.toFixed(2).replace('.',','),pin=k=>k.replace('.',' · '),stage=$('stage'),board=$('board')
+function go(i){$("tip").hidden=true;
+ rc=false;extras=0;index=i;s=steps[i];amps=s.r==='JP601.1';bench=s.type==='res';if(!s.scale&&device===2||amps&&device===2)device=0
+ zero=false;mult=1;func='';clearRead();ac=false;div=s.scale===50?5:s.scale===2.5?.1:1;time=200
+ $('range').innerHTML=(amps?[[250,'DCmA 250'],[25,'DCmA 25'],[2.5,'DCmA 2,5']]:!s.scale?[[0,'Ω · điện trở']]:[50,10,2.5,.5,250].map(q=>[q,'DCV '+q+' V'])).map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join('')
+ board.style.backgroundImage=bench?'none':'';board.style.backgroundColor=bench?'#183346':''
+ probes=['',''];which=0;powerOn=attached=linked=false;drive=0;load=s.type==='float'?2200:24;showAll=false
+ $('count').textContent='BƯỚC '+(i+1)+' / '+steps.length
+ for(let k of ['desc','info'])$(k).textContent=s[k]
+ $('brief').textContent=shopLabels[shopRank(i)]+' · '+shopData[i][0]+(s.type==='ohm'?' · Giữ chập TẮT':'')
+ $('faultLab').hidden=s.type!=='ohm'
+ $('title').textContent=s.name;$('range').value=amps?250:s.scale?50:0;$('back').disabled=!i;$('note').value=notes[i]||''
+ $('target').innerHTML='<b>Đen</b> → '+pin(s.b)+' &nbsp; <b class="red">Đỏ</b> → '+pin(s.r)+' &nbsp; · &nbsp; '+(s.scale?'DCV '+s.scale+' V':'Ω')
+ $('mobile').innerHTML=steps.map((a,j)=>'<option value="'+j+'">'+(finished[j]?'✓ ':'')+(j+1)+' · '+a.name+' · '+shopLabels[shopRank(j)]+'</option>').join('');$('mobile').value=i
+ $('list').innerHTML='<div class="row"><b>Mô phỏng</b><i></i>'+Object.keys(finished).length+'/'+steps.length+'</div><progress max="'+steps.length+'" value="'+Object.keys(finished).length+'"></progress><div class="rank0">★ Vàng · Đo trước</div><div class="rank1">◆ Xanh · Ưu tiên máy</div>'+steps.map((a,j)=>(steps[j-1]?.group!==a.group?'<label>'+a.group+'</label>':'')+'<button class="rank'+shopRank(j)+' '+(j===i?'active':'')+'" onclick="go('+j+')"><span>'+(finished[j]?'✓':String(j+1).padStart(2,'0'))+'</span>'+(['★ ','◆ ','',''][shopRank(j)])+a.name+'</button>').join('')
+ let list=$('list');list.scrollTop+=list.querySelector('.active').getBoundingClientRect().top-list.getBoundingClientRect().top-list.clientHeight/2
+ resetView();update()
+}
+function done(){if(!ok)return;finished[index]=true;persist();if(index+1===steps.length){go(steps.findIndex((_,j)=>!finished[j])<0?index:steps.findIndex((_,j)=>!finished[j]));if(Object.keys(finished).length===steps.length)$('notice').textContent='Đã xong mọi bài mô phỏng. Xuất CSV để lưu ghi chú.'}else go(index+1)}
+function choose(n){which=n;draw();deck();$('notice').textContent='Chạm nhãn '+(n?s.r:s.b)+' trên bo để đặt '+probeName(n)+'.'}
+function place(){if(amps&&powerOn)return;probes=[s.b,s.r];update()}
+function touch(k){if(amps&&powerOn)return;probes[which]=k;which=1-which;update()}
+function resetView(){z=1;x=y=0;draw()}
+function zoom(f,cx=0,cy=0){let old=z;z=Math.max(1,Math.min(6,z*f));x=cx+(x-cx)*z/old;y=cy+(y-cy)*z/old;draw()}
+function draw(){
+ let w=stage.clientWidth,h=stage.clientHeight;size=Math.min(w,h)*.88*z
+ x=Math.max(-size/2,Math.min(size/2,x));y=Math.max(-size/2,Math.min(size/2,y))
+ Object.assign(board.style,{width:size+'px',height:size+'px',left:((w-size)/2+x)+'px',top:((h-size)/2+y)+'px'})
+ $('all').className=showAll?'on':''
+ ;['black','red'].forEach((id,i)=>{$(id).textContent=(i?'Đỏ':'Đen')+' · '+(probes[i]||'Chọn');$(id).classList.toggle('selected',i===which)})
+ let html=bench?'<svg width="100%" height="100%" viewBox="0 0 98 98"><text x="49" y="32" text-anchor="middle" font-size="3" fill="white">ĐIỆN TRỞ RỜI · '+load+' Ω</text><path d="M27 49H71" stroke="#cfdce6" stroke-width=".8"/><rect x="37" y="45" width="24" height="8" rx="2" fill="#f9edd2"/><text x="49" y="50" font-size="3" text-anchor="middle">'+load+' Ω</text></svg>':'',boxes=[]
+ let keys=[s.b,s.r,...probes,s.r.startsWith(s.conn+".")?"":s.conn,...(index===4?["JP101","JP102","JP103","JP104"]:[]),...(s.type==='lte'?['JP401','JP402','JP403']:[amps?'':s.jp]),...(showAll&&!bench?Object.keys(P).filter(k=>k.startsWith('TP')):[])]
+ for(let k of new Set(keys.filter(Boolean))){
+ let [u,v]=P[k].map(t=>t*size/98),a=k===s.b,b=k===s.r,wire=!a&&!b&&!k.startsWith('TP'),color=a?'#142437':b?'#e4424c':wire?'#ffcb5d':'#c7f4ff',active=probes.includes(k),l=k.length*7+14
+ let tx,ty
+ for(let n=0;n<20;n++){
+ let dir=(n%2?-1:1)*(s.r==='J601.1'&&(a||b)?(a?1:-1):((a||u>size*.84)&&!(u<size*.21)?-1:1))
+ tx=Math.max(-size*.045,Math.min(size*1.045-l,u+(dir>0?20:-20-l)))
+ ty=Math.max(13,Math.min(size-12,v+(b?-1:1)*(18+Math.floor(n/4)*24)*(n%4>1?-1:1)))
+ if(keys.some(id=>id&&id!==k&&P[id]&&Math.abs(P[id][1]*size/98-ty)<17&&P[id][0]*size/98>tx-7&&P[id][0]*size/98<tx+l+7))continue
+ if(!boxes.some(([X,Y,L])=>tx<X+L+3&&tx+l>X-3&&Math.abs(ty-Y)<24))break
+ }
+ boxes.push([tx,ty,l])
+ html+='<g data-k="'+k+'"><path d="M'+u+' '+v+' L'+(tx+l/2)+' '+ty+'" stroke="'+(a?'white':color)+'" stroke-width="1.7"/><rect x="'+tx+'" y="'+(ty-10)+'" rx="5" width="'+l+'" height="20" fill="'+color+'" stroke="#ffffffaa"/><text x="'+(tx+l/2)+'" y="'+(ty+4)+'" font-family="monospace" text-anchor="middle" fill="'+(a||b?'white':'#15283b')+'" font-weight="bold" font-size="12">'+k+'</text><circle cx="'+u+'" cy="'+v+'" r="'+Math.min(active?7:5,size*.011)+'" fill="'+color+'" stroke="white" stroke-width="2"/>'+(active?'<circle cx="'+u+'" cy="'+v+'" r="1.4" fill="white"/>':'')+'</g>'
+ }
+ let cords=''
+ probes.forEach((k,i)=>{
+ if(!k||moving===i)return
+ let [u,v]=P[k].map(q=>q*size/98),dir=(i?1:-1)*(P[s.b][0]>P[s.r][0]?-1:1),angle=dir*42,ink=i?'#e34646':'#182533',a=u+dir*56,b=v-62
+ if(v<85){angle=dir*133;b=v+57;a=u+dir*61}
+ let path='M'+a+' '+b+' Q'+(a+dir*55)+' '+(b+(v<85?65:-65))+' '+(i?size+stage.clientWidth:-stage.clientWidth)+' '+(size*.8)
+ cords+='<g data-probe="'+i+'" style="cursor:grab"><path d="'+path+'" fill="none" stroke="#bac8cd" stroke-width="6"/><path d="'+path+'" fill="none" stroke="'+ink+'" stroke-width="4"/><g transform="translate('+u+' '+v+') rotate('+angle+')"><path d="M0 0L-2 -22H2Z" fill="#fff"/><rect x="-5" y="-85" width="10" height="66" rx="4" fill="'+ink+'" stroke="#d5e2e7"/><rect x="-9" y="-33" width="18" height="5" rx="2" fill="'+ink+'" stroke="#c4d6dc"/></g></g>'
+ })
+ $('overlay').innerHTML=cords+html;deck()
+}
+stage.onwheel=e=>{e.preventDefault();let r=stage.getBoundingClientRect();zoom(e.deltaY<0?1.18:.85,e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)}
+stage.onpointerdown=e=>{let handle=e.target.closest('[data-probe]');if(handle&&!(amps&&powerOn)){moving=+handle.dataset.probe;which=moving;probes[moving]='';update();deck()};drag=[e.clientX,e.clientY,x,y,e.target.closest('g')?.dataset.k];stage.setPointerCapture(e.pointerId)}
+stage.onpointerup=e=>{if(moving!==null){let r=board.getBoundingClientRect(),q=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-k]')?.dataset.k;let nearest=22;for(let k of [s.b,s.r]){let dist=Math.hypot(e.clientX-r.left-P[k][0]*size/98,e.clientY-r.top-P[k][1]*size/98);if(dist<nearest){q=k;nearest=dist}}moving=null;drag=null;$('tip').hidden=true;if(q===s.b||q===s.r)touch(q);else update();return}if(drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<5&&drag[4]){let k=drag[4];if(k===s.conn&&s.type&&s.type!=="input"&& !powerOn)attach();else if(amps&&k.includes('.')||bench)touch(k);else if(k.startsWith('JP')&&s.jp&&!powerOn){linked=!linked;update()}else if(k.startsWith('TP')||k.includes('.'))touch(k)}drag=null}
+stage.onpointercancel=()=>{moving=drag=null;update()}
+stage.onpointerleave=()=>$('tip').hidden=true
+stage.onpointermove=e=>{
+ let t=$('tip');t.hidden=true
+ if(moving!==null){let rr=stage.getBoundingClientRect();t.hidden=false;t.style.left=e.clientX-rr.left+'px';t.style.top=e.clientY-rr.top-36+'px';t.textContent=probeName(moving);return}if(drag){x=drag[2]+e.clientX-drag[0];y=drag[3]+e.clientY-drag[1];draw();return}
+ let r=board.getBoundingClientRect(),u=(e.clientX-r.left)*98/size,v=(e.clientY-r.top)*98/size,k=e.target.closest('g')?.dataset.k,d=1.7
+ if(!k&&!bench)for(let [id,[a,b]] of Object.entries(P)){let m=Math.hypot(u-a,v-b);if(m<d&&!id.includes('.')&&id.length>1){k=id;d=m}}
+ if(!k)return;t.textContent=k+' · '+P[k][2];t.hidden=false;r=stage.getBoundingClientRect();t.style.left=Math.max(0,Math.min(e.clientX-r.left+12,r.width-213))+'px';t.style.top=Math.max(0,e.clientY-r.top-60)+'px'
+}
+function attach(){attached=!attached;update()}
+function toggle(){if(s.type==="input")attached=true;powerOn=!powerOn;drive=0;update()}
+function changeRange(){clearRead();if(+$('range').value===0){powerOn=attached=false;drive=0}update()}
+function setup(){
+ let t=s.type,p=t==='pump',f=t==='float',off=powerOn?' disabled':'',html=''
+ const group=(label,choices,selected,fn,locked=false)=>'<div class="group"><b>'+label+'</b>'+choices.map(([v,l])=>'<button '+(locked?'disabled':'')+' aria-pressed="'+(v===selected)+'" class="'+(v===selected?'on':'')+'" onclick="'+fn(v)+'">'+l+'</button>').join('')+'</div>'
+ const sw=(label,state,fn,lock=false)=>'<button class="switch" role="switch" aria-checked="'+state+'" '+(lock?'disabled':'')+' onclick="'+fn+'">'+label+'</button>'
+ if(t==='input')html=group('Nguồn bàn',[[0,'Bo'],[1,'+ 24 Ω'],[2,'+ LTE']],extras,v=>'extras='+v+';update()',powerOn)
+ else if(bench)html=group('Trở rời',[24,47,2200,12200].map(v=>[v,v+' Ω']),load,v=>'load='+v+';clearRead();update()')
+ else if(t==='ohm')html=sw('Giả lập chập · '+(linked?'Bật':'Tắt'),linked,'linked=!linked;update()')+'<b>Rút mọi nguồn và USB trước khi đo Ω.</b>'
+ else if(!t)html='JP101–104 nối 1–2 · Tải rời'
+ else{
+ if(p||f)html+=group(p?'≥2 W':'Phao',p?[[24,'24 Ω'],[47,'47 Ω']]:[[0,'Chập'],[2200,'Ướt'],[12200,'Khô'],[999999,'Hở']],load,v=>'load='+v+';attached=false;update()',powerOn)
+ html+=sw(s.conn+' · '+(load===999999?(attached?'Đã để hở':'Để hở'):(attached?'Đã gắn ':'Gắn ')+({usb:'USB',float:'mẫu',pump:'tải',buzz:'còi',lte:'LTE'}[t])),attached,'attach()',powerOn)
+ if(s.jp){
+ html+=sw(s.jp+' · '+(amps?(linked?'Đã tháo':'Tháo cầu'):(linked?'Đã đóng':'Đóng cầu')),linked,'linked=!linked;update()',powerOn)
+ html+=group('',(p?[0,50,100]:[0,100]).map(q=>[q,p?'PWM '+q+'%':q?'Bật':'Tắt']),drive,v=>'drive='+v+';update()',!powerOn)
+ }
+ }
+ $('setup').innerHTML=html
+ $('power').disabled=!+$('range').value||t==='ohm'
+ $('power').className=powerOn?'switch live':'switch';$('power').textContent='15 V · '+(powerOn?'BẬT':'TẮT')
+ $('wire').innerHTML=''
+ if(p||f||t==='buzz'){
+ let text=p?load+' Ω / ≥2 W':f?(load===999999?'Hở':load+' Ω'):'Còi active',c=attached?'#007f70':'#899fab'
+ $('wire').innerHTML='<svg viewBox="0 0 410 77" fill="none" stroke="'+c+'" stroke-width="2"><path d="M50 36H145 M265 36H360" '+(!attached?'stroke-dasharray="5 4"':'')+'/><rect x="145" y="20" width="120" height="32" rx="6" fill="#f2f7f8"/><circle cx="50" cy="36" r="5"/><circle cx="360" cy="36" r="5"/><g fill="'+c+'" stroke="none" text-anchor="middle" font-size="13" font-weight="600"><text x="50" y="18">'+s.conn+'.1</text><text x="360" y="18">'+s.conn+(t==='buzz'?'.3':'.2')+'</text><text x="205" y="41">'+text+'</text><text x="205" y="71">'+(attached?'Đã thiết lập':'Chưa gắn')+'</text></g></svg>'
+ }
+}
+__INSTRUMENTS__
+function save(){
+ let rows=[['Bước','Phép đo','Que đen','Que đỏ','Thang gợi ý','Đã mô phỏng','Ghi chú đo thật','Ưu tiên','Máy tại tiệm','Trạng thái thực tế'],...steps.map((a,i)=>[i+1,a.name,a.b,a.r,a.r==='JP601.1'?'DCmA 250':a.scale?'DCV '+a.scale:'Ω',finished[i]?'Có':'Chưa',notes[i]||'',shopLabels[shopRank(i)],shopData[i][0],realStatus[i]||'Chưa đo'])]
+ let link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));link.download='R12-nhat-ky-do.csv';link.click()
+}
+let tour=[],tourAt=0,beforeTour
+__SHOP__
+__PRACTICE__
+function tourStart(){
+ beforeTour={scroll:scrollY,x,y,z,notice:$('notice').textContent}
+ $('tip').hidden=true
+ document.documentElement.classList.add('touring')
+ resetView()
+ tour=[];tourAt=0
+ const add=(selector,title,body)=>tour.push({selector,title,body})
+ const pump=s.type==='pump',diff=device===2&&['J601.1','J602.1'].includes(s.r)
+ add('#mobile','Bắt đầu từ bài đang mở','Bạn đang ở bài “'+s.name+'”. Nhấn Tiếp để xem từng vùng màu vàng. Bạn cũng có thể chạm vào vùng đó để đi tiếp. Hướng dẫn không thay đổi mạch.')
+ add('#learn','Muốn biết phải đo gì trước?','Sau khi thoát phần giới thiệu, nhấn Đo từng bước. Trang sẽ giúp bạn chọn máy, đặt que, gắn tải và xem kết quả của riêng bài này.')
+ add('#tabs','Chọn dụng cụ',['Dùng VOM kim để luyện chọn thang và đọc vạch. Chuyển sang Đồng hồ số để so sánh số đo.','Đồng hồ số hiện kết quả trực tiếp. Nút HOLD giữ số đang đọc. Nhấn lần nữa để tiếp tục.','Oscilloscope hiển thị điện áp theo thời gian. Chọn bài Xung PWM ở hàng Thử nhanh để xem ví dụ.'][device])
+ add('#power',s.scale?'Tắt nguồn trước khi đấu dây':'Giữ nguồn tắt',''+(!s.scale?'Nút nguồn bị khóa khi đo Ω. Rút cả USB và kiểm tra hết điện trước khi đo trên bo.':powerOn?'Ví dụ đang bật nguồn. Khi tự thực hành, nhấn công tắc màu cam để tắt trước khi đổi tải, jumper hoặc dây đo.':'Công tắc đang tắt. Chỉ bật sau khi đã chọn đúng thang, đấu tải và đặt que.'))
+ if(pump||bench||s.type==='float'||s.type==='input')add('#setup .group',pump?'Chọn điện trở tải':bench?'Chọn điện trở rời':s.type==='input'?'Chọn cấu hình tải':'Giả lập phao',pump?'Chọn 24 Ω hoặc 47 Ω, công suất ít nhất 2 W. Nếu đổi điện trở, bạn cần gắn lại tải.':bench?'Chọn một điện trở để luyện đọc kim. Hai đầu A và B đều đã tách khỏi bo.':s.type==='input'?'Chọn Bo, thêm điện trở 24 Ω hoặc thêm cả LTE. Đọc dòng ở hình nguồn bàn phía dưới bo.':'Chọn Chập, Ướt, Khô hoặc Hở rồi gắn mẫu vào đầu phao.')
+ if(s.type==='ohm')add('#setup .switch','Thử lỗi chập','Bật để xem kim tiến về 0 Ω. Tắt để quay lại trạng thái bình thường. Đây là lỗi mô phỏng.')
+ if(s.conn&&s.type&&s.type!=='input')add('#setup .switch','Đấu vào '+s.conn,pump?'Nhấn Gắn tải để nối điện trở giữa chân 1 và 2 của J601. Dấu xanh cho biết đã gắn.':'Bấm công tắc này để kết nối '+({usb:'cáp USB',float:'mẫu thử phao',lte:'carrier LTE',buzz:'còi'}[s.type])+' tại '+s.conn+'.')
+ if(s.jp)add('#setup .switch:nth-of-type(2)',amps?'Tháo cầu nối JP601':'Đóng '+s.jp,amps?'Đồng hồ đo dòng phải thay cầu nối. Nhấn Tháo cầu. Kiểm tra chữ “Đã tháo” trước khi tiếp tục.':'Nhấn Đóng cầu để nối nguồn cho tải. Nút bị khóa khi nguồn 15 V đang bật.')
+ if(!device){
+ add('#scaleKeys','Chọn thang đo',amps?'Chọn DCmA 250 cho điện trở giả tải. Không mắc ampe kế trực tiếp qua hai cực nguồn.':s.scale?'Bắt đầu ở thang cao. Với bài này hãy chọn DCV '+s.scale+' V. Nút xanh là thang đang dùng.':'Chọn hệ số nhân Ω. Mỗi khi đổi thang, nhấn Chỉnh 0 Ω để mô phỏng chập hai que và chỉnh kim.')
+ }
+ add('#pair','Cách nhanh nhất để đặt que','Nhấn Đặt cả hai để trang tự đặt đúng hai điểm. Nếu muốn tự làm, chọn từng que theo hai bước sau.'+(amps?' Nguồn đang bật sẽ khóa que đo.':''))
+ for(let i of [0,1]){
+ const pin=i?s.r:s.b,name=device===2?probeName(i):(i?'que đỏ':'que đen')
+ add(i?'#red':'#black','Chọn '+name,'Nhấn nút này rồi chạm nhãn '+pin+' trên hình. Dấu ✓ cho biết que đã đặt. Kiểm tra mã điểm đo bên cạnh dấu ✓.')
+ add('[data-k="'+pin+'"]','Chạm '+pin,'Đặt '+name+' vào điểm tròn nối với nhãn '+pin+'. '+(amps?'Que đỏ vào chân 1, que đen vào chân 2.':diff?'Hai kẹp mass phải cùng nối TP608.':''))
+ }
+ if(s.scale)add('#power','Bật 15 V sau khi kiểm tra','Nhấn khi mọi kết nối đã đúng. Màu cam nghĩa là đang có điện. Nếu bị khóa, đọc lời nhắc cạnh Nhấc que.')
+ if(s.jp)add('#setup .switch + .group',pump?'Thử ba mức PWM':'Điều khiển tải',pump?'0% là dừng. Thử 50% rồi 100% để so sánh. Bạn chỉ chọn được khi đã bật nguồn.':'Bật hoặc tắt tải để quan sát kết quả sau khi cấp 15 V.')
+ add('#live','Đọc kết quả ở đây','Ô này luôn hiển thị số đọc khi cuộn trang. Nếu thấy “Chưa đo”, kiểm tra lời nhắc bên dưới.')
+ add(device===0?'#hint':device===1?'#lcd':'#instrument',device===0?'Đọc hàng tô vàng':device===1?'Xem màn hình số':'Quan sát dạng sóng',device===0?(s.scale?'Xem hàng số và hệ số nhân trong ô này. Trên mặt đồng hồ, đọc chỗ kim cắt hàng vàng rồi nhân theo chỉ dẫn.':'Đọc vòng Ω ngoài cùng từ phải sang trái, sau đó nhân với hệ số đã chọn.'):device===1?'Nhìn đơn vị cạnh kết quả. Nhấn HOLD nếu muốn giữ số khi thay đổi tải.':'V/div đổi độ cao mỗi ô. µs/div đổi thời gian mỗi ô. STOP giữ ảnh dạng sóng.')
+ add('#notice','Khi chưa biết bấm gì','Đọc lời nhắc tại đây. Trang sẽ chỉ thao tác còn thiếu và cảnh báo nếu chọn sai thang hoặc đặt nhầm que.')
+ add('#next','Tự thực hành','Nhấn Xong để trở lại bài hiện tại. Nút Tiếp trên trang sẽ sáng khi bạn làm đúng. Muốn thử từ đầu, chọn Làm lại bước.')
+ $('walk').showModal();tourRender()
+}
+function tourRender(){
+ if(!$('walk').open)return
+ if(learning&&tour[tourAt].check)$('needle')?.getAnimations().forEach(a=>a.finish());let step=tour[tourAt],el=document.querySelector(step.selector)
+ if(!el||!el.getClientRects().length)el=$('notice')
+ $('ordinal').textContent=(learning?(fault?'LUYỆN LỖI · ':'BÀI '+(index+1)+' · '):'HƯỚNG DẪN  ')+(tourAt+1)+' / '+tour.length
+ $('path').max=tour.length;$('path').value=tourAt+1
+ $('tourTitle').textContent=step.title;$('explain').textContent=step.body
+ $('prior').disabled=tourAt===0;$('advance').textContent=tourAt===tour.length-1?'Xong':'Tiếp →'
+ $('alertStep').hidden=!(learning&&!fault&&step.check&&!issue)
+ $('alertStep').textContent=shopData[index][2]
+ if(learning&&!fault)$('ordinal').textContent=shopLabels[shopRank(index)].toUpperCase()+' · '+(tourAt+1)+' / '+tour.length
+ $('wrong').hidden=!(learning&&step.check&&!issue)
+ $('practiceValue').hidden=!(learning&&step.check&&!issue)
+ if(!$('practiceValue').hidden)$('practiceValue').textContent='Mô phỏng · '+(s.type==='input'?$('loop').querySelector('#lcd').lastChild.textContent:$('live').textContent)
+ if(learning){
+ $('advance').textContent=step.label||(tourAt===tour.length-1?'Xong':'Tiếp →')
+ if(issue){$('tourTitle').textContent='Dừng đo và kiểm tra';$('explain').textContent=diagnosis();$('advance').textContent='Đo lại';$('prior').disabled=true}
+ }
+ const card=$('coach'),w=$('walk').clientWidth,h=$('walk').clientHeight,cw=card.offsetWidth,ch=card.offsetHeight,clamp=(a,b,c)=>Math.max(b,Math.min(c,a))
+ let r=el.getBoundingClientRect()
+ let side=r.left>cw+32||w-r.right>cw+32
+ let offset=side?(h-r.height)/2:Math.max(12,(h-ch-r.height-24)/2)
+ window.scrollTo(0,scrollY+r.top-offset)
+ r=el.getBoundingClientRect()
+ let l=Math.max(5,r.left-5),t=Math.max(5,r.top-5),right=Math.min(w-5,r.right+5),bottom=Math.min(h-5,r.bottom+5)
+ if(!side&&bottom>h-ch-24&&t<ch+24)bottom=Math.min(bottom,h-ch-24)
+ Object.assign($('spot').style,{left:l+'px',top:t+'px',width:(right-l)+'px',height:Math.max(15,bottom-t)+'px',borderRadius:right-l<110?'35px':'13px'})
+ let cx=side?(l>cw+20?l-cw-18:right+18):(l+right-cw)/2
+ let cy=side?(t+bottom-ch)/2:(bottom+ch+24<=h?bottom+16:t-ch-16)
+ Object.assign(card.style,{left:clamp(cx,10,w-cw-10)+'px',top:clamp(cy,8,h-ch-8)+'px'})
+}
+function tourMove(d){if(learning)return practiceMove(d);if(tourAt+d>=tour.length)return tourEnd();tourAt=Math.max(0,tourAt+d);tourRender()}
+function tourEnd(){
+ if(learning){learning=false;issue=false;$('walk').classList.remove('learning');restoreLab(original)}
+ $('walk').close();document.documentElement.classList.remove('touring')
+ ;({x,y,z}=beforeTour);draw();$('notice').textContent=beforeTour.notice
+ window.scrollTo(0,beforeTour.scroll)
+ if(fromShop){fromShop=false;showShop(index)}
+}
+$('walk').oncancel=e=>{e.preventDefault();tourEnd()}
+$('walk').onkeydown=e=>{if($('guide').open)return;if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();tourMove(e.key==='ArrowRight'?1:-1)}}
+window.onresize=()=>{resetView();tourRender()};go(0)
+</script></html>

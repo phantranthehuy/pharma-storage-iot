@@ -1,0 +1,56 @@
+\begin{tikzpicture}[
+    x=1cm,y=1cm,>=stealth,
+    every node/.style={font=\small},
+    blk/.style={
+        draw,
+        rounded corners=1pt,
+        align=center,
+        text width=3.1cm,
+        minimum height=10mm,
+        inner sep=3pt
+    }
+]
+
+\node[blk] (m) at (-4,0)
+    {ESP32-S3};
+
+\node[blk] (w) at (0,2)
+    {Wi-Fi tích hợp};
+
+\node[blk] (u) at (0,0)
+    {Đệm UART\\SN74LVC1G17};
+
+\node[blk] (l) at (4,0)
+    {Modem SIMCOM\\A7680C-LNXV};
+
+\node[blk] (p) at (0,-2)
+    {Khóa nguồn\\AO4407A, 2N7002};
+
+\node[blk] (v) at (4,2)
+    {Máy chủ};
+
+\node[blk] (a) at (4,-2)
+    {Dịch vụ SMS};
+
+% Ket noi Wi-Fi
+\draw[<->] (m.north) |- (w.west);
+\draw[<->] (w.east) -- (v.west);
+
+% Ket noi UART va LTE
+\draw[<->] (m.east) -- (u.west);
+\draw[<->] (u.east) -- (l.west);
+\draw[<->] (l.north) -- (v.south);
+
+% Dieu khien khoa nguon
+\draw[->] (m.south) |- (p.west);
+
+% Cap nguon modem
+\draw[->] (p.east)
+    -- (2,-2)
+    -- (2,-1)
+    -| ([xshift=-10mm]l.south);
+
+% Dich vu SMS
+\draw[->] (l.south) -- (a.north);
+
+\end{tikzpicture}

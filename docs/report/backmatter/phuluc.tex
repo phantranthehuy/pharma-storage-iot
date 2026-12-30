@@ -1,0 +1,465 @@
+\clearpage
+\chapter*{8. PHỤ LỤC}
+\phantomsection\addcontentsline{toc}{chapter}{\protect\numberline{8}PHỤ LỤC}
+\addtocontents{toc}{\protect\setcounter{tocdepth}{-1}}
+\appendix
+\noindent Các phụ lục gắn từng nội dung với dữ liệu và tài liệu kỹ thuật dùng để kiểm tra lại kết quả.
+\begin{itemize}
+\item Phụ lục A trình bày phép tính bổ sung cho mạch nguồn và các ngõ giao tiếp.
+\item Phụ lục B cung cấp mã điều khiển.
+\item Phụ lục C trình bày bố trí phép đo, đồ thị và số liệu bổ sung.
+\item Phụ lục D gồm các trang sơ đồ nguyên lý của bo mạch.
+\item Các phụ lục tiếp theo trình bày chi tiết thiết kế phần mềm, dữ liệu thực nghiệm và tính toán khối nguồn.
+\end{itemize}
+\include{backmatter/tinh_toan}
+\chapter{Chương trình điều khiển}
+\label{app:code}
+\section{Cấu trúc mã nguồn}
+Thư mục \texttt{main} chứa chương trình tích hợp. Thư mục \texttt{monitor} tạo hai phiên bản có giao diện web chỉ đọc. Bản dùng tùy chọn \texttt{--bench} ghi thêm ba ngõ phao và nhận lệnh thử tại cổng USB. Tệp \texttt{tests/environment.cpp} thực hiện bốn kịch bản dự báo. Hai chương trình \texttt{tests/replay.mjs} và \texttt{tests/mqtt.mjs} dùng cùng các bản ghi trong \texttt{evidence/web.jsonl}. Các tệp cấu hình riêng chứa thông tin truy cập được tách khỏi bản mã nguồn công bố.
+\section{Giải mã mức và điều khiển tải}
+Đoạn mã sau trích từ \texttt{main/core.hpp}. Hàm giải mã dùng thứ tự dây trên mô hình ngày 18/12/2026.
+\lstinputlisting[language=C++,firstline=18,lastline=68]{backmatter/core.hpp}
+\section{Điều khiển PWM và còi}
+\lstinputlisting[language=C++]{backmatter/outputs.cpp}
+\clearpage
+\input{backmatter/thuc_nghiem}
+\chapter{Sơ đồ nguyên lý bo mạch}
+\label{app:schematic}
+Các trang tiếp theo trích hồ sơ thiết kế bo mạch. Tên đầu nối và điểm đo được giữ theo ký hiệu trên sơ đồ.
+\includepdf[pages=-,pagecommand={\thispagestyle{plain}},fitpaper=false]{images/schematic.pdf}
+
+\input{backmatter/phan_mem_chitiet}
+\input{backmatter/ket_qua_chitiet}
+\chapter{Tính toán chi tiết khối nguồn}\label{app:powercalc}
+\subsection{Tính toán điện áp đầu ra}
+
+Điện áp đầu ra của bộ biến đổi hạ áp được xác định
+thông qua mạng điện trở hồi tiếp. Gọi $R_1$ là
+điện trở nối từ đầu ra đến chân FB, $R_2$ là
+điện trở nối từ chân FB đến GND và
+$V_{\mathrm{FB}}$ là điện áp tham chiếu hồi tiếp
+của IC.
+
+Bỏ qua dòng điện đi vào chân FB, điện áp đầu ra
+được xác định theo biểu thức:
+
+\begin{equation}
+V_{\mathrm{out}} =
+V_{\mathrm{FB}}\left(1+\frac{R_1}{R_2}\right).
+\end{equation}
+
+Xét dung sai của các điện trở là $\pm 1\%$ và
+giới hạn điện áp tham chiếu hồi tiếp của IC,
+điện áp đầu ra nhỏ nhất và lớn nhất được
+xác định như sau:
+
+\begin{equation}
+V_{\mathrm{min}} =
+V_{\mathrm{FB,min}}
+\left(1+\frac{0{,}99R_1}{1{,}01R_2}\right).
+\end{equation}
+
+\begin{equation}
+V_{\mathrm{max}} =
+V_{\mathrm{FB,max}}
+\left(1+\frac{1{,}01R_1}{0{,}99R_2}\right).
+\end{equation}
+
+Phương pháp tính toán theo trường hợp bất lợi
+nhất nhằm xác định giới hạn
+điện áp một chiều đầu ra dựa trên dung sai
+điện trở và điện áp tham chiếu hồi tiếp.
+Các giới hạn này không bao gồm thành phần
+gợn sóng điện áp và đáp ứng quá độ.
+
+\subsubsection{Thiết kế nguồn 6 V cho modem LTE}
+
+Bộ nguồn 6 V sử dụng IC hạ áp TPS54302 (U101).
+Theo datasheet, điện áp tham chiếu hồi tiếp
+điển hình là 0,596 V, với giới hạn từ 0,581 V
+đến 0,611 V tại điều kiện công bố
+$V_{\mathrm{IN}}=12$ V \cite{tps}.
+
+Mạng điện trở hồi tiếp gồm điện trở R103
+có giá trị 49,9 $\Omega$ mắc nối tiếp với
+điện trở R104 có giá trị 102 k$\Omega$,
+và điện trở R105 có giá trị 11,3 k$\Omega$.
+
+Giá trị điện trở tương đương của hai nhánh
+hồi tiếp là:
+
+\begin{align}
+R_1 &= R_{103}+R_{104} \nonumber\\
+    &= 49{,}9+102\,000 \nonumber\\
+    &= 102\,049{,}9~\Omega,\\
+R_2 &= R_{105}=11\,300~\Omega.
+\end{align}
+
+Điện áp đầu ra danh định:
+
+\begin{equation}
+V_{\mathrm{6V}} =
+0{,}596
+\left(1+\frac{102\,049{,}9}{11\,300}\right)
+\approx 5{,}978~\mathrm{V}.
+\end{equation}
+
+Xét dung sai điện trở và giới hạn điện áp
+tham chiếu hồi tiếp, khoảng điện áp đầu ra
+tính toán là:
+
+\begin{equation}
+5{,}724~\mathrm{V}
+\leq V_{\mathrm{6V}}
+\leq 6{,}240~\mathrm{V}.
+\end{equation}
+
+Đường nguồn 6 V được sử dụng để cấp nguồn
+cho modem truyền thông LTE thông qua mạch
+bảo vệ và đóng cắt nguồn.
+
+\subsubsection{Thiết kế nguồn 4,8 V cho khối chấp hành}
+
+Bộ nguồn 4,8 V sử dụng IC hạ áp TPS54302 (U104).
+Mạng điện trở hồi tiếp gồm điện trở R108
+có giá trị 100 k$\Omega$ và điện trở R109
+có giá trị 14,3 k$\Omega$.
+
+Với điện áp tham chiếu hồi tiếp điển hình
+$V_{\mathrm{FB}}=0{,}596$ V \cite{tps},
+điện áp đầu ra danh định được xác định:
+
+\begin{equation}
+V_{\mathrm{4V8}} =
+0{,}596\left(1+\frac{100}{14{,}3}\right)
+\approx 4{,}764~\mathrm{V}.
+\end{equation}
+
+Khoảng điện áp đầu ra khi xét dung sai
+linh kiện là:
+
+\begin{equation}
+4{,}563~\mathrm{V}
+\leq V_{\mathrm{4V8}}
+\leq 4{,}970~\mathrm{V}.
+\end{equation}
+
+Bơm DC được sử dụng trong hệ thống có dải
+điện áp hoạt động công bố từ 3 V đến 5 V.
+Độ chênh giữa điện áp hoạt động lớn nhất
+của bơm và giới hạn trên của điện áp
+một chiều tính toán là:
+
+\begin{equation}
+\Delta V =
+5{,}000-4{,}970
+=0{,}030~\mathrm{V}.
+\end{equation}
+
+Đường nguồn 4,8 V cấp điện cho bơm DC,
+còi cảnh báo và bộ biến đổi hạ áp 3,3 V.
+Kết quả đo điện áp thực tế được trình bày
+trong Chương 5.
+
+\subsubsection{Thiết kế nguồn 3,3 V cho vi điều khiển}
+
+Bộ nguồn 3,3 V sử dụng IC hạ áp TLV62569
+(U103), nhận điện áp đầu vào từ đường
+nguồn 4,8 V.
+
+Theo datasheet, điện áp tham chiếu hồi tiếp
+điển hình của TLV62569 là 0,600 V, với
+giới hạn từ 0,588 V đến 0,612 V \cite{tlv}.
+
+Mạng điện trở hồi tiếp gồm điện trở R106
+có giá trị 45,3 k$\Omega$ và điện trở R107
+có giá trị 10 k$\Omega$.
+
+Điện áp đầu ra danh định được xác định:
+
+\begin{equation}
+V_{\mathrm{3V3}} =
+0{,}600\left(1+\frac{45{,}3}{10}\right)
+=3{,}318~\mathrm{V}.
+\end{equation}
+
+Khoảng điện áp đầu ra khi xét dung sai
+linh kiện là:
+
+\begin{equation}
+3{,}199~\mathrm{V}
+\leq V_{\mathrm{3V3}}
+\leq 3{,}440~\mathrm{V}.
+\end{equation}
+
+Đường nguồn 3,3 V được sử dụng để cấp điện
+cho module ESP32-S3-WROOM-1U-N16R8, cảm biến
+SHT30 và các mạch xử lý tín hiệu.
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả tính toán điện áp đầu ra}
+\label{tab:voltage_calculation}
+\small
+\begin{tabularx}{\linewidth}{Xccc}
+\toprule
+Đường nguồn &
+Danh định (V) &
+Nhỏ nhất (V) &
+Lớn nhất (V) \\
+\midrule
+6 V   & 5,978 & 5,724 & 6,240 \\
+4,8 V & 4,764 & 4,563 & 4,970 \\
+3,3 V & 3,318 & 3,199 & 3,440 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\subsection{Tính toán gợn dòng cuộn cảm}
+
+Trong chế độ dẫn liên tục (Continuous Conduction
+Mode -- CCM), dòng điện qua cuộn cảm của bộ biến
+đổi hạ áp có dạng gần tam giác. Hệ số đóng cắt
+$D$ và độ gợn dòng điện đỉnh--đỉnh $\Delta I_L$
+được xác định theo các biểu thức \cite{tps,tlv}:
+
+\begin{equation}
+D \approx \frac{V_{\mathrm{out}}}{V_{\mathrm{in}}}.
+\end{equation}
+
+\begin{equation}
+\Delta I_L \approx
+\frac{V_{\mathrm{out}}(1-D)}
+{L f_{\mathrm{SW}}}.
+\end{equation}
+
+Trong đó, $V_{\mathrm{in}}$ và $V_{\mathrm{out}}$
+lần lượt là điện áp đầu vào và đầu ra của bộ
+biến đổi, $L$ là độ tự cảm của cuộn cảm và
+$f_{\mathrm{SW}}$ là tần số đóng cắt của IC nguồn.
+
+Dòng điện đỉnh qua cuộn cảm được xác định:
+
+\begin{equation}
+I_{L,\mathrm{peak}} \approx
+I_{\mathrm{out}}+\frac{\Delta I_L}{2}.
+\end{equation}
+
+Dòng điện hiệu dụng qua cuộn cảm được xác định:
+
+\begin{equation}
+I_{L,\mathrm{rms}} \approx
+\sqrt{I_{\mathrm{out}}^2+
+\frac{\Delta I_L^2}{12}}.
+\end{equation}
+
+Trong đó, $I_{\mathrm{out}}$ là dòng điện
+trung bình tại đầu ra của bộ biến đổi.
+
+Đối với hai bộ nguồn sử dụng IC TPS54302,
+điện áp đầu vào dùng trong tính toán là 15 V,
+độ tự cảm là $10\,\mu\mathrm{H}$ và tần số
+đóng cắt là 400 kHz.
+
+Đối với bộ nguồn sử dụng IC TLV62569,
+điện áp đầu vào dùng trong tính toán là
+4,764 V, độ tự cảm là $2{,}2\,\mu\mathrm{H}$
+và tần số đóng cắt là 1,5 MHz.
+
+Kết quả tính toán tại các giá trị danh định
+được trình bày trong Bảng~\ref{tab:tinh2}.
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả tính toán gợn dòng cuộn cảm}
+\label{tab:tinh2}
+\small
+\begin{tabularx}{\linewidth}{Xccc}
+\toprule
+Bộ nguồn &
+$D$ (\%) &
+$\Delta I_L$ (A) &
+$I_{L,\mathrm{peak}}$ (A) \\
+\midrule
+
+TPS54302 -- 6 V (U101)
+& 39,9
+& 0,899
+& $I_{\mathrm{out}}+0{,}449$ \\
+
+TPS54302 -- 4,8 V (U104)
+& 31,8
+& 0,813
+& $I_{\mathrm{out}}+0{,}406$ \\
+
+TLV62569 -- 3,3 V (U103)
+& 69,6
+& 0,305
+& $I_{\mathrm{out}}+0{,}153$ \\
+
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Dòng điện đỉnh là cơ sở xác định yêu cầu về
+dòng bão hòa của cuộn cảm, trong khi dòng điện
+hiệu dụng là cơ sở xác định yêu cầu về dòng
+định mức nhiệt. Các kết quả trên được tính
+theo mô hình bộ biến đổi hạ áp lý tưởng
+trong chế độ dẫn liên tục, sử dụng các thông
+số linh kiện danh định.
+\subsection{Tính toán và lựa chọn tụ lọc đầu ra}
+
+Tụ điện đầu ra của bộ biến đổi hạ áp có chức
+năng giảm độ gợn điện áp và cung cấp năng lượng
+tức thời khi dòng điện tải thay đổi.
+
+Hai bộ nguồn sử dụng IC TPS54302 (U101 và U104)
+được bố trí hai tụ điện 22 $\mu$F mắc song song
+tại mỗi đầu ra. Cụ thể, C107 và C108 thuộc
+đường nguồn 6 V, trong khi C121 và C122 thuộc
+đường nguồn 4,8 V.
+
+Điện dung tương đương danh định của mỗi
+nhánh nguồn được xác định:
+
+\begin{equation}
+C_{\mathrm{nom}}=C_1+C_2
+=22+22=44~\mu\mathrm{F}.
+\end{equation}
+
+Với dung sai điện dung của mỗi tụ là $\pm 20\%$,
+điện dung tương đương nhỏ nhất khi chỉ xét
+dung sai linh kiện là:
+
+\begin{equation}
+C_{\mathrm{min}}=
+44(1-0{,}20)=35{,}2~\mu\mathrm{F}.
+\end{equation}
+
+Đối với bộ nguồn 3,3 V sử dụng IC TLV62569
+(U103), tụ lọc đầu ra C117 có điện dung
+danh định 22 $\mu$F.
+
+Ngoài ra, mạch ổn áp tuyến tính sử dụng
+IC TLV70433DBVR (U403) được bố trí tụ
+điện đầu ra C407 có điện dung danh định
+2,2 $\mu$F.
+
+Thông số các tụ lọc đầu ra được tổng hợp
+trong Bảng~\ref{tab:output_capacitors}.
+
+\begin{table}[htbp]
+\centering
+\caption{Thông số tụ lọc đầu ra}
+\label{tab:output_capacitors}
+\small
+\begin{tabularx}{\linewidth}{Xcc}
+\toprule
+Bộ nguồn & Tụ điện & Điện dung danh định \\
+\midrule
+
+TPS54302 -- 6 V (U101)
+& C107, C108
+& $44~\mu\mathrm{F}$ \\
+
+TPS54302 -- 4,8 V (U104)
+& C121, C122
+& $44~\mu\mathrm{F}$ \\
+
+TLV62569 -- 3,3 V (U103)
+& C117
+& $22~\mu\mathrm{F}$ \\
+
+TLV70433DBVR (U403)
+& C407
+& $2{,}2~\mu\mathrm{F}$ \\
+
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Đối với tụ gốm, điện dung hiệu dụng
+$C_{\mathrm{eff}}$ phụ thuộc vào điện áp
+phân cực một chiều (DC Bias), nhiệt độ
+và đặc tính lão hóa của vật liệu điện môi.
+Do đó, giá trị điện dung tính toán theo
+dung sai chưa bao gồm các ảnh hưởng này.
+\subsection{Tính toán cân bằng công suất khối nguồn}
+
+Công suất tiêu thụ của các nhánh tải được
+xác định theo điện áp và dòng điện tương ứng:
+
+\begin{align}
+P_{6V} &= V_{6V}I_{6V},\\
+P_{4V8,\mathrm{load}} &=
+V_{4V8}I_{4V8,\mathrm{load}},\\
+P_{3V3} &= V_{3V3}I_{3V3}.
+\end{align}
+
+Trong đó, $P_{6V}$ là công suất tải trên
+nhánh nguồn 6 V, $P_{4V8,\mathrm{load}}$
+là công suất tiêu thụ trực tiếp của bơm
+DC và còi cảnh báo, còn $P_{3V3}$ là
+công suất tải trên nhánh nguồn 3,3 V.
+
+Gọi $\eta_{6V}$, $\eta_{4V8}$ và
+$\eta_{3V3}$ lần lượt là hiệu suất
+của các bộ biến đổi hạ áp tương ứng.
+
+Do bộ nguồn 3,3 V nhận điện áp đầu vào
+từ đường nguồn 4,8 V, tổng công suất
+đầu ra của bộ biến đổi 4,8 V là:
+
+\begin{equation}
+P_{4V8} =
+P_{4V8,\mathrm{load}}
++\frac{P_{3V3}}{\eta_{3V3}}.
+\end{equation}
+
+Bỏ qua tổn hao trên mạch bảo vệ đầu vào,
+công suất yêu cầu từ adapter được xác định:
+
+\begin{equation}
+P_{\mathrm{adapter}}\approx
+\frac{P_{6V}}{\eta_{6V}}
++\frac{P_{4V8}}{\eta_{4V8}}.
+\end{equation}
+
+Thay biểu thức công suất của nhánh 4,8 V,
+dòng điện đầu vào từ adapter được ước lượng:
+
+\begin{equation}
+I_{\mathrm{adapter}}\approx
+\frac{
+\displaystyle\frac{P_{6V}}{\eta_{6V}}
++
+\displaystyle\frac{
+P_{4V8,\mathrm{load}}
++\frac{P_{3V3}}{\eta_{3V3}}
+}{\eta_{4V8}}
+}{V_{\mathrm{adapter}}}.
+\end{equation}
+
+Adapter được lựa chọn có điện áp định mức
+15 V và dòng điện định mức 2 A, tương ứng
+với công suất:
+
+\begin{equation}
+P_{\mathrm{rated}}=15\times2=30~\mathrm{W}.
+\end{equation}
+
+Điều kiện về công suất và dòng điện
+đầu vào ở chế độ xác lập là:
+
+\begin{equation}
+P_{\mathrm{adapter}}\leq30~\mathrm{W},
+\qquad
+I_{\mathrm{adapter}}\leq2~\mathrm{A}.
+\end{equation}
+
+Hiệu suất của mỗi bộ biến đổi phụ thuộc
+vào điện áp đầu vào, dòng điện tải và
+đặc tính của linh kiện. Kết quả đo kiểm
+khối nguồn trong điều kiện vận hành
+thực tế được trình bày tại Chương 5.
+

@@ -1,0 +1,511 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-26T11:55:44",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "PTH inside courtyard",
+            "key": "pth_inside_courtyard"
+        },
+        {
+            "description": "NPTH inside courtyard",
+            "key": "npth_inside_courtyard"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.5",
+    "schematic_parity": [],
+    "source": "pharma-storage-iot-lite.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Footprint 'Untitled' does not match copy in library 'LogoBK'",
+            "items": [
+                {
+                    "description": "Footprint REF**",
+                    "pos": {
+                        "x": 74.0,
+                        "y": 5.0
+                    },
+                    "uuid": "84f78181-42e4-43a8-9e5e-8b86aabbce68"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Text thickness out of range (TrueType font characters with insufficient stroke weight)",
+            "items": [
+                {
+                    "description": "PCB text 'VIETNAM NATIONAL UNIVERSITY HO CHI MINH CITY' on F.Silkscreen",
+                    "pos": {
+                        "x": 56.172477,
+                        "y": 10.076011
+                    },
+                    "uuid": "ec969ecb-b7f2-4f56-86eb-1d15063f4ec1"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text thickness out of range (TrueType font characters with insufficient stroke weight)",
+            "items": [
+                {
+                    "description": "PCB text 'HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY\n' on F.Silkscreen",
+                    "pos": {
+                        "x": 56.858799,
+                        "y": 11.576011
+                    },
+                    "uuid": "309d4009-0491-4516-a127-ff3e52f33a50"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text thickness out of range (TrueType font characters with insufficient stroke weight)",
+            "items": [
+                {
+                    "description": "PCB text '2211259 - PHAN TRẦN THẾ HUY' on F.Silkscreen",
+                    "pos": {
+                        "x": 63.115324,
+                        "y": 15.5
+                    },
+                    "uuid": "0722385c-ff33-4e8a-91dd-8dccfdbeb2b3"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text thickness out of range (TrueType font characters with insufficient stroke weight)",
+            "items": [
+                {
+                    "description": "PCB text 'CAPSTONE PROJECT' on F.Silkscreen",
+                    "pos": {
+                        "x": 66.316859,
+                        "y": 13.5
+                    },
+                    "uuid": "6c63cbec-f792-4d67-b342-4c4fca8fcf28"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text thickness out of range (board setup constraints silk text thickness min thickness 0.1530 mm; actual 0.1500 mm)",
+            "items": [
+                {
+                    "description": "Value field of TP105 (+3V3)",
+                    "pos": {
+                        "x": 80.310731,
+                        "y": 24.187559
+                    },
+                    "uuid": "ba9a891b-def8-4b34-b276-8cc71bab917c"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text thickness out of range (board setup constraints silk text thickness min thickness 0.1530 mm; actual 0.1500 mm)",
+            "items": [
+                {
+                    "description": "Reference field of C101",
+                    "pos": {
+                        "x": 39.5,
+                        "y": 48.0
+                    },
+                    "uuid": "4bdc94ed-ee3f-48bf-9a91-ad13778a7418"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text thickness out of range (board setup constraints silk text thickness min thickness 0.1530 mm; actual 0.1500 mm)",
+            "items": [
+                {
+                    "description": "Reference field of R610",
+                    "pos": {
+                        "x": 78.4,
+                        "y": 79.85
+                    },
+                    "uuid": "99036906-5f6e-449e-895c-e836fbaae4d7"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 1.0000 mm; actual 0.8200 mm)",
+            "items": [
+                {
+                    "description": "Reference field of R610",
+                    "pos": {
+                        "x": 78.4,
+                        "y": 79.85
+                    },
+                    "uuid": "99036906-5f6e-449e-895c-e836fbaae4d7"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text thickness out of range (board setup constraints silk text thickness min thickness 0.1530 mm; actual 0.1500 mm)",
+            "items": [
+                {
+                    "description": "Reference field of C601",
+                    "pos": {
+                        "x": 59.25,
+                        "y": 67.6
+                    },
+                    "uuid": "ee6fa4d7-f78f-4117-98dd-5e52d6541260"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text thickness out of range (board setup constraints silk text thickness min thickness 0.1530 mm; actual 0.1500 mm)",
+            "items": [
+                {
+                    "description": "Value field of TP608 (PUMP_PROBE_GND)",
+                    "pos": {
+                        "x": 59.940377,
+                        "y": 96.375935
+                    },
+                    "uuid": "98920f80-fc73-42d5-a635-11525db9a685"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text thickness out of range (board setup constraints silk text thickness min thickness 0.1530 mm; actual 0.1500 mm)",
+            "items": [
+                {
+                    "description": "Reference field of R407",
+                    "pos": {
+                        "x": 43.990134,
+                        "y": 80.024308
+                    },
+                    "uuid": "2b8235a8-5db5-4451-8c3e-bdf32813d558"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 1.0000 mm; actual 0.8200 mm)",
+            "items": [
+                {
+                    "description": "Reference field of R407",
+                    "pos": {
+                        "x": 43.990134,
+                        "y": 80.024308
+                    },
+                    "uuid": "2b8235a8-5db5-4451-8c3e-bdf32813d558"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text thickness out of range (board setup constraints silk text thickness min thickness 0.1530 mm; actual 0.1500 mm)",
+            "items": [
+                {
+                    "description": "Value field of TP604 (PUMP_I_FILT)",
+                    "pos": {
+                        "x": 87.0,
+                        "y": 67.5
+                    },
+                    "uuid": "5e1e401b-def7-497e-b518-c99fcc3bfd0e"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text thickness out of range (board setup constraints silk text thickness min thickness 0.1530 mm; actual 0.1500 mm)",
+            "items": [
+                {
+                    "description": "Reference field of C605",
+                    "pos": {
+                        "x": 94.076121,
+                        "y": 82.5
+                    },
+                    "uuid": "4283ca48-ab3a-4d02-b177-7bb1e5c79352"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text thickness out of range (board setup constraints silk text thickness min thickness 0.1530 mm; actual 0.1500 mm)",
+            "items": [
+                {
+                    "description": "Reference field of R408",
+                    "pos": {
+                        "x": 48.191766,
+                        "y": 87.741591
+                    },
+                    "uuid": "a3a9216c-b41d-4816-8c94-29282b64e46a"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 1.0000 mm; actual 0.8200 mm)",
+            "items": [
+                {
+                    "description": "Reference field of R408",
+                    "pos": {
+                        "x": 48.191766,
+                        "y": 87.741591
+                    },
+                    "uuid": "a3a9216c-b41d-4816-8c94-29282b64e46a"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text thickness out of range (board setup constraints silk text thickness min thickness 0.1530 mm; actual 0.1500 mm)",
+            "items": [
+                {
+                    "description": "Reference field of C104",
+                    "pos": {
+                        "x": 33.226478,
+                        "y": 64.775627
+                    },
+                    "uuid": "0cc03b1a-1e2f-4fb5-b4b4-438afa0bf2a3"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 1.0000 mm; actual 0.8200 mm)",
+            "items": [
+                {
+                    "description": "Reference field of C104",
+                    "pos": {
+                        "x": 33.226478,
+                        "y": 64.775627
+                    },
+                    "uuid": "0cc03b1a-1e2f-4fb5-b4b4-438afa0bf2a3"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text thickness out of range (board setup constraints silk text thickness min thickness 0.1530 mm; actual 0.1500 mm)",
+            "items": [
+                {
+                    "description": "Reference field of R601",
+                    "pos": {
+                        "x": 94.065521,
+                        "y": 86.537719
+                    },
+                    "uuid": "424307fa-3dc7-4d12-938e-cb0b785b28b8"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text thickness out of range (board setup constraints silk text thickness min thickness 0.1530 mm; actual 0.1500 mm)",
+            "items": [
+                {
+                    "description": "Value field of TP602 (PUMP_GATE)",
+                    "pos": {
+                        "x": 60.582292,
+                        "y": 84.890484
+                    },
+                    "uuid": "d92f27ca-1f9d-479a-a4b4-3bfaaf07e251"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text thickness out of range (board setup constraints silk text thickness min thickness 0.1530 mm; actual 0.1500 mm)",
+            "items": [
+                {
+                    "description": "Value field of TP601 (PUMP_DRAIN)",
+                    "pos": {
+                        "x": 60.775224,
+                        "y": 83.454212
+                    },
+                    "uuid": "b9a29620-83e5-4d39-b2df-d6ebe16cc110"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text thickness out of range (board setup constraints silk text thickness min thickness 0.1530 mm; actual 0.1500 mm)",
+            "items": [
+                {
+                    "description": "Reference field of C401",
+                    "pos": {
+                        "x": 24.0,
+                        "y": 78.5
+                    },
+                    "uuid": "bad3d817-ef96-403c-9409-15123c83cf7b"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text thickness out of range (board setup constraints silk text thickness min thickness 0.1530 mm; actual 0.1500 mm)",
+            "items": [
+                {
+                    "description": "Reference field of R508",
+                    "pos": {
+                        "x": 86.5,
+                        "y": 33.0
+                    },
+                    "uuid": "6ae71a32-b568-4960-a864-31e442a36c82"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 1.0000 mm; actual 0.8200 mm)",
+            "items": [
+                {
+                    "description": "Reference field of R508",
+                    "pos": {
+                        "x": 86.5,
+                        "y": 33.0
+                    },
+                    "uuid": "6ae71a32-b568-4960-a864-31e442a36c82"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text thickness out of range (board setup constraints silk text thickness min thickness 0.1530 mm; actual 0.1500 mm)",
+            "items": [
+                {
+                    "description": "Value field of TP603 (PUMP_I_RAW)",
+                    "pos": {
+                        "x": 71.322801,
+                        "y": 76.248482
+                    },
+                    "uuid": "b09f000f-3b81-4a43-b406-d40bf0b5bdea"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text thickness out of range (board setup constraints silk text thickness min thickness 0.1530 mm; actual 0.1500 mm)",
+            "items": [
+                {
+                    "description": "Reference field of D601",
+                    "pos": {
+                        "x": 67.453114,
+                        "y": 87.681759
+                    },
+                    "uuid": "8526baeb-ff39-44cb-8e41-bb7936762bba"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Text thickness out of range (board setup constraints silk text thickness min thickness 0.1530 mm; actual 0.1500 mm)",
+            "items": [
+                {
+                    "description": "Value field of TP607 (PUMP_POS)",
+                    "pos": {
+                        "x": 61.455041,
+                        "y": 89.89317
+                    },
+                    "uuid": "10fcf6b3-30a4-4c6a-9b1b-ad5dc755d5e3"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_thickness"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Reference field of C120",
+                    "pos": {
+                        "x": 53.363927,
+                        "y": 55.785135
+                    },
+                    "uuid": "51e65097-17c1-444a-8612-7fecd4e502d2"
+                },
+                {
+                    "description": "Segment of C119 on F.Silkscreen",
+                    "pos": {
+                        "x": 56.05,
+                        "y": 57.6
+                    },
+                    "uuid": "c13d1fbe-3f98-48e0-8de6-1d9212d30603"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Reference field of R306",
+                    "pos": {
+                        "x": 14.8,
+                        "y": 35.0
+                    },
+                    "uuid": "16508fea-613c-4082-aa4c-4ddc73ce2bd1"
+                },
+                {
+                    "description": "Reference field of R307",
+                    "pos": {
+                        "x": 18.3,
+                        "y": 35.0
+                    },
+                    "uuid": "df6135ba-0165-4505-a23a-84d8c59aac4a"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        }
+    ]
+}

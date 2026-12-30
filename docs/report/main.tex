@@ -1,0 +1,54 @@
+% !TeX program = xelatex
+\documentclass[12pt,a4paper]{bkureport}
+\usepackage{xurl}
+\urlstyle{same}
+\usepackage{setspace,pdfpages,longtable,listings}
+\lstset{basicstyle=\footnotesize\ttfamily,breaklines=true,columns=fullflexible,frame=single,escapeinside={(*@}{@*)}}
+\definecolor{codegreen}{rgb}{0,0.4,0}
+\usetikzlibrary{positioning}
+\geometry{a4paper,left=40mm,right=25mm,top=40mm,bottom=25mm}
+\renewcommand{\small}{\fontsize{11}{12}\selectfont}
+\renewcommand{\normalsize}{\fontsize{13}{13}\selectfont}
+\AtBeginDocument{\normalsize}
+\setstretch{1.3}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{6pt}
+\emergencystretch=3em
+\pagestyle{plain}
+\captionsetup[table]{position=top}
+\renewcommand{\listfigurename}{DANH SÁCH HÌNH MINH HỌA}
+\renewcommand{\listtablename}{DANH SÁCH BẢNG SỐ LIỆU}
+\newcommand{\TenDeTai}{HỆ THỐNG IoT GIÁM SÁT MÔI TRƯỜNG VÀ CẢNH BÁO, XỬ LÝ NGẬP LỤT TỰ ĐỘNG THỜI GIAN THỰC CHO KHO DƯỢC PHẨM QUY MÔ NHỎ}
+\newcommand{\TenGVHD}{ThS. Nguyễn Phan Hải Phú}
+\newcommand{\TenSVTH}{Phan Trần Thế Huy}
+\newcommand{\MSSV}{2211259}
+\makeatletter
+\def\@makechapterhead#1{\vspace*{0pt}{\parindent\z@\centering\normalfont\fontsize{14}{18}\selectfont\bfseries \thechapter.\ \MakeUppercase{#1}\par\nobreak\vskip 20pt}}
+\def\@makeschapterhead#1{\vspace*{0pt}{\parindent\z@\centering\normalfont\fontsize{14}{18}\selectfont\bfseries\MakeUppercase{#1}\par\nobreak\vskip 20pt}}
+\makeatother
+\input{reportstyle}\begin{document}
+% Hiển thị tiêu đề chương chính in hoa theo mẫu mục lục DATN.
+\renewcommand{\contentsname}{MỤC LỤC}
+\renewcommand{\listfigurename}{DANH SÁCH HÌNH MINH HỌA}
+\renewcommand{\listtablename}{DANH SÁCH BẢNG SỐ LIỆU}
+\renewcommand{\bibname}{7. TÀI LIỆU THAM KHẢO}
+
+\hypersetup{pageanchor=false}\input{frontmatter/bia}
+\input{frontmatter/nhiemvu}
+\pagenumbering{roman}\hypersetup{pageanchor=true}
+\include{frontmatter/loicamon}
+\include{frontmatter/tomtat}
+\setcounter{tocdepth}{1}
+\tableofcontents\clearpage\setcounter{tocdepth}{1}
+{\fontsize{11}{12}\selectfont\setlength{\parskip}{1pt}\listoffigures}\clearpage
+{\setstretch{1.12}\fontsize{11}{12}\selectfont\setlength{\parskip}{0pt}\listoftables}\clearpage
+\pagenumbering{arabic}
+\include{chapters/chap1}
+\include{chapters/chap2}
+\include{chapters/chap3}
+\include{chapters/chap4}
+\include{chapters/chap5}
+\include{chapters/chap6}
+\include{backmatter/tailieu}
+\input{backmatter/phuluc}
+\end{document}

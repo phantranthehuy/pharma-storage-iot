@@ -1,0 +1,5 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "Pharma") (type "KiCad") (uri "${KIPRJMOD}/libraries/Pharma.pretty") (options "") (descr "R11 local footprints"))
+	(lib (name "LogoBK") (type "KiCad") (uri "${KIPRJMOD}/libraries/LogoBK.pretty") (options "") (descr ""))
+)

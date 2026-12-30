@@ -1,0 +1,94 @@
+\begin{tikzpicture}[
+    flow,
+    node distance=7mm,
+    >=Stealth,
+    horizon/.style={
+        process,
+        text width=2.15cm,
+        minimum height=2.5cm,
+        font=\small
+    },
+    wire/.style={
+        draw=blue!35!black,
+        line width=0.8pt
+    }
+]
+
+\node[process,text width=7cm] (sensor)
+{Cảm biến SHT30\\
+Lấy mẫu mỗi 2 s};
+
+\node[process,text width=7cm,below=of sensor] (sample)
+{Lấy dữ liệu cho bộ dự báo\\
+Một cặp nhiệt độ, độ ẩm mỗi phút};
+
+\node[process,text width=7cm,below=of sample] (feature)
+{Xây dựng véc-tơ đặc trưng $x_k$\\
+4 thành phần đầu vào};
+
+% Các khoảng thời gian dự báo
+\node[horizon,below=14mm of feature] (h20)
+{\textbf{$h=20$ phút}\\[2pt]
+Bộ đệm 20 ô\\[4pt]
+RLS nhiệt độ\\
+RLS độ ẩm};
+
+\node[horizon,left=3mm of h20] (h10)
+{\textbf{$h=10$ phút}\\[2pt]
+Bộ đệm 10 ô\\[4pt]
+RLS nhiệt độ\\
+RLS độ ẩm};
+
+\node[horizon,left=3mm of h10] (h5)
+{\textbf{$h=5$ phút}\\[2pt]
+Bộ đệm 5 ô\\[4pt]
+RLS nhiệt độ\\
+RLS độ ẩm};
+
+\node[horizon,right=3mm of h20] (h30)
+{\textbf{$h=30$ phút}\\[2pt]
+Bộ đệm 30 ô\\[4pt]
+RLS nhiệt độ\\
+RLS độ ẩm};
+
+\node[horizon,right=3mm of h30] (h60)
+{\textbf{$h=60$ phút}\\[2pt]
+Bộ đệm 60 ô\\[4pt]
+RLS nhiệt độ\\
+RLS độ ẩm};
+
+\node[process,text width=8cm,below=14mm of h20] (output)
+{Giới hạn và công bố kết quả\\
+5 dự báo nhiệt độ và 5 dự báo độ ẩm};
+
+% Luồng chính
+\draw[edge] (sensor)--(sample);
+\draw[edge] (sample)--(feature);
+
+% Đường phân phối đầu vào
+\coordinate (topbus) at
+($(feature.south)!0.5!(h20.north)$);
+
+\draw[wire] (feature.south)--(topbus);
+
+\draw[wire]
+(h5.north |- topbus)--(h60.north |- topbus);
+
+\foreach \n in {h5,h10,h20,h30,h60}{
+    \draw[edge] (\n.north |- topbus)--(\n.north);
+}
+
+% Đường tổng hợp đầu ra
+\coordinate (bottombus) at
+($(h20.south)!0.5!(output.north)$);
+
+\draw[wire]
+(h5.south |- bottombus)--(h60.south |- bottombus);
+
+\foreach \n in {h5,h10,h20,h30,h60}{
+    \draw[wire] (\n.south)--(\n.south |- bottombus);
+}
+
+\draw[edge] (bottombus)--(output.north);
+
+\end{tikzpicture}

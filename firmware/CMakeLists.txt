@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.16)
+set(IDF_TARGET esp32s3)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION")
+file(STRINGS VERSION PROJECT_VER LIMIT_COUNT 1)
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+project(r12)

@@ -1,0 +1,90 @@
+\addtocontents{toc}{\protect\setcounter{tocdepth}{1}}
+\chapter{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
+
+\section{Kết luận}
+Đồ án đã hoàn thiện mô hình phần cứng và xây dựng chương trình
+thu thập nhiệt độ, độ ẩm, giao diện giám sát, dịch vụ lưu trữ
+cùng các thuật toán xử lý tại bo. Điện áp một chiều đo trên ba
+nhánh nguồn bám sát giá trị tính toán. Riêng nhánh 4,8~V có
+đỉnh khởi động 5,00~V, chưa có biên an toàn so với giới hạn
+thiết kế; phép đo gợn 174~mV đỉnh đến đỉnh cần được kiểm tra
+lại với phương pháp nối đầu dò được kiểm soát.
+
+Trong thời gian ngắt Wi-Fi, 46 mẫu SHT30 liên tiếp vẫn được
+đọc hợp lệ. Sau khi hết thời gian chờ, thiết bị nhận lại địa
+chỉ IP và truy cập được điểm kiểm tra HTTPS. Giao diện web
+hiển thị và xuất được dữ liệu trong phiên làm việc; dịch vụ
+thử nghiệm lưu trữ được lịch sử qua lần khởi động lại và loại
+bỏ được các bản ghi trùng định danh.
+
+Với cùng nội dung JSON, MQTT QoS~1 tiêu thụ ít byte ứng dụng
+hơn so với HTTP/1.1. Dù vậy, phương án HTTPS giữ kết nối vẫn
+phù hợp với cấu trúc một bo và một máy chủ hiện tại. Lựa chọn
+này cần được đánh giá lại khi có số liệu về số lần kết nối lại,
+mức tiêu hao dữ liệu và thời gian đáp ứng trên mạng LTE.
+
+Trong 155 phút thu thập đầu tiên, bo ghi nhận 4\,651 mẫu hợp
+lệ. So với phương pháp giữ nguyên giá trị đo gần nhất, RLS giảm sai số cho cả hai đại
+lượng ở mốc 20 và 30 phút, trong khi phương pháp giữ nguyên giá trị đo gần nhất cho sai số nhỏ hơn
+ở mốc 5 phút. Kết quả ở đoạn tín hiệu biến thiên dạng bậc cho
+thấy cần duy trì phương pháp giữ nguyên giá trị đo gần nhất làm mốc đối chiếu. Chức
+năng cảnh báo được tách độc lập với dự báo để không phải chờ
+mô hình tích lũy đủ dữ liệu.
+
+Ở phần cảnh báo và kết nối dự phòng, thư thử nghiệm đã được
+gửi qua Gmail, còn luồng cảnh báo tự động qua SNS mới được
+kiểm tra bằng dịch vụ nhận giả lập. Với APN của nhà mạng iTel, bo
+nhận địa chỉ IP qua PPP và nhận mã phản hồi HTTPS 204 khi
+Wi-Fi bị ngắt; sau khi khôi phục Wi-Fi, kết nối HTTPS tiếp tục
+trả về mã 204. Điện thoại đã nhận được tin nhắn SMS thử nghiệm
+cũng như SMS cảnh báo khi phao HIGH nổi.
+
+Ở phần mức nước và chấp hành, phép thử nâng nước trong chai đã
+xác định đúng thứ tự ba dây phao và chiều tác động của tiếp
+điểm, từ đó bộ giải mã được hiệu chỉnh theo kết quả đo. Còi
+cảnh báo phát âm khi gắn jumper JP602 và kích chân GPIO11. Sau
+khi đóng JP601, bơm chạy với xung thử 0,5~s, đẩy nước ra đầu
+ống và dừng đúng lệnh với dòng gần cuối xung ước lượng khoảng
+223~mA. Ở chế độ tự động, bơm giữ trạng thái dừng khi chỉ phao
+LOW nổi, khởi động với hệ số lấp đầy 50\,\% ở mức MID hoặc
+100\,\% ở mức HIGH. Trong chu kỳ thử trên firmware v8, bơm dừng khi phao LOW hạ sau 39,8~s vận hành.
+
+Dịch vụ triển khai trên AWS Lightsail đã lưu đúng dữ liệu thử
+từ máy tính và tự khởi động lại sau khi tiến trình dừng bất
+thường. Trong 15 lượt mô phỏng lỗi tín hiệu phao, bộ điều khiển
+ngắt và giữ khóa bơm. Các phép thử phần cứng cũng xác nhận khả
+năng phát hiện và truyền lỗi qua 4G khi đứt dây cả ba kênh và
+khi chập dây kênh LOW trong trạng thái khóa đầu ra. Máy chủ
+cũng đã tiếp nhận dữ liệu từ bo qua cả Wi-Fi và PPP. Khi điểm
+phát mất Internet, khoảng cách giữa hai bản ghi thành công là
+31,192~s, tương ứng thiếu ba bản tin.
+
+\section{Hướng phát triển}
+Đối với kênh cảnh báo từ xa, cần đánh giá thêm độ trễ của tin
+nhắn SMS trong nhiều điều kiện sóng khác nhau, đồng thời hoàn
+thiện luồng cảnh báo tự động qua SNS trên môi trường vận hành
+thực tế thay cho dịch vụ nhận giả lập.
+
+Đối với phần điều khiển tại chỗ, cần hoàn thành các phép đo quá
+độ, kiểm tra thêm trường hợp chập dây thực tế ở các kênh MID
+và HIGH, xác nhận phản ứng ngắt bơm đang chạy khi phát sinh lỗi
+phao, hiệu chuẩn mạch đo dòng và đánh giá khả năng khởi động
+của bơm theo chiều cao xả. Các điều kiện dừng an toàn phải được
+xác định đầy đủ trước khi chuyển từ thử nghiệm riêng lẻ sang
+vận hành tự động; trạng thái hệ thống khi mất nguồn và khi vi
+điều khiển khởi động lại cũng cần được ghi nhận rõ.
+
+Đối với dữ liệu nhiệt độ và độ ẩm, bước tiếp theo là đặt đầu đo
+cạnh thiết bị tham chiếu, khảo sát nhiều vị trí và thu thập dữ
+liệu trong các chu kỳ vận hành thực của kho, bao gồm thời điểm
+mở cửa hoặc thay đổi chế độ làm mát. Trên tập dữ liệu dài hơn,
+hệ thống có thể đánh giá theo từng khoảng thời gian dự báo và chọn
+phương pháp có sai số thấp hơn ở các khoảng đã có đối chiếu.
+
+Cuối cùng, chương trình nhúng cần bổ sung bộ đệm lưu bản ghi
+khi mất mạng, gắn dấu thời gian đo cho từng mẫu và giữ nguyên
+định danh khi gửi lại. Máy chủ cần lưu đồng thời thời điểm đo
+và thời điểm tiếp nhận để phân biệt dữ liệu đến trễ với dữ liệu
+mới phát sinh. Trước khi đưa ra ngoài phạm vi mô hình, cần đánh
+giá thêm phân quyền truy cập, sao lưu, khả năng khôi phục và
+tính toàn vẹn của lịch sử đo.

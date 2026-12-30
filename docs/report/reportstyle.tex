@@ -1,0 +1,27 @@
+\usetikzlibrary{
+    positioning,
+    calc,
+    shapes.geometric,
+    arrows.meta,
+    decorations.pathreplacing,
+    fit,
+    backgrounds
+}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\definecolor{ink}{HTML}{183A54}
+\definecolor{signal}{HTML}{006967}
+\definecolor{warn}{HTML}{9E4A1F}
+\newcommand{\degC}{\,^{\circ}\mathrm{C}}
+\newcommand{\photo}[4]{\begin{figure}[H]\centering\includegraphics[#1]{images/r12/#2}\caption{#3}\label{fig:#4}\end{figure}}
+\long\def\bang#1#2#3#4\hetbang{\begin{table}[H]\centering\caption{#1}\label{tab:#2}\small\renewcommand{\arraystretch}{1.22}\begin{tabularx}{\linewidth}{#3}\toprule #4\bottomrule\end{tabularx}\end{table}}
+\tikzset{process/.style={align=center,draw=ink,fill=ink!4,rounded corners=2pt,minimum height=8.8mm,text width=6.3cm,inner sep=3pt},decision/.style={diamond,aspect=3.7,draw=signal,fill=signal!5,align=center,inner sep=1pt,text width=3.9cm},branch/.style={process,text width=3.85cm,fill=warn!4,draw=warn},flow/.style={font=\fontsize{10.5}{11.5}\selectfont,>=Stealth,node distance=6mm,thick},edge/.style={->,draw=ink},tag/.style={font=\fontsize{9}{10}\selectfont,fill=white,inner sep=1pt}}
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\z@}{2.2ex plus .5ex}{.75ex}{\normalfont\normalsize\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}{1.6ex}{.6ex}{\normalfont\normalsize\bfseries}}
+\renewcommand{\l@chapter}[2]{\begingroup\def\numberline##1{\hb@xt@.75cm{##1.\hfil}}\@dottedtocline{0}{0pt}{.75cm}{#1}{#2}\endgroup}
+\renewcommand{\l@section}{\@dottedtocline{1}{.4cm}{1cm}}
+\renewcommand{\l@figure}{\@dottedtocline{1}{0pt}{1.28cm}}
+\let\l@table\l@figure
+\renewcommand{\@dotsep}{1.6}
+\makeatother

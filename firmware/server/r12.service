@@ -1,0 +1,17 @@
+[Unit]
+Description=R12 telemetry
+After=network-online.target
+[Service]
+User=r12
+WorkingDirectory=/var/lib/r12
+EnvironmentFile=/etc/r12.env
+ExecStart=/usr/local/bin/node /opt/r12/server/server.mjs
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/r12
+UMask=0077
+[Install]
+WantedBy=multi-user.target

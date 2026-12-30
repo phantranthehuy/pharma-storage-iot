@@ -1,0 +1,120 @@
+\begin{tikzpicture}[
+    flow,
+    node distance=8mm,
+    >=Stealth,
+    mainstep/.style={
+        process,
+        text width=4.8cm
+    },
+    sidestep/.style={
+        process,
+        text width=2.8cm
+    },
+    checkstep/.style={
+        decision,
+        text width=3.2cm,
+        inner sep=1.5pt,
+        aspect=2.4,
+        align=center
+    },
+    wire/.style={
+        draw=blue!35!black,
+        line width=0.8pt
+    }
+]
+
+% Cac khoi xu ly chinh
+\node[mainstep] (a)
+{Kiểm tra trạng thái\\
+của hai giao diện mạng};
+
+\node[checkstep,below=of a] (b)
+{Wi-Fi đã có IP?};
+
+\node[checkstep,below=of b] (d)
+{Modem phản hồi,\\
+SIM sẵn sàng,\\
+đã đăng ký mạng?};
+
+\node[mainstep,below=of d] (f)
+{Cấu hình APN, quay số\\
+và khởi tạo PPP};
+
+\node[checkstep,below=of f] (g)
+{PPP đã có IP?};
+
+\node[mainstep,below=18mm of g] (i)
+{Thực hiện giao dịch HTTPS\\
+Kiểm tra phản hồi máy chủ\\
+Tiếp tục tìm Wi-Fi};
+
+% Can chinh cac khoi ben phai
+\node[sidestep,right=20mm of d] (e)
+{Ghi trạng thái lỗi\\
+Tiếp tục đo tại chỗ};
+
+\node[sidestep] (c)
+at (e.center |- b.center)
+{Ưu tiên Wi-Fi\\
+Kết thúc PPP nếu có};
+
+\node[sidestep] (h)
+at (e.center |- g.center)
+{Chờ kết nối hoặc\\
+kết thúc phiên quá hạn};
+
+% Luong xu ly chinh
+\draw[edge] (a.south)--(b.north);
+
+\draw[edge] (b.south)--
+node[tag,midway,right=2pt]{Không}
+(d.north);
+
+\draw[edge] (d.south)--
+node[tag,midway,right=2pt]{Có}
+(f.north);
+
+\draw[edge] (f.south)--(g.north);
+
+% Cac nhanh xu ly ben phai
+\draw[edge] (b.east)--
+node[tag,midway,above=3pt]{Có}
+(c.west);
+
+\draw[edge] (d.east)--
+node[tag,midway,above=3pt]{Chưa}
+(e.west);
+
+\draw[edge] (g.east)--
+node[tag,midway,above=3pt]{Chưa}
+(h.west);
+
+% Diem hoi tu cua hai duong truyen
+\coordinate (merge) at
+($(g.south)!0.5!(i.north)$);
+
+% Duong noi nam ngoai cac khoi ben phai
+\coordinate (rightbus) at
+([xshift=7mm]e.east);
+
+\draw[wire] (c.east)--(c.east -| rightbus)
+--(merge -| rightbus)--(merge);
+
+\draw[wire] (g.south)--
+node[tag,midway,right=2pt]{Có}
+(merge);
+
+\fill[blue!35!black]
+(merge) circle (1.3pt);
+
+\draw[edge] (merge)--(i.north);
+
+% Duong lap nam ngoai khoi quyet dinh lon nhat
+\coordinate (leftbus) at
+([xshift=-9mm]d.west);
+
+\draw[edge]
+(i.west)--(i.west -| leftbus)
+--(a.west -| leftbus)--(a.west);
+
+\end{tikzpicture}

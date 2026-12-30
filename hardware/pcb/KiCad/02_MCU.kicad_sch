@@ -1,0 +1,9206 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "e1c625f4-2656-52fc-9af6-77904924c36c")
+	(paper "A4")
+	(title_block
+		(title "ESP32-S3 Microcontroller")
+		(date "2026-11-24")
+		(company "Pharma Storage IoT")
+		(comment 1 "Graduation Project")
+		(comment 2 "Hardware Schematic")
+	)
+	(lib_symbols
+		(symbol "Pharma:+3V3"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#PWR"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "+3V3"
+				(at 0 3.556 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"+3V3\""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "+3V3_0_1"
+				(polyline
+					(pts
+						(xy -0.762 1.27) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54) (xy 0.762 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 0) (xy 0 2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "+3V3_1_1"
+				(pin power_in line
+					(at 0 0 90)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Pharma:C"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "C"
+				(at 0.635 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "C"
+				(at 0.635 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0.9652 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Unpolarized capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "cap capacitor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "C_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "C_0_1"
+				(polyline
+					(pts
+						(xy -2.032 0.762) (xy 2.032 0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.032 -0.762) (xy 2.032 -0.762)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "C_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.794)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Pharma:Conn_02x10_Odd_Even"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 1.27 12.7 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_02x10_Odd_Even"
+				(at 1.27 -15.24 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connector, double row, 02x10, odd/even pin numbering scheme (row 1 odd numbers, row 2 even numbers), script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_2x??_* Pharma:*_2x10_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_02x10_Odd_Even_1_1"
+				(rectangle
+					(start -1.27 11.43)
+					(end 3.81 -13.97)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 10.287)
+					(end 0 10.033)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 7.747)
+					(end 0 7.493)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 5.207)
+					(end 0 4.953)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 2.667)
+					(end 0 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -4.953)
+					(end 0 -5.207)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -7.493)
+					(end 0 -7.747)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -10.033)
+					(end 0 -10.287)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -12.573)
+					(end 0 -12.827)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 10.287)
+					(end 2.54 10.033)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 7.747)
+					(end 2.54 7.493)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 5.207)
+					(end 2.54 4.953)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 2.667)
+					(end 2.54 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 0.127)
+					(end 2.54 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 -2.413)
+					(end 2.54 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 -4.953)
+					(end 2.54 -5.207)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 -7.493)
+					(end 2.54 -7.747)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 -10.033)
+					(end 2.54 -10.287)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 -12.573)
+					(end 2.54 -12.827)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 10.16 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 10.16 180)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 7.62 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 7.62 180)
+					(length 3.81)
+					(name "Pin_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 5.08 0)
+					(length 3.81)
+					(name "Pin_5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 5.08 180)
+					(length 3.81)
+					(name "Pin_6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 2.54 180)
+					(length 3.81)
+					(name "Pin_8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 0 180)
+					(length 3.81)
+					(name "Pin_10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 -2.54 180)
+					(length 3.81)
+					(name "Pin_12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -5.08 0)
+					(length 3.81)
+					(name "Pin_13"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "13"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 -5.08 180)
+					(length 3.81)
+					(name "Pin_14"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "14"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -7.62 0)
+					(length 3.81)
+					(name "Pin_15"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "15"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 -7.62 180)
+					(length 3.81)
+					(name "Pin_16"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "16"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -10.16 0)
+					(length 3.81)
+					(name "Pin_17"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "17"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 -10.16 180)
+					(length 3.81)
+					(name "Pin_18"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "18"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -12.7 0)
+					(length 3.81)
+					(name "Pin_19"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "19"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 -12.7 180)
+					(length 3.81)
+					(name "Pin_20"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "20"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Pharma:Conn_02x12_Odd_Even"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 1.27 15.24 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_02x12_Odd_Even"
+				(at 1.27 -17.78 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connector, double row, 02x12, odd/even pin numbering scheme (row 1 odd numbers, row 2 even numbers), script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_2x??_* Pharma:*_2x12_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_02x12_Odd_Even_1_1"
+				(rectangle
+					(start -1.27 13.97)
+					(end 3.81 -16.51)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 12.827)
+					(end 0 12.573)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 10.287)
+					(end 0 10.033)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 7.747)
+					(end 0 7.493)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 5.207)
+					(end 0 4.953)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 2.667)
+					(end 0 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -4.953)
+					(end 0 -5.207)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -7.493)
+					(end 0 -7.747)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -10.033)
+					(end 0 -10.287)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -12.573)
+					(end 0 -12.827)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -15.113)
+					(end 0 -15.367)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 12.827)
+					(end 2.54 12.573)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 10.287)
+					(end 2.54 10.033)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 7.747)
+					(end 2.54 7.493)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 5.207)
+					(end 2.54 4.953)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 2.667)
+					(end 2.54 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 0.127)
+					(end 2.54 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 -2.413)
+					(end 2.54 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 -4.953)
+					(end 2.54 -5.207)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 -7.493)
+					(end 2.54 -7.747)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 -10.033)
+					(end 2.54 -10.287)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 -12.573)
+					(end 2.54 -12.827)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 3.81 -15.113)
+					(end 2.54 -15.367)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 12.7 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 12.7 180)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 10.16 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 10.16 180)
+					(length 3.81)
+					(name "Pin_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 7.62 0)
+					(length 3.81)
+					(name "Pin_5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 7.62 180)
+					(length 3.81)
+					(name "Pin_6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 5.08 0)
+					(length 3.81)
+					(name "Pin_7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 5.08 180)
+					(length 3.81)
+					(name "Pin_8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 2.54 180)
+					(length 3.81)
+					(name "Pin_10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 0 180)
+					(length 3.81)
+					(name "Pin_12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_13"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "13"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 -2.54 180)
+					(length 3.81)
+					(name "Pin_14"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "14"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -5.08 0)
+					(length 3.81)
+					(name "Pin_15"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "15"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 -5.08 180)
+					(length 3.81)
+					(name "Pin_16"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "16"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -7.62 0)
+					(length 3.81)
+					(name "Pin_17"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "17"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 -7.62 180)
+					(length 3.81)
+					(name "Pin_18"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "18"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -10.16 0)
+					(length 3.81)
+					(name "Pin_19"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "19"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 -10.16 180)
+					(length 3.81)
+					(name "Pin_20"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "20"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -12.7 0)
+					(length 3.81)
+					(name "Pin_21"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "21"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 -12.7 180)
+					(length 3.81)
+					(name "Pin_22"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "22"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -15.24 0)
+					(length 3.81)
+					(name "Pin_23"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "23"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 7.62 -15.24 180)
+					(length 3.81)
+					(name "Pin_24"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "24"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Pharma:ESP32-S3-WROOM-1U-N16R8"
+			(pin_names
+				(offset 0.635)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "U"
+				(at 0 48.26 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(property "Value" "ESP32-S3-WROOM-1U-N16R8"
+				(at 0 -48.26 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1 1)
+					)
+				)
+			)
+			(property "Footprint" "Pharma:ESP32-S3-WROOM-1U"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "ESP32-S3-WROOM-1U-N16R8_0_1"
+				(rectangle
+					(start -17.78 45.72)
+					(end 17.78 -45.72)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "ESP32-S3-WROOM-1U-N16R8_1_1"
+				(pin power_in line
+					(at -22.86 34.29 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -22.86 38.1 0)
+					(length 5.08)
+					(name "3V3"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -22.86 22.86 0)
+					(length 5.08)
+					(name "EN"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -22.86 -19.05 0)
+					(length 5.08)
+					(name "IO4"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -22.86 -3.81 0)
+					(length 5.08)
+					(name "IO5"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -22.86 -7.62 0)
+					(length 5.08)
+					(name "IO6"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -22.86 -11.43 0)
+					(length 5.08)
+					(name "IO7"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 22.86 19.05 180)
+					(length 5.08)
+					(name "IO15"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 22.86 34.29 180)
+					(length 5.08)
+					(name "IO16"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 22.86 11.43 180)
+					(length 5.08)
+					(name "IO17"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 22.86 7.62 180)
+					(length 5.08)
+					(name "IO18"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "11"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -22.86 -22.86 0)
+					(length 5.08)
+					(name "IO8"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "12"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -22.86 -30.48 0)
+					(length 5.08)
+					(name "IO19"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "13"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -22.86 -34.29 0)
+					(length 5.08)
+					(name "IO20"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "14"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -22.86 15.24 0)
+					(length 5.08)
+					(name "IO3"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "15"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin input line
+					(at -22.86 7.62 0)
+					(length 5.08)
+					(name "IO46"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "16"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -22.86 -26.67 0)
+					(length 5.08)
+					(name "IO9"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "17"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 22.86 30.48 180)
+					(length 5.08)
+					(name "IO10"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "18"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 22.86 26.67 180)
+					(length 5.08)
+					(name "IO11"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "19"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 22.86 -11.43 180)
+					(length 5.08)
+					(name "IO12"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "20"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 22.86 -15.24 180)
+					(length 5.08)
+					(name "IO13"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "21"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 22.86 -19.05 180)
+					(length 5.08)
+					(name "IO14"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "22"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 22.86 22.86 180)
+					(length 5.08)
+					(name "IO21"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "23"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 22.86 15.24 180)
+					(length 5.08)
+					(name "IO47"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "24"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 22.86 -22.86 180)
+					(length 5.08)
+					(name "IO48"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "25"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -22.86 11.43 0)
+					(length 5.08)
+					(name "IO45"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "26"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -22.86 19.05 0)
+					(length 5.08)
+					(name "IO0"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "27"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 22.86 -26.67 180)
+					(length 5.08)
+					(name "IO35_/_PSRAM"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "28"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 22.86 -30.48 180)
+					(length 5.08)
+					(name "IO36_/_PSRAM"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "29"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin no_connect line
+					(at 22.86 -34.29 180)
+					(length 5.08)
+					(name "IO37_/_PSRAM"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "30"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 22.86 3.81 180)
+					(length 5.08)
+					(name "IO38"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "31"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 22.86 0 180)
+					(length 5.08)
+					(name "IO39"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "32"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 22.86 -3.81 180)
+					(length 5.08)
+					(name "IO40"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "33"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 22.86 -7.62 180)
+					(length 5.08)
+					(name "IO41"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "34"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -22.86 -15.24 0)
+					(length 5.08)
+					(name "IO42"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "35"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -22.86 -38.1 0)
+					(length 5.08)
+					(name "IO44_/_RX0"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "36"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -22.86 -41.91 0)
+					(length 5.08)
+					(name "IO43_/_TX0"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "37"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -22.86 0 0)
+					(length 5.08)
+					(name "IO2_/_ADC1"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "38"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at -22.86 3.81 0)
+					(length 5.08)
+					(name "IO1_/_ADC1"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "39"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -22.86 30.48 0)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "40"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+				(pin power_in line
+					(at -22.86 26.67 0)
+					(length 5.08)
+					(name "EP_/_GND"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+					(number "41"
+						(effects
+							(font
+								(size 1 1)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Pharma:GND"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#PWR"
+				(at 0 -6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "GND"
+				(at 0 -3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "global power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "GND_0_1"
+				(polyline
+					(pts
+						(xy 0 0) (xy 0 -1.27) (xy 1.27 -1.27) (xy 0 -2.54) (xy -1.27 -1.27) (xy 0 -1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "GND_1_1"
+				(pin power_in line
+					(at 0 0 270)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Pharma:LED"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "LED"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Light emitting diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "LED diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "LED* LED_SMD:* LED_THT:*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "LED_0_1"
+				(polyline
+					(pts
+						(xy -3.048 -0.762) (xy -4.572 -2.286) (xy -3.81 -2.286) (xy -4.572 -2.286) (xy -4.572 -1.524)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.778 -0.762) (xy -3.302 -2.286) (xy -2.54 -2.286) (xy -3.302 -2.286) (xy -3.302 -1.524)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 0) (xy 1.27 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 -1.27) (xy -1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -1.27) (xy 1.27 1.27) (xy -1.27 0) (xy 1.27 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "LED_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Pharma:R"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "R"
+				(at 2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "R"
+				(at 0 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "R res resistor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "R_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "R_0_1"
+				(rectangle
+					(start -1.016 -2.54)
+					(end 1.016 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "R_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Pharma:SW_Push"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "SW"
+				(at 1.27 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "SW_Push"
+				(at 0 -1.524 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Push button switch, generic, two pins"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "switch normally-open pushbutton push-button"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "SW_Push_0_1"
+				(circle
+					(center -2.032 0)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 1.27) (xy 0 3.048)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.032 0)
+					(radius 0.508)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 1.27) (xy -2.54 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+	)
+	(rectangle
+		(start 111.125 144.399)
+		(end 169.545 167.259)
+		(stroke
+			(width 0.1778)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "15cb4bb3-96ab-4c53-a858-1ab26210b208")
+	)
+	(rectangle
+		(start 15.875 130.81)
+		(end 43.18 168.91)
+		(stroke
+			(width 0.1778)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "3f2a3371-2ba4-44d5-8d47-c3b22eb28596")
+	)
+	(rectangle
+		(start 45.085 130.81)
+		(end 66.675 168.91)
+		(stroke
+			(width 0.1778)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "4791ebb4-d685-4caa-bec8-d256169da7dc")
+	)
+	(rectangle
+		(start 68.58 130.683)
+		(end 95.25 164.465)
+		(stroke
+			(width 0.1778)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "63f235d4-8727-421a-a4ca-a050a054fb79")
+	)
+	(rectangle
+		(start 15.875 25.4)
+		(end 120.65 128.905)
+		(stroke
+			(width 0.1778)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "bee9a8b1-4b9c-408a-895e-7af5f7d444cc")
+	)
+	(rectangle
+		(start 122.555 25.4)
+		(end 170.18 54.61)
+		(stroke
+			(width 0.1778)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "c9380ed4-7d3a-4b89-8898-07194c3b0849")
+	)
+	(rectangle
+		(start 122.555 56.515)
+		(end 173.99 98.425)
+		(stroke
+			(width 0.1778)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "cf6f0d64-37f6-48ec-963e-8dbdc7e4896d")
+	)
+	(rectangle
+		(start 122.555 100.33)
+		(end 168.91 142.24)
+		(stroke
+			(width 0.1778)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "dc30fa45-e21a-40c8-bcf9-bbe6337d7cdc")
+	)
+	(text "1. GPIO5/6/7: Đọc tín hiệu ADC từ phao LOW/MID/HIGH.\n2. GPIO1: Đo dòng điện của bơm.\n3. GPIO10: Điều khiển PWM của bơm.\n4. GPIO11: Điều khiển còi cảnh báo.\n5. GPIO15: Điều khiển LED trạng thái.\n6. Các GPIO sử dụng mức logic 3,3 V.\n7. GPIO35–GPIO37 dành cho PSRAM, không sử dụng.\n8. R204 không lắp mặc định (DNP)."
+		(exclude_from_sim no)
+		(at 112.649 157.988 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "089becf6-60a4-4115-81ba-d076b9748ef0")
+	)
+	(text "STRAPPING PIN CONFIGURATION"
+		(exclude_from_sim no)
+		(at 146.05 52.324 0)
+		(effects
+			(font
+				(size 1.905 1.905)
+				(thickness 0.381)
+				(bold yes)
+				(italic yes)
+			)
+		)
+		(uuid "0ce28118-5b89-45bc-8915-4c186f6c0c22")
+	)
+	(text "Core, Reset, Boot and GPIO Expansion"
+		(exclude_from_sim no)
+		(at 15.748 23.114 0)
+		(effects
+			(font
+				(size 1.2 1.2)
+			)
+			(justify left)
+		)
+		(uuid "64fafdb4-2f61-5b21-8ba2-c7378419b10a")
+	)
+	(text "BOOT CIRCUIT\n"
+		(exclude_from_sim no)
+		(at 55.626 167.132 0)
+		(effects
+			(font
+				(size 1.905 1.905)
+				(thickness 0.381)
+				(bold yes)
+				(italic yes)
+			)
+		)
+		(uuid "6cf3b933-2b47-4402-ab8b-ac4dc3446666")
+	)
+	(text "LED INDICATORS"
+		(exclude_from_sim no)
+		(at 81.788 162.306 0)
+		(effects
+			(font
+				(size 1.905 1.905)
+				(thickness 0.381)
+				(bold yes)
+				(italic yes)
+			)
+		)
+		(uuid "7ffbd824-38c2-4e56-916d-1618dc92498f")
+	)
+	(text "LƯU Ý KỸ THUẬT\n"
+		(exclude_from_sim no)
+		(at 139.7 147.32 0)
+		(effects
+			(font
+				(size 1.905 1.905)
+				(thickness 0.381)
+				(bold yes)
+			)
+		)
+		(uuid "8a268f5b-44a9-4173-bee9-f531bc6ee5c9")
+	)
+	(text "ESP32-S3 MICROCONTROLLER"
+		(exclude_from_sim no)
+		(at 15 18.288 0)
+		(effects
+			(font
+				(size 3.81 3.81)
+				(thickness 0.762)
+				(bold yes)
+			)
+			(justify left)
+		)
+		(uuid "c1b13f72-38fe-5067-ad7a-774d5575cd02")
+	)
+	(text "SERVICE AND TEST INTERFACE"
+		(exclude_from_sim no)
+		(at 148.082 96.012 0)
+		(effects
+			(font
+				(size 1.905 1.905)
+				(thickness 0.381)
+				(bold yes)
+				(italic yes)
+			)
+		)
+		(uuid "d9202fa3-27f5-4a7b-8472-6f2d6d35c50d")
+	)
+	(text "RESET CIRCUIT\n"
+		(exclude_from_sim no)
+		(at 29.718 167.132 0)
+		(effects
+			(font
+				(size 1.905 1.905)
+				(thickness 0.381)
+				(bold yes)
+				(italic yes)
+			)
+		)
+		(uuid "df7a0c91-be17-401a-b483-17a19f873779")
+	)
+	(text "ESP32-S3-WROOM-1U"
+		(exclude_from_sim no)
+		(at 32.258 126.492 0)
+		(effects
+			(font
+				(size 1.905 1.905)
+				(thickness 0.381)
+				(bold yes)
+				(italic yes)
+			)
+		)
+		(uuid "f17a8d30-e18a-4fff-861b-1b9957e488ca")
+	)
+	(text "GPIO EXPANSION"
+		(exclude_from_sim no)
+		(at 145.288 139.954 0)
+		(effects
+			(font
+				(size 1.905 1.905)
+				(thickness 0.381)
+				(bold yes)
+				(italic yes)
+			)
+		)
+		(uuid "f5f6fef6-7db6-4a52-8485-76de583bc84d")
+	)
+	(junction
+		(at 22.86 43.18)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "0518e392-9eb7-4776-b8cc-44a5ddf709b3")
+	)
+	(junction
+		(at 27.94 148.59)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "081a1fc8-c596-4cfa-b151-12973f9572a5")
+	)
+	(junction
+		(at 59.69 54.61)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "56897fa4-7325-4f80-8cca-3faed95ff223")
+	)
+	(junction
+		(at 54.61 148.59)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "5e636ace-5758-4c74-82ec-dbffeab5b198")
+	)
+	(junction
+		(at 35.56 148.59)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "881ec2ea-c343-403c-9bc9-c322d67c6c2c")
+	)
+	(junction
+		(at 41.91 43.18)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c6029ccd-794a-48d3-b334-1d668053eddc")
+	)
+	(junction
+		(at 59.69 50.8)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "d278575d-ef8f-4499-9328-f08a219db349")
+	)
+	(no_connect
+		(at 106.68 111.76)
+		(uuid "13eba95f-0075-52e4-a6ea-af7684139568")
+	)
+	(no_connect
+		(at 106.68 115.57)
+		(uuid "2d869680-c3f2-5666-a5f5-a3376a34a745")
+	)
+	(no_connect
+		(at 157.48 87.63)
+		(uuid "371702cd-50d6-5532-bb14-76c75df905ad")
+	)
+	(no_connect
+		(at 106.68 107.95)
+		(uuid "4f341706-bb00-58a3-a932-43f4f5a299ca")
+	)
+	(no_connect
+		(at 157.48 74.93)
+		(uuid "6538959f-599a-50c0-a3e2-670bb7e24186")
+	)
+	(no_connect
+		(at 144.78 87.63)
+		(uuid "e4a47f2a-0cbd-527c-8756-5a62a9d831d2")
+	)
+	(wire
+		(pts
+			(xy 59.69 46.99) (xy 60.96 46.99)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "023872da-488f-4145-b4ba-dcbe06c4ef0b")
+	)
+	(wire
+		(pts
+			(xy 60.96 96.52) (xy 52.07 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "06de5db7-0a31-50d9-b563-e86254292695")
+	)
+	(wire
+		(pts
+			(xy 157.48 85.09) (xy 161.29 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0957e5d7-9f5a-5823-8159-9f69fe1f06aa")
+	)
+	(wire
+		(pts
+			(xy 124.46 66.04) (xy 124.46 64.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0c027772-b54c-4287-9f63-068478984596")
+	)
+	(wire
+		(pts
+			(xy 83.82 146.05) (xy 83.82 147.32)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0c23260e-6c46-44f4-9b53-67ae5b230061")
+	)
+	(wire
+		(pts
+			(xy 54.61 148.59) (xy 62.23 148.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0e21407f-a900-5415-9daa-4a8e6475f60e")
+	)
+	(wire
+		(pts
+			(xy 106.68 73.66) (xy 107.95 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0eb95f81-a65a-5925-b558-760fb3c34609")
+	)
+	(wire
+		(pts
+			(xy 106.68 50.8) (xy 107.95 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "159fd801-eb9d-548b-b3b3-1355ce5b5dcc")
+	)
+	(wire
+		(pts
+			(xy 59.69 111.76) (xy 60.96 111.76)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "15f8ab83-700a-5e24-acf4-8ebe2372b1be")
+	)
+	(wire
+		(pts
+			(xy 166.37 123.19) (xy 152.4 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1959542b-77cb-4420-84de-121b70bb760b")
+	)
+	(wire
+		(pts
+			(xy 157.48 69.85) (xy 158.75 69.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1a9ef1ca-6165-5f6f-bca3-179e290359c0")
+	)
+	(wire
+		(pts
+			(xy 152.4 125.73) (xy 153.67 125.73)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1da01f38-d61d-542a-af72-78ff9a53c29c")
+	)
+	(wire
+		(pts
+			(xy 54.61 148.59) (xy 54.61 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "20072257-0c34-41e6-a0e4-e3dfb15add66")
+	)
+	(wire
+		(pts
+			(xy 41.91 52.07) (xy 41.91 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2ffb1e67-9a24-4395-b45c-0a1a5956fdc9")
+	)
+	(wire
+		(pts
+			(xy 60.96 123.19) (xy 49.53 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "33fdfeb6-10c5-5308-8761-b99ef2c79985")
+	)
+	(wire
+		(pts
+			(xy 60.96 119.38) (xy 49.53 119.38)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "38a0d988-e2f5-5b95-ab49-92c1676b36b4")
+	)
+	(wire
+		(pts
+			(xy 144.78 74.93) (xy 143.51 74.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "39741650-8503-5840-ad71-b4d632abbdf6")
+	)
+	(wire
+		(pts
+			(xy 144.78 80.01) (xy 133.35 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "39f78bc2-f44d-5f60-b633-ba10530964d2")
+	)
+	(wire
+		(pts
+			(xy 152.4 120.65) (xy 156.21 120.65)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3a32a50a-28de-519a-adf0-8a1df5d4e390")
+	)
+	(wire
+		(pts
+			(xy 144.78 72.39) (xy 143.51 72.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3baa4615-e7b5-5f59-891c-3147587d69b0")
+	)
+	(wire
+		(pts
+			(xy 106.68 88.9) (xy 109.22 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3bbb6b85-f2ec-4b09-aa6f-592445ce564f")
+	)
+	(wire
+		(pts
+			(xy 163.83 105.41) (xy 152.4 105.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3bf600a6-45dd-406e-b704-a80b84be7a31")
+	)
+	(wire
+		(pts
+			(xy 60.96 92.71) (xy 59.69 92.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "41486674-8111-5962-bc21-005a987815bf")
+	)
+	(wire
+		(pts
+			(xy 27.94 151.13) (xy 27.94 148.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "42b6552e-4350-46de-bf7e-54641571b371")
+	)
+	(wire
+		(pts
+			(xy 144.78 69.85) (xy 143.51 69.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "457809ce-5cde-4c48-8f28-d14acd292d13")
+	)
+	(wire
+		(pts
+			(xy 157.48 67.31) (xy 158.75 67.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "48ec47ff-be55-472b-8697-1d7f8beef3d2")
+	)
+	(wire
+		(pts
+			(xy 139.7 107.95) (xy 128.27 107.95)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4ddfa3cc-e953-51e5-9096-2d27660a76a4")
+	)
+	(wire
+		(pts
+			(xy 35.56 148.59) (xy 35.56 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4df3afe3-bc8b-44bd-92b7-bb36fd6f088b")
+	)
+	(wire
+		(pts
+			(xy 106.68 85.09) (xy 109.22 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4fb67996-d7b2-42a7-8af7-e46aed7533a5")
+	)
+	(wire
+		(pts
+			(xy 83.82 154.94) (xy 83.82 156.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5227df29-348e-4014-bfcb-5fb45c179a3b")
+	)
+	(wire
+		(pts
+			(xy 144.78 82.55) (xy 133.35 82.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5644cdcc-884c-5a26-a4d5-3f18f5a2d155")
+	)
+	(wire
+		(pts
+			(xy 152.4 130.81) (xy 156.21 130.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "589d1728-e674-56d4-b161-aedb94eba871")
+	)
+	(wire
+		(pts
+			(xy 139.7 130.81) (xy 128.27 130.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5b5a9158-0f75-57d1-96a5-bf9e7cebbcbc")
+	)
+	(wire
+		(pts
+			(xy 60.96 104.14) (xy 59.69 104.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5c6d5d2c-dfa7-5ac6-9b1f-3434fffcc4ab")
+	)
+	(wire
+		(pts
+			(xy 35.56 148.59) (xy 41.91 148.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5d32626f-948b-5866-b117-e3b124d746d2")
+	)
+	(wire
+		(pts
+			(xy 106.68 66.04) (xy 109.22 66.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5ea4e601-78c9-54bd-9a37-b6feb986dfab")
+	)
+	(wire
+		(pts
+			(xy 59.69 50.8) (xy 59.69 54.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "604a5705-ca21-4cd0-ba5f-bc20c9b23214")
+	)
+	(wire
+		(pts
+			(xy 154.94 41.91) (xy 154.94 46.99)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "64533928-7c08-5c1a-8e38-a63b90f8b339")
+	)
+	(wire
+		(pts
+			(xy 54.61 137.16) (xy 54.61 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "67574c08-56ec-5684-bf0f-e5d5e0877133")
+	)
+	(wire
+		(pts
+			(xy 27.94 148.59) (xy 35.56 148.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "68d2e29d-2071-4573-bb89-207b804c109c")
+	)
+	(wire
+		(pts
+			(xy 139.7 113.03) (xy 128.27 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6d358c30-2227-5f61-b292-5f483b693535")
+	)
+	(wire
+		(pts
+			(xy 144.78 34.29) (xy 144.78 27.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6e410090-caac-522e-ab97-5eb82d49ec61")
+	)
+	(wire
+		(pts
+			(xy 59.69 54.61) (xy 60.96 54.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "70019b41-1a41-43e9-a404-8ccf108487b6")
+	)
+	(wire
+		(pts
+			(xy 60.96 58.42) (xy 52.07 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "70faa945-fedf-574b-8d7c-eb63098549b0")
+	)
+	(wire
+		(pts
+			(xy 152.4 115.57) (xy 156.21 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "71a35a31-31c3-54bb-a283-9f838a651713")
+	)
+	(wire
+		(pts
+			(xy 166.37 124.46) (xy 166.37 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "720ab2f8-b963-46f4-8e88-dbb85582f48d")
+	)
+	(wire
+		(pts
+			(xy 139.7 125.73) (xy 138.43 125.73)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "734d02e5-8717-5de2-aab6-7e52a04133f5")
+	)
+	(wire
+		(pts
+			(xy 54.61 161.29) (xy 54.61 160.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "739be0b0-ee7c-4ef3-a968-d6eebe5bc5b5")
+	)
+	(wire
+		(pts
+			(xy 54.61 147.32) (xy 54.61 148.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "74447db3-c571-5e84-9184-19da36163894")
+	)
+	(wire
+		(pts
+			(xy 60.96 69.85) (xy 52.07 69.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "74fb0fea-8e3c-5482-8ee3-f432ed8c1f63")
+	)
+	(wire
+		(pts
+			(xy 46.99 54.61) (xy 59.69 54.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7574aeab-7e87-44c8-af1f-b7ba2d728e98")
+	)
+	(wire
+		(pts
+			(xy 154.94 34.29) (xy 154.94 27.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "76f532ce-e198-59e4-a5bd-53d1df9339c9")
+	)
+	(wire
+		(pts
+			(xy 106.68 92.71) (xy 107.95 92.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7aacd438-d7f0-52a9-bfd9-2e92815cfcc4")
+	)
+	(wire
+		(pts
+			(xy 152.4 107.95) (xy 156.21 107.95)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7b72df19-f0a9-58f5-a586-6308240f5f93")
+	)
+	(wire
+		(pts
+			(xy 106.68 58.42) (xy 109.22 58.42)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "83f170f5-9d7d-5f2c-ac71-4a4d7e03444a")
+	)
+	(wire
+		(pts
+			(xy 27.94 137.16) (xy 27.94 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "867ed3e0-28b5-4d41-ad1a-d7fbb944d2fe")
+	)
+	(wire
+		(pts
+			(xy 107.95 69.85) (xy 106.68 69.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8735c1b4-d5cd-4982-b7ca-a88092c1ca12")
+	)
+	(wire
+		(pts
+			(xy 27.94 147.32) (xy 27.94 148.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8ade190e-069e-41ce-8468-9fa83aebb6e3")
+	)
+	(wire
+		(pts
+			(xy 144.78 67.31) (xy 143.51 67.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8c9465e6-b419-463c-804f-df29f463c54f")
+	)
+	(wire
+		(pts
+			(xy 83.82 137.16) (xy 83.82 138.43)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8cbf6ff4-c008-4db4-bc21-23623444a557")
+	)
+	(wire
+		(pts
+			(xy 22.86 52.07) (xy 22.86 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8d83c6c7-6754-5a90-af7c-0520e2d3bb18")
+	)
+	(wire
+		(pts
+			(xy 106.68 46.99) (xy 110.49 46.99)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8f104f48-3a09-50d3-9bb1-503634260800")
+	)
+	(wire
+		(pts
+			(xy 76.2 138.43) (xy 76.2 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8f5469c6-1cbd-5fbb-8c3a-0060f24b0d63")
+	)
+	(wire
+		(pts
+			(xy 158.75 133.35) (xy 152.4 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8fa69d68-0cea-4d10-8e6f-72b22f2b430b")
+	)
+	(wire
+		(pts
+			(xy 157.48 82.55) (xy 161.29 82.55)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "90875cd7-1bf8-5458-a978-4895ef3974ac")
+	)
+	(wire
+		(pts
+			(xy 106.68 81.28) (xy 109.22 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "93218394-ca7f-455d-80c1-12063f01bde1")
+	)
+	(wire
+		(pts
+			(xy 60.96 107.95) (xy 59.69 107.95)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "95ce95fe-e575-565a-8989-d8c9a7db9c0b")
+	)
+	(wire
+		(pts
+			(xy 59.69 46.99) (xy 59.69 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "96469443-efe5-44d4-aa5a-d94e79e31f8f")
+	)
+	(wire
+		(pts
+			(xy 35.56 160.02) (xy 35.56 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9847bc1c-4fba-5564-9228-03a3c32ab3d3")
+	)
+	(wire
+		(pts
+			(xy 106.68 104.14) (xy 109.22 104.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "984def18-927a-5595-96bf-8eb8d5946242")
+	)
+	(wire
+		(pts
+			(xy 134.62 34.29) (xy 134.62 27.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9861f29e-39e0-5d14-a2ba-65623bc18e9f")
+	)
+	(wire
+		(pts
+			(xy 27.94 158.75) (xy 27.94 161.29)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9bed0c76-df2b-445e-9d3b-e4b030de7299")
+	)
+	(wire
+		(pts
+			(xy 139.7 123.19) (xy 128.27 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9c039174-4762-5900-99df-2101be1d8d23")
+	)
+	(wire
+		(pts
+			(xy 158.75 134.62) (xy 158.75 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a6d11cd9-facb-4ff2-a12e-e917f02a13d2")
+	)
+	(wire
+		(pts
+			(xy 139.7 105.41) (xy 128.27 105.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a899b639-8c47-5260-b835-4c453a20eeb3")
+	)
+	(wire
+		(pts
+			(xy 139.7 120.65) (xy 128.27 120.65)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a9101601-6f87-5ed1-8995-76593fc09940")
+	)
+	(wire
+		(pts
+			(xy 152.4 118.11) (xy 156.21 118.11)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "aad75ea0-5022-5e8c-a607-5b51f9a30e6d")
+	)
+	(wire
+		(pts
+			(xy 60.96 88.9) (xy 59.69 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "aba6d86a-1bdc-579c-baaf-989182929453")
+	)
+	(wire
+		(pts
+			(xy 22.86 44.45) (xy 22.86 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ad0c291e-491e-5783-bf09-84fdf974ba29")
+	)
+	(wire
+		(pts
+			(xy 144.78 77.47) (xy 143.51 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "aefde51e-6803-5a66-8499-de0c1b771e73")
+	)
+	(wire
+		(pts
+			(xy 152.4 110.49) (xy 156.21 110.49)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b813b440-6c02-5c35-9372-89bfc7316957")
+	)
+	(wire
+		(pts
+			(xy 41.91 43.18) (xy 60.96 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b8f11ada-eef4-4819-9ff6-cff80b699ae7")
+	)
+	(wire
+		(pts
+			(xy 139.7 110.49) (xy 128.27 110.49)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b9bc2e89-58a7-51ac-a7b0-deb0acade75f")
+	)
+	(wire
+		(pts
+			(xy 106.68 62.23) (xy 109.22 62.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bba4eb96-3473-54fd-bb55-01408b45c772")
+	)
+	(wire
+		(pts
+			(xy 106.68 100.33) (xy 109.22 100.33)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bbf862b3-2e1e-51dc-893b-91d32523c5c2")
+	)
+	(wire
+		(pts
+			(xy 152.4 113.03) (xy 156.21 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bfd895b4-6bc1-5f15-87f6-ebeaf8aaef99")
+	)
+	(wire
+		(pts
+			(xy 163.83 106.68) (xy 163.83 105.41)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c385156e-2690-4fe2-9c1d-3b6137c54e0f")
+	)
+	(wire
+		(pts
+			(xy 157.48 77.47) (xy 161.29 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c773d708-b149-594f-abc4-9e5b715c3064")
+	)
+	(wire
+		(pts
+			(xy 144.78 85.09) (xy 133.35 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c918484e-ee18-5eb3-8f6e-c1ad11a377ab")
+	)
+	(wire
+		(pts
+			(xy 60.96 62.23) (xy 52.07 62.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "caff3f0e-dc33-5277-81f3-9ea85e706aa5")
+	)
+	(wire
+		(pts
+			(xy 60.96 66.04) (xy 52.07 66.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cb2e788d-1de9-5411-a704-1746bcdd1cf7")
+	)
+	(wire
+		(pts
+			(xy 152.4 128.27) (xy 153.67 128.27)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cb494b04-3f27-523b-9d5b-911e3356ed63")
+	)
+	(wire
+		(pts
+			(xy 139.7 118.11) (xy 128.27 118.11)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cc530bf9-d6c6-5038-83ca-3f21fe2ff5c8")
+	)
+	(wire
+		(pts
+			(xy 134.62 41.91) (xy 134.62 46.99)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cd2a0da8-f298-5e67-8ffd-ee5a732c32cf")
+	)
+	(wire
+		(pts
+			(xy 60.96 115.57) (xy 59.69 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cfdd6229-5851-5b97-9367-0b37a3aa5a82")
+	)
+	(wire
+		(pts
+			(xy 60.96 81.28) (xy 52.07 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d09bbd0b-ba7c-534d-a1a4-6a70e893994c")
+	)
+	(wire
+		(pts
+			(xy 22.86 43.18) (xy 41.91 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d33d30f1-07d1-4687-a1a8-05c157f6d7b8")
+	)
+	(wire
+		(pts
+			(xy 144.78 41.91) (xy 144.78 46.99)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d3760975-c4f6-5c63-8a3a-c8971417817e")
+	)
+	(wire
+		(pts
+			(xy 125.73 133.35) (xy 125.73 132.08)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d55efda8-4464-4120-a666-ca389312fcd5")
+	)
+	(wire
+		(pts
+			(xy 76.2 156.21) (xy 76.2 154.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d5f42d86-28db-41cc-8c9a-7e99b9fa325e")
+	)
+	(wire
+		(pts
+			(xy 106.68 96.52) (xy 109.22 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d666223a-4066-54aa-b2e9-f7730a13196f")
+	)
+	(wire
+		(pts
+			(xy 60.96 73.66) (xy 52.07 73.66)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d76afaa2-35a6-5176-b18b-38992d4eaa01")
+	)
+	(wire
+		(pts
+			(xy 106.68 54.61) (xy 107.95 54.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d7cd91e2-bebe-5a36-9bf7-828d35a573a5")
+	)
+	(wire
+		(pts
+			(xy 157.48 64.77) (xy 162.56 64.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d7f22135-def9-5f80-ae54-1823e0300de7")
+	)
+	(wire
+		(pts
+			(xy 139.7 128.27) (xy 138.43 128.27)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d83a7757-91c4-5971-b908-3029b922ddfe")
+	)
+	(wire
+		(pts
+			(xy 157.48 80.01) (xy 161.29 80.01)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dc5fe3f2-92a4-5de1-b484-da25acdc8569")
+	)
+	(wire
+		(pts
+			(xy 125.73 133.35) (xy 139.7 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dcc7b8eb-1095-4019-bd9b-d154c8663d34")
+	)
+	(wire
+		(pts
+			(xy 124.46 64.77) (xy 144.78 64.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "df97c855-45dc-450c-9c94-3a1a4d6f1e80")
+	)
+	(wire
+		(pts
+			(xy 59.69 100.33) (xy 60.96 100.33)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e6a06d22-02b1-5840-983d-feaf60bbdf33")
+	)
+	(wire
+		(pts
+			(xy 46.99 55.88) (xy 46.99 54.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "eb7ad3b6-5b6f-4cf5-9853-f8d0ad4065f5")
+	)
+	(wire
+		(pts
+			(xy 22.86 41.91) (xy 22.86 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f134a77d-02fb-4e50-a33e-de96c58acd6e")
+	)
+	(wire
+		(pts
+			(xy 162.56 63.5) (xy 162.56 64.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f1401927-9351-498c-9799-fae83b9deea4")
+	)
+	(wire
+		(pts
+			(xy 157.48 72.39) (xy 158.75 72.39)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f31682e5-0631-4267-8ad1-186dd125915e")
+	)
+	(wire
+		(pts
+			(xy 41.91 43.18) (xy 41.91 44.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f455bca8-c975-420f-8ebb-e60885fa8f95")
+	)
+	(wire
+		(pts
+			(xy 106.68 77.47) (xy 109.22 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f7f17b57-be07-492c-895b-9141174b4168")
+	)
+	(wire
+		(pts
+			(xy 139.7 115.57) (xy 128.27 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f951a9e9-4a60-5076-ba4f-1fd42bcc0577")
+	)
+	(wire
+		(pts
+			(xy 60.96 77.47) (xy 59.69 77.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fa8240cd-e8fb-5e6a-b9f1-09b9846a216c")
+	)
+	(wire
+		(pts
+			(xy 59.69 50.8) (xy 60.96 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fc0b6569-42fa-4804-96d7-d739efb1ee37")
+	)
+	(wire
+		(pts
+			(xy 60.96 85.09) (xy 59.69 85.09)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fccdf7bc-9df9-5db7-8d14-6c04a8dde840")
+	)
+	(wire
+		(pts
+			(xy 76.2 146.05) (xy 76.2 147.32)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ff2ebf74-6a2a-5a29-b149-648ff5cb9bc2")
+	)
+	(label "GPIO48"
+		(at 128.27 123.19 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "18f17898-4c59-5d32-857b-6ba71271c8c9")
+	)
+	(label "GPIO16"
+		(at 128.27 110.49 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "1c4ae350-1cc3-5277-aa19-62e32332946f")
+	)
+	(label "GPIO47"
+		(at 109.22 66.04 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "25d7e649-6689-5d6a-943c-3d9616ad9101")
+	)
+	(label "BOOT_N"
+		(at 128.27 130.81 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "2645ebac-8604-5460-8c9d-4aa58b1efba4")
+	)
+	(label "GPIO42"
+		(at 128.27 118.11 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "289ebcf5-46c7-50c2-a54b-cf916a4e3916")
+	)
+	(label "GPIO21"
+		(at 156.21 110.49 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "2e6922c8-a316-51a1-8e81-142a0f71e411")
+	)
+	(label "GPIO13"
+		(at 128.27 107.95 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "2ecb4d36-0734-5089-8a7e-b6ffd8fa0aca")
+	)
+	(label "GPIO14"
+		(at 109.22 100.33 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "4fcd0ebd-a742-55c8-8af4-d56a3c5082d2")
+	)
+	(label "STATUS_LED"
+		(at 161.29 77.47 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "5d70fb82-6712-5874-937f-cb2d519d22a1")
+	)
+	(label "GPIO48"
+		(at 109.22 104.14 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "61411ddd-95ec-53a2-8437-68eec52fa071")
+	)
+	(label "GPIO46_STRAP"
+		(at 52.07 73.66 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "6fc2e8a6-8937-5c29-958d-09b8612fdca2")
+	)
+	(label "GPIO47"
+		(at 156.21 120.65 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "727b122e-e28f-573a-a274-214953aabd40")
+	)
+	(label "GPIO46_STRAP"
+		(at 133.35 82.55 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "7a8f9fbb-8c9b-51c1-ad7d-992f247bbc0a")
+	)
+	(label "GPIO39"
+		(at 109.22 81.28 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "7fcdfc65-52ec-5041-92ba-3e9892e940e2")
+	)
+	(label "GPIO46_STRAP"
+		(at 154.94 27.94 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+		)
+		(uuid "877bac68-ba84-5289-9314-2a8f377b57e5")
+	)
+	(label "GPIO43"
+		(at 156.21 118.11 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "8843e388-1c8d-50fc-b1ec-84de38bb8805")
+	)
+	(label "GPIO44"
+		(at 128.27 120.65 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "8d938ac7-403e-5c1e-8fe8-67dd8e31b54d")
+	)
+	(label "GPIO14"
+		(at 156.21 107.95 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "91c33a57-23b3-55cf-8281-297e9d847c59")
+	)
+	(label "GPIO43"
+		(at 49.53 123.19 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "93d25a65-6ffb-57b0-aeeb-f8fe8c187266")
+	)
+	(label "GPIO44"
+		(at 49.53 119.38 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "96d36393-fb73-5c61-9a88-2b5daa80c936")
+	)
+	(label "POWER_LED_A"
+		(at 83.82 147.32 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "97742b97-1d5a-45d0-a22c-8663ef5cce63")
+	)
+	(label "GPIO42"
+		(at 52.07 96.52 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "a016d44b-cdc6-579e-8ee9-20cd0e364dee")
+	)
+	(label "GPIO45_STRAP"
+		(at 52.07 69.85 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "a167a5b1-0edd-5424-a5f3-ff042b478bc3")
+	)
+	(label "MCU_EN"
+		(at 52.07 58.42 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "a253f767-1f4f-5aaa-a30b-82fd421d01f7")
+	)
+	(label "GPIO16"
+		(at 110.49 46.99 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "a4c7a35b-3305-5115-b849-0386eba4705c")
+	)
+	(label "GPIO13"
+		(at 109.22 96.52 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "aa88a9f2-12f1-5bab-984f-f8fdd27199da")
+	)
+	(label "LED_A"
+		(at 76.2 147.32 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "aae8186a-496f-5f33-b2c8-acb5f4a9f561")
+	)
+	(label "GPIO3_STRAP"
+		(at 144.78 27.94 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+		)
+		(uuid "ace0d03d-891f-5474-889d-5e14d0abf7e0")
+	)
+	(label "GPIO41"
+		(at 109.22 88.9 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "ae2adb07-ca92-57f5-9c8a-def76228973d")
+	)
+	(label "GPIO45_STRAP"
+		(at 161.29 80.01 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "ae54cd59-871e-5885-af7b-ab80c1fb58c2")
+	)
+	(label "MCU_EN"
+		(at 41.91 148.59 180)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify right)
+		)
+		(uuid "b2af2a98-f27f-5e7f-b7a3-d0b984ee1a3b")
+	)
+	(label "GPIO2"
+		(at 52.07 81.28 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "b2ff8a36-9b6c-5443-87e2-fbcf3f9ee8b0")
+	)
+	(label "STATUS_LED"
+		(at 109.22 62.23 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "b8baf62d-dcde-5e69-9aa5-c8d21d70b3b1")
+	)
+	(label "BOOT_N"
+		(at 62.23 148.59 180)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify right)
+		)
+		(uuid "b8d930f5-fc1a-5e8c-bfd2-d0dec9f79864")
+	)
+	(label "GPIO2"
+		(at 128.27 105.41 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "ba9e6f55-b0a5-5022-a580-bf83027182dd")
+	)
+	(label "GPIO41"
+		(at 156.21 115.57 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "bbf41a32-41d6-59c8-ab01-65e9e9fc5d90")
+	)
+	(label "GPIO40"
+		(at 109.22 85.09 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "c522c7c5-fbbf-5dbb-9941-6910c9daa580")
+	)
+	(label "GPIO45_STRAP"
+		(at 134.62 27.94 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+		)
+		(uuid "c5924d7e-f461-5caf-a107-fcc1a33ec1aa")
+	)
+	(label "GPIO3_STRAP"
+		(at 52.07 66.04 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "c77dd469-3b8a-55cc-932c-52047a4cbce4")
+	)
+	(label "GPIO38"
+		(at 109.22 77.47 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "cb6713b2-52a4-5252-b43f-3d14eb2fa679")
+	)
+	(label "BOOT_N"
+		(at 52.07 62.23 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "d2bdfeb7-d9fc-5367-8f79-c86f0a6dd1f0")
+	)
+	(label "GPIO40"
+		(at 128.27 115.57 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "df2fd434-276e-58ab-bb3b-9d8c878a8422")
+	)
+	(label "MCU_EN"
+		(at 156.21 130.81 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "e301d9e0-cce9-51de-a1ef-7ad08e4d0c50")
+	)
+	(label "MCU_EN"
+		(at 133.35 85.09 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "e5b24dbe-eda1-554c-b0fe-2b3cafa0d807")
+	)
+	(label "BOOT_N"
+		(at 161.29 82.55 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "eb7ea600-89b5-51a9-a511-870d98cd8e13")
+	)
+	(label "GPIO39"
+		(at 156.21 113.03 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "f29d8395-58e2-5ce1-97b2-0fad970aedb3")
+	)
+	(label "GPIO3_STRAP"
+		(at 133.35 80.01 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "f7b88e79-d6ed-5a00-a974-7679c30f0ce5")
+	)
+	(label "GPIO38"
+		(at 128.27 113.03 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "facd0201-7969-51c2-af69-56a112b69f0c")
+	)
+	(label "STATUS_LED"
+		(at 76.2 133.35 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+		)
+		(uuid "fbc48b8e-93b2-5335-93d7-e74b9473b00e")
+	)
+	(label "GPIO21"
+		(at 109.22 58.42 0)
+		(effects
+			(font
+				(size 0.83 0.83)
+			)
+			(justify left)
+		)
+		(uuid "ffa78e96-68df-5376-bbda-94af9ce32593")
+	)
+	(hierarchical_label "PUMP_PWM"
+		(shape output)
+		(at 143.51 72.39 180)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify right)
+		)
+		(uuid "0ad31b96-b011-43c2-bdfc-95b299948207")
+	)
+	(hierarchical_label "+3V3"
+		(shape input)
+		(at 125.73 132.08 90)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify left)
+		)
+		(uuid "17b30ec9-39f1-4d2f-bdf2-faa2f7e6bf01")
+	)
+	(hierarchical_label "USB_D_N"
+		(shape bidirectional)
+		(at 59.69 111.76 180)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify right)
+		)
+		(uuid "1d285fe6-892c-55f6-85a6-e326ef81f1b8")
+	)
+	(hierarchical_label "I2C_SCL"
+		(shape bidirectional)
+		(at 153.67 125.73 0)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify left)
+		)
+		(uuid "225f0c9c-9eb4-415f-a6da-070e55fbba23")
+	)
+	(hierarchical_label "+3V3"
+		(shape input)
+		(at 22.86 43.18 180)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify right)
+		)
+		(uuid "364a5fc9-8ca2-4ed9-b067-c16b0c3e8cf8")
+	)
+	(hierarchical_label "LTE_UART_RX"
+		(shape input)
+		(at 153.67 128.27 0)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify left)
+		)
+		(uuid "3b1c503e-7c8e-4dcf-b821-a3e164bc16b5")
+	)
+	(hierarchical_label "I2C_SDA"
+		(shape bidirectional)
+		(at 59.69 104.14 180)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify right)
+		)
+		(uuid "3cbcee1e-b5fb-4a9c-b2f7-02c84d60eb24")
+	)
+	(hierarchical_label "FLOAT_MID_SENSE"
+		(shape input)
+		(at 59.69 88.9 180)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify right)
+		)
+		(uuid "41a224c0-5dad-4222-9f9b-d6246a5d2c19")
+	)
+	(hierarchical_label "LTE_UART_TX"
+		(shape output)
+		(at 138.43 128.27 180)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify right)
+		)
+		(uuid "4987bfbe-c5d7-4289-b736-70ef8b949d75")
+	)
+	(hierarchical_label "FLOAT_LOW_SENSE"
+		(shape input)
+		(at 59.69 85.09 180)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify right)
+		)
+		(uuid "57621855-9158-4fcd-9653-ef46df9ab295")
+	)
+	(hierarchical_label "FLOAT_LOW_SENSE"
+		(shape input)
+		(at 143.51 67.31 180)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify right)
+		)
+		(uuid "597bd782-80fc-47a8-91b2-cfd9416dcc13")
+	)
+	(hierarchical_label "PUMP_I_FILT"
+		(shape input)
+		(at 158.75 69.85 0)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify left)
+		)
+		(uuid "5fbcfa55-752c-4513-bc34-99f934415a95")
+	)
+	(hierarchical_label "ALARM_EN"
+		(shape output)
+		(at 158.75 72.39 0)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify left)
+		)
+		(uuid "6129408d-a4b6-4724-ab68-341a2ca3a9c2")
+	)
+	(hierarchical_label "LTE_PWR_EN"
+		(shape output)
+		(at 143.51 74.93 180)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify right)
+		)
+		(uuid "6db3694f-52f6-4c07-a962-a601e6473d28")
+	)
+	(hierarchical_label "PUMP_I_FILT"
+		(shape input)
+		(at 59.69 77.47 180)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify right)
+		)
+		(uuid "77194861-d348-48c7-b605-7721d7e89b9d")
+	)
+	(hierarchical_label "USB_VBUS_SENSE"
+		(shape input)
+		(at 143.51 77.47 180)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify right)
+		)
+		(uuid "7d7e9d7e-c778-4317-8889-345733303dd1")
+	)
+	(hierarchical_label "I2C_SCL"
+		(shape bidirectional)
+		(at 59.69 107.95 180)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify right)
+		)
+		(uuid "7dcb18ba-c76a-4d1d-9ad0-28d490162d92")
+	)
+	(hierarchical_label "+3V3"
+		(shape input)
+		(at 162.56 63.5 90)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify left)
+		)
+		(uuid "7f8d3f1d-fcef-4805-b126-9c8284f03c39")
+	)
+	(hierarchical_label "USB_D_P"
+		(shape bidirectional)
+		(at 59.69 115.57 180)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify right)
+		)
+		(uuid "8c93fb76-fe01-436d-a62d-ed0622aad03e")
+	)
+	(hierarchical_label "USB_VBUS_SENSE"
+		(shape input)
+		(at 59.69 100.33 180)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify right)
+		)
+		(uuid "93964b9d-de25-541a-8fc2-bfce589baa2b")
+	)
+	(hierarchical_label "ALARM_EN"
+		(shape output)
+		(at 107.95 54.61 0)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify left)
+		)
+		(uuid "9e237244-a1c9-4b9c-a3d8-5145c74da37e")
+	)
+	(hierarchical_label "I2C_SDA"
+		(shape bidirectional)
+		(at 138.43 125.73 180)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify right)
+		)
+		(uuid "a4f12e7e-edfe-4b76-817b-da38df6de9db")
+	)
+	(hierarchical_label "FLOAT_MID_SENSE"
+		(shape input)
+		(at 158.75 67.31 0)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify left)
+		)
+		(uuid "a7dea021-47ae-4471-bb0a-d2174062b539")
+	)
+	(hierarchical_label "LTE_UART_RX"
+		(shape input)
+		(at 107.95 73.66 0)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify left)
+		)
+		(uuid "b17eb786-9763-4423-bbf2-896906bdb953")
+	)
+	(hierarchical_label "LTE_UART_TX"
+		(shape output)
+		(at 107.95 69.85 0)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify left)
+		)
+		(uuid "b7488792-ec33-4ff1-867b-702cc63babdc")
+	)
+	(hierarchical_label "FLOAT_HIGH_SENSE"
+		(shape input)
+		(at 143.51 69.85 180)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify right)
+		)
+		(uuid "c381256a-a729-4e9f-98f6-741c9fe88a83")
+	)
+	(hierarchical_label "FLOAT_HIGH_SENSE"
+		(shape input)
+		(at 59.69 92.71 180)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify right)
+		)
+		(uuid "cf4afa1e-8e94-49a5-bb51-e05b4be573eb")
+	)
+	(hierarchical_label "PUMP_PWM"
+		(shape output)
+		(at 107.95 50.8 0)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify left)
+		)
+		(uuid "da822521-cf73-494e-bb41-720ce10e10d7")
+	)
+	(hierarchical_label "LTE_PWR_EN"
+		(shape output)
+		(at 107.95 92.71 0)
+		(effects
+			(font
+				(size 0.94 0.94)
+			)
+			(justify left)
+		)
+		(uuid "e4dce50e-361f-4764-ad52-c4796ccccb0f")
+	)
+	(symbol
+		(lib_id "Pharma:GND")
+		(at 158.75 134.62 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "0a2ab90f-9259-5557-ac48-05b62dbaf1dc")
+		(property "Reference" "#PWR0033"
+			(at 158.75 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 158.75 138.67 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 158.75 134.62 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 158.75 134.62 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 158.75 134.62 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d78b84e1-afe5-5141-bf59-cf4100ef4cab")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "#PWR0033")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:R")
+		(at 83.82 142.24 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "1bc1fd8f-33fd-4fc7-9cad-81115d2349fa")
+		(property "Reference" "R212"
+			(at 83.82 144.272 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "1k"
+			(at 82.042 143.256 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Pharma:R_0603_1608Metric"
+			(at 88.9 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 88.9 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 83.82 142.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 88.9 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Assembly" "FIT"
+			(at 88.9 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Note" "Cooling actuator simulation; 1k."
+			(at 88.9 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c66ec1b0-1a1b-4773-9952-957d7090c163")
+		)
+		(pin "2"
+			(uuid "7be3bb7e-fc8e-4a4c-bd17-c588efa9e1f1")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "R212")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:GND")
+		(at 166.37 124.46 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "201a8d07-81c6-500e-aa9e-e69bbe78c823")
+		(property "Reference" "#PWR0035"
+			(at 166.37 124.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 166.37 128.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 166.37 124.46 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 166.37 124.46 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 166.37 124.46 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "49eadea8-4ff0-5d8f-8d04-312225ebfa5a")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "#PWR0035")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:R")
+		(at 144.78 38.1 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp yes)
+		(uuid "2251c4cf-7ec3-5913-b426-78717cb9d932")
+		(property "Reference" "R204"
+			(at 144.78 40.132 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10k DNP"
+			(at 143.002 41.402 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Pharma:R_0603_1608Metric"
+			(at 149.86 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 149.86 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 144.78 38.1 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 149.86 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Assembly" "DNP"
+			(at 149.86 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Note" "Optional strap only. Do not populate without a deliberate JTAG configuration."
+			(at 149.86 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4c78f86b-e61b-5fd4-a5f1-15760dab91da")
+		)
+		(pin "2"
+			(uuid "66ddb7ad-d734-593f-8e1d-952d1e2d1189")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "R204")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:+3V3")
+		(at 54.61 137.16 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "2978a3c7-fa17-4bd3-b6a7-43774b46aaa0")
+		(property "Reference" "#PWR020"
+			(at 54.61 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 54.61 133.858 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.94 0.94)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 54.61 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 54.61 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 54.61 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b0a825ed-2c9f-4e4a-9b6b-d49d02cf2326")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "#PWR020")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:GND")
+		(at 144.78 46.99 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "3b33909f-1723-5f86-b2c8-f6cf06346223")
+		(property "Reference" "#PWR0037"
+			(at 144.78 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 144.78 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 144.78 46.99 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 144.78 46.99 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 144.78 46.99 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "bf06392a-f67f-5968-b2c1-ecb6d78b27d7")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "#PWR0037")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:C")
+		(at 22.86 48.26 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "44311419-2daf-52a8-be2e-9e8467297ceb")
+		(property "Reference" "C202"
+			(at 25.654 47.244 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10uF / 25V X5R"
+			(at 25.654 49.022 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Pharma:C_0805_2012Metric"
+			(at 27.94 39.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 27.94 39.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 22.86 48.26 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 27.94 39.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Assembly" "FIT"
+			(at 27.94 39.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Note" "Module local bulk. Confirm effective capacitance at 3.3 V and scope ESP32 RF bursts."
+			(at 27.94 39.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3f91617d-7ab9-575a-a6f6-61f2002f0adf")
+		)
+		(pin "2"
+			(uuid "010ccb13-f72e-5b89-a4a1-46478614d9e8")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "C202")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:C")
+		(at 41.91 48.26 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4af785c5-04f1-419b-8e50-7ad32a2797e0")
+		(property "Reference" "C203"
+			(at 44.45 47.498 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100nF / 16V"
+			(at 44.45 49.276 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Pharma:C_0402_1005Metric"
+			(at 46.99 39.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 46.99 39.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 41.91 48.26 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 46.99 39.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Assembly" "FIT"
+			(at 46.99 39.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Note" ""
+			(at 46.99 39.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8c4b793b-663d-404c-8dd8-97577aefe4fe")
+		)
+		(pin "2"
+			(uuid "d095a296-2fb6-47dd-b8cd-e5a6fd2e961a")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "C203")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:GND")
+		(at 163.83 106.68 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "512b21ae-914e-5227-9e0b-4448b8ae9088")
+		(property "Reference" "#PWR0040"
+			(at 163.83 106.68 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 163.83 110.73 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 163.83 106.68 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 163.83 106.68 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 163.83 106.68 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "087f73e1-fa3f-5e0c-95f1-d374b4aa15e9")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "#PWR0040")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:GND")
+		(at 22.86 53.34 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "624ca847-d6fc-59bb-a3ab-8ebc498d7a37")
+		(property "Reference" "#PWR0041"
+			(at 22.86 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 22.86 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 22.86 53.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 22.86 53.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 22.86 53.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6faf83bb-d482-50cf-b2ca-051bad21bf43")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "#PWR0041")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:C")
+		(at 27.94 154.94 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6431f44a-2506-4ff4-b2f3-bca7d3a563f6")
+		(property "Reference" "C201"
+			(at 25.146 153.924 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "1uF / 16V"
+			(at 25.146 155.702 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Pharma:C_0805_2012Metric"
+			(at 33.02 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 33.02 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 27.94 154.94 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 33.02 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Assembly" "FIT"
+			(at 33.02 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Note" ""
+			(at 33.02 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "37d350e9-6df6-4a20-87df-bd7dd21ac94c")
+		)
+		(pin "2"
+			(uuid "fa3e5810-00ed-446a-9214-78da078b790a")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "C201")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:LED")
+		(at 76.2 151.13 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "64398c7f-7c20-5bcf-a5be-c96b50ae5bbc")
+		(property "Reference" "D201"
+			(at 74.676 150.368 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "GREEN"
+			(at 74.676 152.146 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Pharma:LED_0805_2012Metric"
+			(at 71.12 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 71.12 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 76.2 151.13 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 71.12 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Assembly" "FIT"
+			(at 71.12 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Note" "Green 0805 status LED. Pad 1 cathode, pad 2 anode."
+			(at 71.12 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e1ae4e05-7641-53a8-93ec-02a0fe49661b")
+		)
+		(pin "2"
+			(uuid "0dd700f5-931b-5ed3-b197-5835a4a2e85b")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "D201")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:Conn_02x10_Odd_Even")
+		(at 149.86 74.93 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6b42ae7b-163f-5f46-a085-a6fcfd635939")
+		(property "Reference" "J801"
+			(at 144.526 58.928 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "SERVICE / TEST 3.3V"
+			(at 144.526 60.96 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Pharma:PinHeader_2x10_P2.54mm_Vertical"
+			(at 154.94 59.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 154.94 59.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 149.86 74.93 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 154.94 59.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Assembly" "FIT"
+			(at 154.94 59.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Note" "Shared service signals and straps. Pin 10 unused in discrete LTE option."
+			(at 154.94 59.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f9b6044f-4413-5af9-89ce-e57c01a299c7")
+		)
+		(pin "10"
+			(uuid "d85bd7c2-be68-5b8a-a808-79dc8f14f8f8")
+		)
+		(pin "11"
+			(uuid "e7583ddb-53a4-5630-9f27-9ecdcd54ec98")
+		)
+		(pin "12"
+			(uuid "cb90b45b-32bd-5b33-8a3a-0f508c613f66")
+		)
+		(pin "13"
+			(uuid "4029238e-47b3-51e2-8538-7cae9d41372c")
+		)
+		(pin "14"
+			(uuid "b49cd2fe-6a61-5d4e-a27d-945854d0677b")
+		)
+		(pin "15"
+			(uuid "64a195d7-10fc-5320-9b28-855aa8801000")
+		)
+		(pin "16"
+			(uuid "22857ddd-6239-5e32-a2a4-dc2f62473fdb")
+		)
+		(pin "17"
+			(uuid "bc5c3a6e-af09-5f61-8ed8-377f66223090")
+		)
+		(pin "18"
+			(uuid "9a73cffc-1b84-5177-bc66-2296b4249fee")
+		)
+		(pin "19"
+			(uuid "63aa0c79-44f0-5e71-bc6f-68111a2659a2")
+		)
+		(pin "2"
+			(uuid "1ffccfbd-b615-5e11-ac9c-3b1ef72df33b")
+		)
+		(pin "20"
+			(uuid "05d3875e-cf86-5683-b744-903733ae98b5")
+		)
+		(pin "3"
+			(uuid "108732ac-8bc8-587b-ba28-115b82cc1ef5")
+		)
+		(pin "4"
+			(uuid "7400e9dc-3c51-5ba1-9129-e9613e20e945")
+		)
+		(pin "5"
+			(uuid "3e73b52b-a38d-550f-9976-84f55bbf4745")
+		)
+		(pin "6"
+			(uuid "85c46efd-68be-5932-8b72-3d33c4ad3e52")
+		)
+		(pin "7"
+			(uuid "297225ac-72a5-56ea-a90c-e249ec0ddda7")
+		)
+		(pin "8"
+			(uuid "0f13f082-19ef-5836-ad28-26a8e2df4f1c")
+		)
+		(pin "9"
+			(uuid "b616aa3c-0825-57d3-a976-e6e58b470f9e")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "J801")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:R")
+		(at 76.2 142.24 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6f759fc2-ff9f-549e-924e-955392f6a4fb")
+		(property "Reference" "R211"
+			(at 76.2 144.272 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "1k"
+			(at 74.422 143.256 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Pharma:R_0603_1608Metric"
+			(at 81.28 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 81.28 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 76.2 142.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 81.28 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Assembly" "FIT"
+			(at 81.28 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Note" ""
+			(at 81.28 133.35 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7b796443-46b1-5735-af88-93cc6c2fd38b")
+		)
+		(pin "2"
+			(uuid "ffb93d9e-37da-5473-bf7a-f5b5f85dd1a1")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "R211")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:GND")
+		(at 54.61 161.29 0)
+		(mirror y)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6f980576-c422-550f-95c8-66a86e0feec3")
+		(property "Reference" "#PWR0043"
+			(at 54.61 161.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 54.61 165.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 54.61 161.29 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 54.61 161.29 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 54.61 161.29 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b5fd7833-8d80-55ab-a6cd-a326f6614a97")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "#PWR0043")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:SW_Push")
+		(at 35.56 154.94 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "70e46556-323a-5f41-a65a-922cbff246fe")
+		(property "Reference" "SW201"
+			(at 36.576 153.416 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "RESET"
+			(at 36.576 155.956 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Pharma:SW_PUSH_6mm"
+			(at 30.48 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 30.48 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 35.56 154.94 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 30.48 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Assembly" "FIT"
+			(at 30.48 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Note" ""
+			(at 30.48 149.86 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "62899217-9e4d-510a-90cb-68004ec2c0dd")
+		)
+		(pin "2"
+			(uuid "548d2557-c7d9-590e-a590-bd40aba799a3")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "SW201")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:+3V3")
+		(at 83.82 137.16 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "73146318-6088-4a24-88f7-ffbc674997be")
+		(property "Reference" "#PWR024"
+			(at 83.82 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 83.82 133.858 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.94 0.94)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 83.82 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 83.82 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 83.82 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "24c9c773-394d-450c-abe8-5f566ca0b276")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "#PWR024")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:Conn_02x12_Odd_Even")
+		(at 144.78 118.11 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "762d0b17-7b90-5cee-b35d-f8e420ef5911")
+		(property "Reference" "J802"
+			(at 144.272 103.124 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "GPIO EXPANSION 3.3V"
+			(at 138.43 136.144 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Pharma:PinHeader_2x12_P2.54mm_Vertical"
+			(at 149.86 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 149.86 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 144.78 118.11 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 149.86 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Assembly" "FIT"
+			(at 149.86 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Note" "3.3 V GPIO. LTE and I2C pins shared. Do not feed external power here."
+			(at 149.86 100.33 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "31e90452-3d1c-53c4-9558-34d42213bd90")
+		)
+		(pin "10"
+			(uuid "bdae6976-299c-51f2-a708-ccd9bc77feab")
+		)
+		(pin "11"
+			(uuid "3e984a68-6a23-5a4c-830c-4f769420fdbe")
+		)
+		(pin "12"
+			(uuid "20d94f3a-ff1c-563a-b5c1-b85f75a5b96b")
+		)
+		(pin "13"
+			(uuid "2d7a29a0-cba9-5b9a-8270-3306c11fbf5d")
+		)
+		(pin "14"
+			(uuid "d0bb8952-1014-5607-a4e3-07efd2263db5")
+		)
+		(pin "15"
+			(uuid "217f5b57-4037-5b8f-8dd9-10678da8d757")
+		)
+		(pin "16"
+			(uuid "6d937112-0b8a-5d27-9e71-6bdf58a2908b")
+		)
+		(pin "17"
+			(uuid "26f975e4-0d0f-5d46-9fe1-cc55eec7ee8b")
+		)
+		(pin "18"
+			(uuid "f382487b-a44d-5215-8aab-a6e791a7eb85")
+		)
+		(pin "19"
+			(uuid "88c48835-4627-55d5-ba0f-5c616854eac1")
+		)
+		(pin "2"
+			(uuid "00668660-f650-5942-8a5d-06df507f6618")
+		)
+		(pin "20"
+			(uuid "3936a89e-53ec-534f-97dd-77de9c0f3119")
+		)
+		(pin "21"
+			(uuid "edcee401-fd13-5bb1-81d2-c573fa01df15")
+		)
+		(pin "22"
+			(uuid "694f5a87-1f62-538c-9c20-69b2d39f6920")
+		)
+		(pin "23"
+			(uuid "d2316d51-76f0-58b2-b993-c82a535d83fa")
+		)
+		(pin "24"
+			(uuid "c3d70484-2206-5bb2-ae41-67532dc27047")
+		)
+		(pin "3"
+			(uuid "e53103f6-d5ea-5f23-9742-2acfe7adac6f")
+		)
+		(pin "4"
+			(uuid "25f02312-e9d8-5f83-bc13-d86c398bdb43")
+		)
+		(pin "5"
+			(uuid "7d75b7be-62e8-519e-9a6a-abfd75a35801")
+		)
+		(pin "6"
+			(uuid "984e24fd-cee1-569a-bbc3-25e08d3bc33b")
+		)
+		(pin "7"
+			(uuid "ed53e0b3-ae71-563b-82f8-2024287c6b23")
+		)
+		(pin "8"
+			(uuid "3b273757-7479-50ae-a310-9a9e274909e2")
+		)
+		(pin "9"
+			(uuid "a8e635cb-1f9b-5449-b2aa-9644f04f2143")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "J802")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:GND")
+		(at 124.46 66.04 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "7852515a-b4a1-564d-8863-e175ab63cc35")
+		(property "Reference" "#PWR0045"
+			(at 124.46 66.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 124.46 70.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 124.46 66.04 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 124.46 66.04 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 124.46 66.04 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "39ea49e3-8be7-5019-9e1c-a6b4569d7a7f")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "#PWR0045")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:R")
+		(at 54.61 143.51 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "7c9f2860-5d02-55b7-9d49-909e1dabc73b")
+		(property "Reference" "R202"
+			(at 54.61 145.288 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 52.832 144.78 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Pharma:R_0603_1608Metric"
+			(at 59.69 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 59.69 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 54.61 143.51 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 59.69 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Assembly" "FIT"
+			(at 59.69 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Note" ""
+			(at 59.69 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "a589705b-c241-57fd-b8cb-8269e502cbf0")
+		)
+		(pin "2"
+			(uuid "e78a700f-6f40-5676-8e55-c1c1ff57e79b")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "R202")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:+3V3")
+		(at 22.86 41.91 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "7d060b4e-376b-488b-b969-7f822237ba5a")
+		(property "Reference" "#PWR08"
+			(at 22.86 45.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 22.86 38.608 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.94 0.94)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 22.86 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 22.86 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 22.86 41.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "392b9348-126f-46d1-a5c1-2385775dcb26")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "#PWR08")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:GND")
+		(at 76.2 156.21 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8dd85de8-ec99-57bc-bfea-becff1eed15b")
+		(property "Reference" "#PWR0046"
+			(at 76.2 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 76.2 160.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 76.2 156.21 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 76.2 156.21 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 76.2 156.21 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "24598108-923a-51c2-a736-a77f07a4844e")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "#PWR0046")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:GND")
+		(at 161.29 85.09 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "94c1fc9d-87a5-54b8-a5ce-2007e0d995ba")
+		(property "Reference" "#PWR0047"
+			(at 161.29 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 165.34 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 161.29 85.09 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 161.29 85.09 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 161.29 85.09 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "69866907-218e-5b43-b05b-f928a93656ed")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "#PWR0047")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:GND")
+		(at 83.82 156.21 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "988af761-1565-4fa7-aba6-0092c0ddc8ef")
+		(property "Reference" "#PWR048"
+			(at 83.82 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 83.82 160.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 83.82 156.21 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 83.82 156.21 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 83.82 156.21 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "298f2ab7-9c2c-4bcc-84b6-9f07ab11e9a2")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "#PWR048")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:ESP32-S3-WROOM-1U-N16R8")
+		(at 83.82 81.28 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9cba9a6e-b9e5-57b0-a35e-660783b735e5")
+		(property "Reference" "U201"
+			(at 66.04 34.544 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "ESP32-S3-WROOM-1U-N16R8"
+			(at 79.756 34.544 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Pharma:ESP32-S3-WROOM-1U"
+			(at 88.9 38.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" "https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf"
+			(at 88.9 38.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 83.82 81.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "ESP32-S3-WROOM-1U-N16R8"
+			(at 88.9 38.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Assembly" "FIT"
+			(at 88.9 38.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Note" "16 MB Quad SPI flash, 8 MB Octal SPI PSRAM, external 2.4 GHz antenna via U.FL / MHF I. IO35-37 remain reserved."
+			(at 88.9 38.1 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0a115697-7683-5343-b765-7388fc01f620")
+		)
+		(pin "10"
+			(uuid "88a80add-f8ff-56ca-b746-fc69c433d337")
+		)
+		(pin "11"
+			(uuid "d4b7d041-f337-5c5c-9fc8-ca0073dd7046")
+		)
+		(pin "12"
+			(uuid "a7b2aa15-451f-5e9a-90d7-3dda8e9ccbcb")
+		)
+		(pin "13"
+			(uuid "46ce1110-4ab6-5a52-9085-ddd9c1ec942b")
+		)
+		(pin "14"
+			(uuid "b4fadcad-97cb-5739-81fe-77760ed47470")
+		)
+		(pin "15"
+			(uuid "724f15bd-b0b6-58d1-9717-0d08e6226202")
+		)
+		(pin "16"
+			(uuid "9ee9d9a4-350b-5434-af1d-c09218dcab60")
+		)
+		(pin "17"
+			(uuid "ac28c625-3b04-57b9-a01c-40a4ac5c3cad")
+		)
+		(pin "18"
+			(uuid "1906af2d-5eca-55fc-b06d-58569c04bae9")
+		)
+		(pin "19"
+			(uuid "e02dd377-1972-552b-8a1c-120345728516")
+		)
+		(pin "2"
+			(uuid "8259aea0-faff-53d3-a77e-f2831c8cad6b")
+		)
+		(pin "20"
+			(uuid "9bc3d823-ee34-5797-b436-e2816a6b9c56")
+		)
+		(pin "21"
+			(uuid "ddc04bfe-a48b-5c75-b0ee-6d5506c820e6")
+		)
+		(pin "22"
+			(uuid "85dddcee-a006-5d9d-b52f-ade8d67f1161")
+		)
+		(pin "23"
+			(uuid "d96a8de6-324f-5041-a735-9aeb926846c8")
+		)
+		(pin "24"
+			(uuid "f877c2b1-1ba0-5c0b-aa8a-0fe74e83423e")
+		)
+		(pin "25"
+			(uuid "2161f9d1-f919-57f0-b491-90d7040e0da1")
+		)
+		(pin "26"
+			(uuid "8fe10f09-dbf7-5ba1-bb6f-9fd8f0dceca6")
+		)
+		(pin "27"
+			(uuid "33fc7dc2-1671-538d-a1a6-baaefff8629c")
+		)
+		(pin "28"
+			(uuid "2d1ba94a-f14c-5499-9de9-322581b83b58")
+		)
+		(pin "29"
+			(uuid "6e6410e3-f874-5f97-a72f-f844436906db")
+		)
+		(pin "3"
+			(uuid "b08aca6f-3d50-58f1-a41b-ceb02e37a556")
+		)
+		(pin "30"
+			(uuid "49ae86c8-66dd-5a78-beb2-3a678d117d38")
+		)
+		(pin "31"
+			(uuid "0747da72-1716-5d97-b52e-5675ab39c4ac")
+		)
+		(pin "32"
+			(uuid "936b34ba-00b9-52db-8653-4b7bac4dccbc")
+		)
+		(pin "33"
+			(uuid "9e5ca485-97eb-5e4c-bbd7-f17c63052bce")
+		)
+		(pin "34"
+			(uuid "10846711-9f6b-5813-8e0f-66b692492d49")
+		)
+		(pin "35"
+			(uuid "6844136b-5c47-5ea6-8ae4-1976f8315bf2")
+		)
+		(pin "36"
+			(uuid "eec4c7c7-cd2b-546a-b106-6ce9588690f2")
+		)
+		(pin "37"
+			(uuid "47772794-11b8-527e-b3c6-4d528e9fd981")
+		)
+		(pin "38"
+			(uuid "c6b31e1e-1ae3-50e8-b8f7-e523156cba56")
+		)
+		(pin "39"
+			(uuid "59301aa1-cbf1-5803-a9b2-b698dfaa92e5")
+		)
+		(pin "4"
+			(uuid "cc4bfc77-992c-59d7-8f7d-a773466f7ac8")
+		)
+		(pin "40"
+			(uuid "ce2f0365-21f1-57ac-8d02-398f5ffd8bcb")
+		)
+		(pin "41"
+			(uuid "ebd84ceb-c96c-559b-b411-50447945c010")
+		)
+		(pin "5"
+			(uuid "87b09fcd-cd14-5680-8321-5a7f4f5769bb")
+		)
+		(pin "6"
+			(uuid "1e26c9ef-afe6-5498-8c6e-534bb8bfdbb3")
+		)
+		(pin "7"
+			(uuid "291f65e4-2bd5-5774-a7e5-78948659f7c8")
+		)
+		(pin "8"
+			(uuid "bb3ee72a-761e-5f0b-a5c7-22564e25687f")
+		)
+		(pin "9"
+			(uuid "e6ccbf8f-2fa5-5578-bb03-a2930c93d816")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "U201")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:GND")
+		(at 134.62 46.99 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "a8c09c90-6ce5-5764-8d8b-4d61b6ca9727")
+		(property "Reference" "#PWR0050"
+			(at 134.62 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 134.62 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 134.62 46.99 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 134.62 46.99 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 134.62 46.99 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9b2b2efc-30bf-58e0-95c3-7eff71d2b35e")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "#PWR0050")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:GND")
+		(at 46.99 55.88 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "b12019f3-619c-5b35-a451-110c77fd993c")
+		(property "Reference" "#PWR0051"
+			(at 46.99 55.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 46.99 59.93 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 46.99 55.88 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 46.99 55.88 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 46.99 55.88 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7ca60043-ec5d-50c0-89a9-9746f0345cac")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "#PWR0051")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:LED")
+		(at 83.82 151.13 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "b96ec16d-e39d-4d29-822d-a53c2a59a885")
+		(property "Reference" "D202"
+			(at 89.408 150.114 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "POWER LED / BLUE"
+			(at 94.234 151.892 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Pharma:LED_0805_2012Metric"
+			(at 78.74 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 78.74 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 83.82 151.13 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 78.74 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Assembly" "FIT"
+			(at 78.74 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Note" "Blue 0805 power LED. Pad 1 cathode, pad 2 anode. Verify brightness with R212 = 1 kOhm."
+			(at 78.74 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "848d936e-14f6-4a3b-8937-1475a95401a5")
+		)
+		(pin "2"
+			(uuid "a8f1ab15-b051-4313-990c-a94dd22cd2bf")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "D202")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:GND")
+		(at 41.91 53.34 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "b9803af6-801c-439b-b0e3-f92fbd7ca651")
+		(property "Reference" "#PWR042"
+			(at 41.91 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 41.91 57.15 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 41.91 53.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 41.91 53.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 41.91 53.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c7d8eeea-0916-4278-b9e8-703560e902cc")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "#PWR042")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:R")
+		(at 154.94 38.1 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "b9f9bc96-0af6-58a5-a648-213922f263c5")
+		(property "Reference" "R205"
+			(at 154.94 40.132 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 153.162 39.37 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Pharma:R_0603_1608Metric"
+			(at 160.02 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 160.02 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 154.94 38.1 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 160.02 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Assembly" "FIT"
+			(at 160.02 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Note" "GPIO46 LOW at reset for download mode. External header must not override reset strap."
+			(at 160.02 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3fdd15dd-a132-5908-8979-836daea7183b")
+		)
+		(pin "2"
+			(uuid "2081efc9-a6d2-57d2-833d-d8edad8399c4")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "R205")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:R")
+		(at 134.62 38.1 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "c1e7f69f-f617-55ab-8776-024175ccf8d2")
+		(property "Reference" "R203"
+			(at 134.62 40.132 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 132.842 39.37 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Pharma:R_0603_1608Metric"
+			(at 139.7 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 139.7 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 134.62 38.1 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 139.7 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Assembly" "FIT"
+			(at 139.7 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Note" "For external 3.3V flash, strap GPIO45 LOW during reset; do not pull high from header."
+			(at 139.7 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0d75946b-7da4-5cef-80a9-cb9c589a5e41")
+		)
+		(pin "2"
+			(uuid "4e4d9af0-fbae-5741-b408-00288ceb87b1")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "R203")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:SW_Push")
+		(at 54.61 154.94 90)
+		(mirror x)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "cc6a642b-a0f2-5e4b-8559-fc0f974b530f")
+		(property "Reference" "SW202"
+			(at 55.626 153.924 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "BOOT"
+			(at 55.626 155.702 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Pharma:SW_PUSH_6mm"
+			(at 49.53 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 49.53 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 54.61 154.94 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 49.53 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Assembly" "FIT"
+			(at 49.53 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Note" ""
+			(at 49.53 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d80e3edf-04f9-52ed-a96c-fd58fb34a4b3")
+		)
+		(pin "2"
+			(uuid "16308f51-6726-58ef-ade8-b7f497a047e2")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "SW202")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:GND")
+		(at 35.56 161.29 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "d1cbf062-3da2-5995-a3e0-fba5389fa157")
+		(property "Reference" "#PWR0053"
+			(at 35.56 161.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 35.56 165.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 35.56 161.29 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 35.56 161.29 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 35.56 161.29 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7790b6cb-092b-544c-8ce3-cb0981a16908")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "#PWR0053")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:+3V3")
+		(at 27.94 137.16 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "d7fdbabf-1ba6-4bcb-bae0-2005f6e8b028")
+		(property "Reference" "#PWR019"
+			(at 27.94 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 27.94 133.858 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.94 0.94)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 27.94 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 27.94 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 27.94 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0db9ef4c-172d-4cf5-a366-b1afb6823722")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "#PWR019")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:GND")
+		(at 27.94 161.29 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "da2b045f-8a25-490d-b2f7-25e279deece0")
+		(property "Reference" "#PWR056"
+			(at 27.94 161.29 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 27.94 165.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 27.94 161.29 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 27.94 161.29 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 27.94 161.29 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9a94f0ba-1ab8-432c-b24c-e59143db77b3")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "#PWR056")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:R")
+		(at 27.94 143.51 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e792008f-698d-4ce6-8c0d-ebf7fda62656")
+		(property "Reference" "R201"
+			(at 27.94 145.542 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 29.972 145.034 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Pharma:R_0603_1608Metric"
+			(at 33.02 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 33.02 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 27.94 143.51 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" ""
+			(at 33.02 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Assembly" "FIT"
+			(at 33.02 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(property "Note" ""
+			(at 33.02 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1 1)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ff4abc84-300d-4891-8241-af8744b19113")
+		)
+		(pin "2"
+			(uuid "b2eb6a8f-57bb-42c9-912f-c828af2a14e3")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "R201")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Pharma:GND")
+		(at 154.94 46.99 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f235ebda-f37e-50da-a928-89be66b1093a")
+		(property "Reference" "#PWR0055"
+			(at 154.94 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 154.94 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 0.85 0.85)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 154.94 46.99 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 154.94 46.99 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 154.94 46.99 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0385e10a-cc95-5f94-aa26-c90391f97b6c")
+		)
+		(instances
+			(project "pharma-storage-iot-lite"
+				(path "/d441e55a-c682-488d-a6cf-3d5a303fcd72/1544ddd9-ac48-52f2-bebb-384503e0ac47"
+					(reference "#PWR0055")
+					(unit 1)
+				)
+			)
+		)
+	)
+)

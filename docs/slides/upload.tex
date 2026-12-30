@@ -1,0 +1,92 @@
+\begin{tikzpicture}[
+    flow,
+    node distance=8mm,
+    >=Stealth,
+    mainstep/.style={
+        process,
+        text width=5.2cm
+    },
+    sidestep/.style={
+        process,
+        text width=3cm
+    },
+    checkstep/.style={
+        decision,
+        text width=3.2cm,
+        inner sep=2pt,
+        aspect=2.3,
+        align=center
+    },
+    wire/.style={
+        draw=blue!35!black,
+        line width=0.8pt
+    }
+]
+
+% Cac khoi xu ly chinh
+\node[mainstep] (a)
+{Chọn đường truyền\\
+Kiểm tra giờ và cấu hình máy chủ};
+
+\node[mainstep,below=of a] (b)
+{Chụp trạng thái hệ thống\\
+Làm tròn số khi sử dụng PPP\\
+Tạo kết nối nếu chưa có};
+
+\node[mainstep,below=of b] (c)
+{Gửi dữ liệu bằng POST\\
+Đọc toàn bộ phản hồi HTTP};
+
+\node[checkstep,below=of c] (d)
+{HTTP 200 và có\\
+trường lệnh?};
+
+\node[mainstep,below=of d] (f)
+{Xét lệnh được phép\\
+Giữ kết nối cho lượt gửi sau};
+
+\node[mainstep,below=18mm of f] (g)
+{Chờ đến kỳ gửi tiếp theo\\
+Theo dõi cảnh báo và đường truyền};
+
+% Nhanh xu ly loi
+\node[sidestep,right=20mm of d] (e)
+{Hủy kết nối lỗi\\
+Cập nhật bộ đếm lỗi};
+
+% Luong xu ly chinh
+\draw[edge] (a.south)--(b.north);
+\draw[edge] (b.south)--(c.north);
+\draw[edge] (c.south)--(d.north);
+
+\draw[edge] (d.south)--
+node[tag,midway,right=2pt]{Có}
+(f.north);
+
+% Nhanh giao dich that bai
+\draw[edge] (d.east)--
+node[tag,midway,above=3pt]{Không}
+(e.west);
+
+% Diem hoi tu
+\coordinate (merge) at
+($(f.south)!0.5!(g.north)$);
+
+\draw[wire] (f.south)--(merge);
+
+\draw[wire] (e.south)|-(merge);
+
+\fill[blue!35!black]
+(merge) circle (1.3pt);
+
+\draw[edge] (merge)--(g.north);
+
+% Duong lap nam ngoai toan bo cac khoi
+\coordinate (leftbus) at
+([xshift=-10mm]d.west);
+
+\draw[edge]
+(g.west)--(g.west -| leftbus)
+--(a.west -| leftbus)--(a.west);
+
+\end{tikzpicture}

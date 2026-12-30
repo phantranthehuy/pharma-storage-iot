@@ -1,0 +1,32 @@
+\chapter*{Tóm tắt đồ án}
+
+Đồ án thiết kế và xây dựng hệ thống IoT giám sát môi trường,
+cảnh báo và hỗ trợ xử lý ngập lụt tự động theo thời gian thực
+cho kho dược phẩm quy mô nhỏ. Phần cứng dựa trên vi điều khiển
+ESP32-S3, cảm biến SHT30 và ba ngõ vào nhận tín hiệu mức nước.
+Phần mềm nhúng tách riêng tác vụ thu thập dữ liệu với tác vụ
+truyền thông; giao diện web cho phép theo dõi, nhận cảnh báo
+và xem dự báo nhiệt độ, độ ẩm từ 5 đến 60 phút.
+
+Trong thử nghiệm gián đoạn Wi-Fi, hệ thống vẫn ghi nhận được
+46 cặp dữ liệu nhiệt độ và độ ẩm hợp lệ. Thời gian khôi phục
+địa chỉ IP là 91,1~s (bao gồm 90~s chờ cấu hình sẵn). Đường
+kết nối dự phòng qua mạng di động và chức năng gửi tin nhắn
+SMS cảnh báo đã được kiểm chứng hoạt động. Khi truyền cùng
+sáu bản ghi giống nhau, MQTT QoS~1 sử dụng ít hơn 26,86\,\%
+số byte ở tầng ứng dụng so với HTTP/1.1.
+
+Thuật toán bình phương tối thiểu đệ quy (RLS) được đánh giá
+trên 155 phút dữ liệu đo. Tại các mốc dự báo 20 và 30 phút,
+RLS đạt sai số tuyệt đối trung bình thấp hơn phương pháp giữ
+mẫu ở cả nhiệt độ lẫn độ ẩm; tuy nhiên, phương pháp giữ mẫu
+vẫn có lợi thế khi tín hiệu thay đổi dạng bậc. Do đó, cơ chế
+cảnh báo vẫn dựa trực tiếp vào giá trị đo và thời gian vượt
+ngưỡng.
+
+Kết quả kiểm thử xác nhận hệ thống phân biệt đúng bốn trạng
+thái mực nước, kích hoạt còi cảnh báo và điều khiển bơm tự
+động theo các ngưỡng MID, HIGH và LOW. Những kết quả này bước
+đầu khẳng định tính khả thi của mô hình này; lưu lượng bơm,
+mức tiêu thụ dữ liệu di động và độ ổn định dài hạn cần được
+đánh giá thêm trước khi triển khai thực tế.

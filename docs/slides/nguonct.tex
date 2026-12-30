@@ -1,0 +1,56 @@
+\begin{tikzpicture}[
+    x=1cm,y=1cm,>=stealth,
+    every node/.style={font=\small},
+    blk/.style={
+        draw,
+        rounded corners=1pt,
+        align=center,
+        text width=3.1cm,
+        minimum height=10mm,
+        inner sep=3pt
+    }
+]
+
+% Cac khoi chuc nang
+\node[blk] (a) at (0,0)
+    {Adapter\\15 V, 2 A};
+
+\node[blk] (b) at (0,-1.8)
+    {Bảo vệ đầu vào\\Cầu chì, TVS, diode};
+
+\node[blk] (c) at (-3,-3.6)
+    {Buck TPS54302\\6 V};
+
+\node[blk] (d) at (3,-3.6)
+    {Buck TPS54302\\4,8 V};
+
+\node[blk] (e) at (-3,-5.4)
+    {Modem LTE};
+
+\node[blk] (f) at (3,-5.4)
+    {Bơm và còi};
+
+\node[blk] (g) at (-1,-7.2)
+    {Buck TLV62569\\3,3 V};
+
+\node[blk] (h) at (3,-7.2)
+    {ESP32-S3\\và cảm biến};
+
+% Duong noi nguon
+\draw[->] (a.south) -- (b.north);
+
+\coordinate (branch) at (0,-2.9);
+
+\draw (b.south) -- (branch);
+\draw[->] (branch) -| (c.north);
+\draw[->] (branch) -| (d.north);
+
+\draw[->] (c.south) -- (e.north);
+\draw[->] (d.south) -- (f.north);
+
+% Nguon 4,8 V cap cho Buck 3,3 V
+\draw[->] (d.west) -| (g.north);
+
+\draw[->] (g.east) -- (h.west);
+
+\end{tikzpicture}

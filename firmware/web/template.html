@@ -1,0 +1,88 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard · Đồ án tốt nghiệp</title>
+<style>@css@</style>
+<style>
+@media(max-width:650px){.cloud header{gap:5px;padding:0 9px}.cloud #heading{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}.cloud #searchBox{min-width:0}.toolbar{flex-wrap:wrap}.toolbar label{min-width:0;flex:1 1 100%}.toolbar #range{width:100%;min-width:0}}
+.cloud .local,.cloud #pumpBox,.cloud #settings .actions,.cloud #settings>label,.cloud .lab,.cloud #radio+p,.cloud #pump~.note,.locked [data-c]{display:none!important}
+.cloud #remoteNote{background:#eaf5ff;color:#164b74;border-left:4px solid #1972bf}
+.cloud #settings input:disabled{opacity:1;color:inherit}
+.cloud #sensorLive .tile{flex-wrap:wrap}
+</style><body><aside id="side">
+<div class="brand"><img src="@logo-bku@" alt="BKU"><strong>Đồ án tốt nghiệp</strong><i></i><button id="foldButton" aria-label="Thu gọn" onclick="collapse()"><img src="@sidebar_close@" alt=""></button></div>
+<nav><button title="Tổng quan" onclick="tab(0)"><img alt="" src="@dashboard@"><span>Tổng quan</span></button><button title="Điều khiển" onclick="tab(1)"><img alt="" src="@devices@"><span>Điều khiển</span></button><button title="Cảm biến" onclick="tab(2)"><img alt="" src="@sensors@"><span>Cảm biến</span></button><button title="Dữ liệu" onclick="tab(3)"><img alt="" src="@data@"><span>Dữ liệu</span></button><button title="Báo cáo" onclick="tab(4)"><img alt="" src="@reports@"><span>Báo cáo</span></button><button title="Cài đặt" onclick="tab(5)"><img alt="" src="@settings@"><span>Cài đặt</span></button></nav><div class="foot"><img src="@user@" alt=""><span>Admin</span><button title="Khóa phiên" id="logout" onclick="logout()"><img src="@logout@" alt="Khóa"></button></div></aside>
+<div id="scrim" onclick="collapse()"></div><header><button id="menu" onclick="collapse()" aria-label="Menu">☰</button><h1 id="heading">Tổng quan</h1><i></i>
+
+<button id="bell" title="Cảnh báo" onclick="$('alarmDialog').showModal()"><img src="@notifications@" alt="Thông báo"><b id="badge" hidden></b></button>
+<button title="Giới thiệu" onclick="$('guide').showModal()"><img src="@help@" alt="Giới thiệu"></button></header>
+<main class="data"><div id="welcome" class="row"><div><h2>Tổng quan</h2><div class="sub" id="stamp"></div>
+<div class="row weather"><button id="place" title="Đổi vị trí thời tiết"></button><span id="outside">Đang tải thời tiết…</span><button onclick="loadWeather()" title="Cập nhật thời tiết" aria-label="Cập nhật thời tiết"><span class="refreshIcon">↻</span></button></div></div><i></i><span id="link">Đang kết nối</span></div>
+<div id="sim" hidden class="row"><b class="pill warn">DỮ LIỆU MÔ PHỎNG</b><span>Thử tình huống</span><button onclick="scenario(0)">Ổn định</button><button onclick="scenario(1)">Nóng ẩm</button><button onclick="scenario(2)">Nước cao</button><button onclick="scenario(3)">Đứt phao</button><button onclick="scenario(4)">Mất SHT30</button></div>
+<p id="realBenchWarning" class="note warn" hidden>CHẾ ĐỘ ĐO BƠM THẬT TẠI TIỆM · Chỉ vận hành có thợ giám sát. Lệnh thử bỏ qua phao và SHT30. Đặt giới hạn dòng đã đo và thời gian trong Cài đặt sau mỗi lần khởi động. Dòng hiển thị là giá trị đã lọc, không bảo vệ được xung đỉnh.</p><p id="remoteNote" hidden class="note warn"></p><div id="connection" class="note bad" hidden></div><div id="banner" class="note bad" hidden></div>
+<div id="offlinePage" class="offlinePanel" hidden><img src="@offline@" alt=""><h2>Mất kết nối</h2><p>Vui lòng kết nối lại thiết bị bằng 4G hoặc Wi-Fi.</p><p class="offlineDuration"></p></div><section><div class="metrics" id="metrics"></div>
+<article id="tideCard"><div class="row"><h2>Thủy triều dự báo</h2><i></i><button type="button" onclick="loadTide()" aria-label="Cập nhật thủy triều">↻</button></div><button type="button" id="tideLocation"></button><div id="tideStatus" class="sub">Đang tải…</div><div id="tideReading"></div><small>Giá trị dự báo, đơn vị mét theo mốc của nguồn · <a target="_blank" rel="noreferrer" href="https://thuydacvietnam.org.vn/thuy-trieu/sai-gon-DNP280101983DIZI29.html">Ủy ban Thủy đạc Việt Nam</a></small></article><article id="hydroCard"><div class="row"><h2>Quan trắc mực nước · Trạm thủy văn</h2><i></i><button type="button" id="hydroRefresh" onclick="loadHydro()" aria-label="Cập nhật thủy văn">↻</button></div><button type="button" id="hydroLocation"></button><div id="hydroStatus" class="sub">Đang tìm trạm theo địa điểm thời tiết…</div><label id="hydroSelectorLabel" hidden>Chọn trạm quan trắc<select id="hydroStation"></select></label><div id="hydroReading"></div><div id="hydroNext" class="sub"></div><small id="hydroSource"></small></article>
+<div id="ack" hidden role="status"></div>
+<div class="row chartHeader"><h2>Thống kê theo thời gian thực</h2><i></i><button onclick="signalPlots()" id="signals">＋ Sóng Wi-Fi / 4G</button><button id="addChart" class="primary" onclick="editPlot(-1)">＋ Thêm biểu đồ</button></div>
+<div class="row toolbar"><label>Khoảng thời gian · <b id="rangeName"></b><input aria-label="Khoảng thời gian" type="range" min="0" max="11" id="range" oninput="setPlotMode()"></label>
+<div class="row"><button id="average" onclick="setPlotMode(true)">Trung bình</button><button id="latest" onclick="setPlotMode(false)">Mới nhất</button><button id="forecast" onclick="toggleForecast()" aria-pressed="false">Dự báo</button></div>
+<small id="period"></small></div>
+<small>Kéo ⠿ để đổi vị trí · Kéo góc dưới bên phải để chỉnh kích thước · Bố cục tự lưu trên máy này</small><div id="plots"></div>
+<div class="grid"><article><div class="badge">Dự báo trong kho</div><div id="horizons" class="row" role="group" aria-label="Chọn mốc dự báo"></div><div id="targetIndoor"></div><div id="future"></div><div class="weatherForecast"><b>Ngoài trời · sau 1 giờ</b><span id="targetTime"></span><div id="wxNext">Đang tải dự báo…</div><div id="tideNext"></div><small><a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · Ước tính theo giờ</small></div></article>
+<article><h2>Ba phao điện từ · 2EOL</h2><div id="floats"></div></article></div>
+<article><div class="row"><h2>Bảng thống kê chi tiết</h2><i></i><select id="view" onchange="stats()"><option>Cảm biến</option><option>Thiết bị</option></select></div><div id="stats"></div></article></section><section hidden><div class="grid"><article><h2>Máy bơm</h2><div id="pump"></div><p id="risk5" role="status"></p><p id="confirmation5" role="status"></p><details id="log5" hidden><summary>Nhật ký lệnh AWS</summary><div class="actions"><button type="button" onclick="operations5()">Tải lại</button><button type="button" onclick="clearOperations()">Xóa nhật ký</button></div><p class="sub">Hiển thị tối đa 30 lệnh gần nhất. Máy chủ tự xóa mục cũ hơn 30 ngày khi có lệnh mới.</p><div id="records5"></div></details><div id="ops" hidden>
+<p id="session5"></p><div class="actions"><button id="grant5" data-c="grant">Cho phép từ xa</button><button id="revoke5" data-c="revoke">Dừng và thu hồi quyền</button></div>
+<h3>Chạy thủ công</h3>
+<label>PWM · <b id="duty5">50%</b><input type="range" min="50" max="100" value="50" id="power5" oninput="$('duty5').textContent=this.value+'%'"></label>
+<label><span id="durationLabel6">Thời gian (1–30 giây)</span><input type="number" min="1" max="30" value="5" id="sec5"></label>
+<button id="manual5" class="primary">Chạy có hẹn giờ</button>
+<p class="sub">Bơm tự dừng khi LOW hạ hoặc hết giờ. Lệnh qua mạng có thể chậm. Theo dõi tại chỗ khi thử.</p>
+<details><summary>Cấu hình tự động</summary><form id="plan5"><div class="inputs" id="inputs5"></div><p>Còi báo theo sự kiện</p><div id="events5"></div>
+<p class="sub">Lưu ý: Dừng AUTO trước khi lưu.</p>
+<div class="actions"><button id="save5">Lưu</button></div></form></details></div><div class="actions"><button class="stop" data-c="stop">■ Dừng bơm</button>
+<button class="primary" data-c="auto">Cho phép tự động</button><button data-c="reset">Xóa khóa lỗi</button></div>
+<p class="sub" id="limits5">MID khởi động 50%, HIGH tăng lên 100%, tiếp tục 50% đến khi nước hạ dưới LOW. Phao sai thứ tự, lỗi dữ liệu, lỗi dòng hoặc quá thời gian sẽ khóa bơm.</p>
+<div class="note warn">Chỉ bật tự động sau khi đã kiểm tra đỉnh áp, dòng, phao và thời gian chạy. Nút BOOT trên bo dùng để xác nhận tại chỗ. Dự báo không ra lệnh chạy bơm.</div></article>
+<article><h2>Mạng di động</h2><div id="audio5" hidden><p id="sound5"></p><div class="actions"><button onclick="cmd('sound',{on:0})">Tắt còi</button><button onclick="if(confirm('Cho phép còi kêu khi có cảnh báo?'))cmd('sound',{on:1})">Bật cảnh báo âm thanh</button><button onclick="cmd('mute',{seconds:1800})">Im 30 phút</button><button onclick="cmd('mute',{seconds:3600})">Im 1 giờ</button></div></div><div class="actions"><button data-c="beep" class="local">Thử còi 0,9 s</button><button data-c="mute">Im còi 5 phút</button><button class="local" data-c="lte" id="lteBtn">Nguồn LTE</button></div><div id="radio"></div><p class="sub">Bật LTE sau khi đã kiểm tra 6 V, nối đúng UART, gắn anten và SIM. Báo gọi chỉ đổ chuông, không phát lời thoại.</p></article></div><article><h2>Kết nối & thiết bị</h2><div id="health"></div></article></section><section hidden><div id="sensorLive" hidden></div><div class="grid lab"><article><h2>Kiểm tra phần cứng</h2><p class="sub">Nhập số đo thực tế. Với TP607 và J601, nhập đỉnh đã cộng sai số. Mở jumper tải trước khi cấp nguồn lần đầu. Đo nguồn bằng thiết bị ngoài. Bo không có ADC đo trực tiếp các đường nguồn này.</p><div id="checks"></div><div id="pins"></div>
+<div class="actions"><button onclick="exportChecks()">Xuất phiếu CSV</button></div></article>
+<article><h2 id="benchTitle">Thử J601 với điện trở</h2><div class="note warn" id="benchWarning">Tháo bơm thật. Tắt nguồn, gắn 24 Ω ≥2 W vào J601, đóng JP601. Chế độ này bỏ qua phao để thử tải giả. Chỉ cấp lại sau khi kiểm tra dây.</div><div id="bench"></div>
+<div class="actions"><button data-c="test50" class="local">50% · 10 s</button><button data-c="test100" class="local">100% · 10 s</button></div><p>Đo TP602, TP601 và TP607 với mass TP608. Khi đo hai đầu J601, dùng CH1 − CH2, hai mass tại TP608. Chưa xác minh đỉnh áp kể cả sai số ≤5,00 V thì giữ tải giả.</p><p class="sub" id="benchDetails">Ước tính 99 mA ở 50%, 198 mA ở 100%. Đọc TP604 sau khoảng 0,5 giây. Lưu ảnh oscilloscope riêng.</p></article></div></section><section hidden><article><h2>Dữ liệu cảm biến</h2><div class="actions"><input type="date" id="day" aria-label="Ngày đo"><select id="metric" aria-label="Thông số"></select><button onclick="table(0)">Lọc</button><button onclick="$('day').value='';$('metric').value=0;table(0)">Xóa lọc</button><button class="primary" onclick="exportData()">Xuất CSV</button></div>
+<div id="table"></div><div class="row pagination"><button id="previous" onclick="table(page-1)">←</button><span id="pages"></span><button id="following" onclick="table(page+1)">→</button></div></article></section>
+<section hidden><article id="report"><h2>Tạo báo cáo phân tích</h2><div class="actions">
+<select id="kind"><option>Tổng quan</option><option>Dữ liệu cảm biến</option><option>Cảnh báo</option><option>Hoạt động bơm</option></select>
+<select id="when" onchange="$('dates').hidden=this.value!='custom'"><option value="1">Hôm nay</option><option value="7">7 ngày</option><option value="30">30 ngày</option><option value="custom">Tùy chọn</option></select>
+<div id="dates" hidden><label>Từ ngày<input type="date" id="from"></label><label>Đến ngày<input type="date" id="to"></label></div>
+<button class="primary" onclick="reportData()">Tạo báo cáo</button></div>
+<div id="preview"></div><div id="reportActions" hidden><button onclick="print()">In / PDF</button> <button onclick="exportReport()">Xuất CSV</button></div></article></section>
+<section hidden><div class="grid"><article><h2>Ngưỡng và hiệu chỉnh</h2><p class="sub lab">Các ngưỡng ban đầu chỉ là ví dụ. Đặt theo yêu cầu bảo quản thực tế. Độ bù bằng số chuẩn trừ số cảm biến chưa bù.</p><form id="settings"><div id="fields" class="inputs"></div><label><input id="buzzer" type="checkbox" style="width:auto"> Bật còi tự động khi có cảnh báo</label><div class="actions"><button class="primary local">Lưu trên bo</button><button type="button" onclick="fill()">Khôi phục giá trị trên bo</button></div></form></article>
+<article class="lab"><h2>Trước khi bật bơm thật</h2><p>Ngưỡng dòng và thời gian chạy bằng 0 sẽ khóa tự động. Đo dòng ổn định ở cả 50% và 100% trước khi cài. Ngưỡng dưới phải thấp hơn dòng làm việc ở 50%.</p><div class="note warn">Phiên bản thử tải không cho bật bơm tự động. Bản vận hành không có lệnh thử bỏ qua phao.</div><p>Thay độ bù sẽ xóa mô hình cũ để học lại. Mẫu mỗi phút, đánh giá trên số đo sau 10 phút. Cần khoảng 40 phút dữ liệu liên tục để bắt đầu dự báo nhiệt ẩm.</p><p class="sub">Đối chiếu thực nghiệm không thay thế kiểm định của đơn vị có thẩm quyền.</p></article></div></section><section hidden><div class="grid"><article><h2>Lịch sử cảnh báo</h2><div id="events"></div></article><article><h2>Thông báo</h2><div id="alerts"></div><div class="actions"><button onclick="notify()">Bật thông báo trình duyệt</button><button onclick="exportData(true)">Xuất dữ liệu</button></div></article></div></section></main><dialog id="alarmDialog"><div class="row"><h2>Lịch sử cảnh báo</h2><i></i><button onclick="$('alarmDialog').close()" aria-label="Đóng">×</button></div><div id="alarmHistory"></div></dialog><dialog id="guide" aria-labelledby="guideTitle">
+<h2 id="guideTitle">Giới thiệu</h2>
+<p>Hệ thống giám sát môi trường kho và điều khiển máy bơm từ xa.</p>
+<dl class="guideSections">
+<dt>Tổng quan</dt><dd>Xem nhiệt độ, độ ẩm, mực nước và dự báo. Chọn khoảng thời gian để xem biểu đồ. Kéo tiêu đề để sắp xếp biểu đồ.</dd>
+<dt>Điều khiển</dt><dd>Chọn AUTO để bơm hoạt động theo phao, OFF để dừng hoặc chọn chạy thủ công trong thời gian đã đặt. Theo dõi phản hồi của bo sau khi gửi lệnh.</dd>
+<dt>Cảm biến và Dữ liệu</dt><dd>Xem trạng thái cảm biến, tra cứu số liệu theo thời gian và xuất dữ liệu khi cần.</dd>
+<dt>Cài đặt</dt><dd>Điều chỉnh ngưỡng môi trường, hiệu chỉnh cảm biến, cấu hình bơm và âm thanh còi. Nhấn Lưu và kiểm tra phản hồi từ bo.</dd>
+<dt>Báo cáo và cảnh báo</dt><dd>Tạo báo cáo từ dữ liệu đã thu thập. Nhấn biểu tượng chuông trên thanh công cụ để xem lịch sử cảnh báo.</dd>
+</dl>
+<button onclick="$('guide').close()">Đóng</button></dialog>
+<dialog id="editor"><form id="plotForm"><h2>Cấu hình biểu đồ</h2><div class="nameRow"><label class="nameField">Tên biểu đồ<input id="plotName" maxlength="120" required></label><label class="nameColorField">Màu<input type="color" id="nameColor" aria-label="Màu tên biểu đồ" title="Màu tên biểu đồ"></label></div>
+<div class="inputs"><label>Mốc dự báo biểu đồ<select id="forecastHorizon"><option value="5">5 phút</option><option value="10">10 phút</option><option value="20">20 phút</option><option value="30">30 phút</option><option value="60">1 giờ</option></select></label><label>Loại<select id="type"><option value="line">Đường</option><option value="bar">Cột</option></select></label>
+<label>Nhãn X<input id="xl" maxlength="32"></label><label>Nhãn Y<input id="yl" maxlength="32"></label>
+<label>Bắt đầu<input type="datetime-local" id="xmin"></label><label>Kết thúc<input type="datetime-local" id="xmax"></label>
+<label>Y nhỏ nhất<input type="number" step="any" id="ymin" placeholder="Tự động"></label><label>Y lớn nhất<input type="number" step="any" id="ymax" placeholder="Tự động"></label>
+<label>Chiều cao<select id="height"></select></label><label>Chiều rộng<select id="width"><option value="1">Một cột</option><option value="2">Hai cột</option><option value="3">Ba cột</option><option value="4">Toàn hàng</option></select></label></div>
+<div class="row"><label><input type="checkbox" id="gx"> Lưới X</label><label><input type="checkbox" id="gy"> Lưới Y</label></div>
+<b class="seriesTitle">Hiển thị</b><div id="series"></div><div class="dialogActions"><button type="button" onclick="$('editor').close()">Hủy</button><button class="primary">Lưu biểu đồ</button></div></form></dialog><dialog id="login"><form id="loginForm"><h2>Truy cập R12</h2><p>Nhập khóa trên USB Serial khi nối trực tiếp bo hoặc khóa quản trị của máy chủ.</p><input type="password" id="key" required autocomplete="current-password"><p id="error"></p><button class="primary">Kết nối</button></form></dialog><div id="toast" hidden></div>
+<dialog id="locationBox"><form id="locationForm"><h2>Vị trí theo dõi</h2><p>Áp dụng cho thời tiết, quan trắc mực nước và dự báo thủy triều.</p>
+
+<label for="city">Tên địa điểm</label><div class="locationSearch"><input id="city" maxlength="80" required pattern=".*\S.*" placeholder="Ví dụ: Thủ Đức"><button type="button" id="findPlace" aria-label="Tìm địa điểm" title="Tìm địa điểm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg></button></div><div id="placeResults" role="status"></div><details><summary>Nhập tọa độ thủ công</summary>
+<label>Vĩ độ<input type="number" id="lat" min="-90" max="90" step="any" required></label>
+<label>Kinh độ<input type="number" id="lon" min="-180" max="180" step="any" required></label></details>
+<div class="dialogActions"><button type="button" onclick="$('locationBox').close()">Hủy</button><button class="primary">Lưu vị trí</button></div></form></dialog>
+<script>
+@app@
+@gesture@
+@weather@
+@hydro@
+@tide@
+@plotscript@
+</script></body></html>

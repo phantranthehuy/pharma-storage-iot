@@ -1,0 +1,21 @@
+ERC report (2026-11-26T16:53:27, Encoding UTF8)
+Report includes: Errors, Warnings
+
+***** Sheet /
+
+***** Sheet /SHT30 AND FLOAT INPUTS/
+
+***** Sheet /USB-C SERIAL / JTAG/
+
+***** Sheet /ESP32-S3 MICROCONTROLLER/
+
+***** Sheet /ADAPTER AND POWER RAILS/
+
+***** Sheet /TDM2520 PRO LTE/
+
+***** Sheet /PUMP, CURRENT SENSE AND BUZZER/
+
+ ** ERC messages: 0  Errors 0  Warnings 0
+
+ ** Ignored checks:
+    - SPICE model issue

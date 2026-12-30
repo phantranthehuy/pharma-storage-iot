@@ -1,0 +1,63 @@
+\begin{tikzpicture}[
+ x=1cm,y=1cm,>=stealth,
+ every node/.style={font=\small},
+ blk/.style={
+  draw,
+  rounded corners=1pt,
+  align=center,
+  text width=3.1cm,
+  minimum height=10mm,
+  inner sep=3pt
+ }
+]
+
+\node[blk] (p) at (0,3)
+ {Khối nguồn\\15 V DC};
+
+\node[blk] (s) at (-4,0)
+ {Khối cảm biến\\SHT30 và phao};
+
+\node[blk] (m) at (0,0)
+ {Khối xử lý\\ESP32-S3};
+
+\node[blk] (a) at (4,0)
+ {Khối chấp hành\\Bơm DC và còi};
+
+\node[blk] (c) at (0,-2)
+ {Khối truyền thông\\Wi-Fi / LTE};
+
+\node[blk] (v) at (0,-4)
+ {Máy chủ\\Giao diện giám sát};
+
+% Duong cap nguon (net dut)
+\coordinate (branch) at (0,1.8);
+
+\draw[dashed,->] (p.south) -- (branch)
+ -- node[right] {3,3 V} (m.north);
+
+\draw[dashed,->] (branch) -| 
+ node[pos=0.85,right] {3,3 V} (s.north);
+
+\draw[dashed,->] (branch) -|
+ node[pos=0.85,right] {4,8 V} (a.north);
+
+\fill (branch) circle (1.2pt);
+
+% Cap nguon modem LTE
+\draw[dashed,->] (p.east) -- (6.1,3)
+ -- (6.1,-2)
+ -- node[above] {6 V (LTE)} (c.east);
+
+% Duong tin hieu va du lieu
+\draw[->] (s.east) -- (m.west);
+
+\draw[->] ([yshift=3mm]m.east)
+ -- ([yshift=3mm]a.west);
+
+\draw[->] ([yshift=-3mm]a.west)
+ -- ([yshift=-3mm]m.east);
+
+\draw[<->] (m.south) -- (c.north);
+\draw[<->] (c.south) -- (v.north);
+
+\end{tikzpicture}

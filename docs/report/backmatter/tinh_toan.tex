@@ -1,0 +1,109 @@
+\chapter{Tính toán phần cứng bổ sung}
+\label{app:tinh}
+
+Các phép tính sau được kế thừa từ hồ sơ tính toán bo mạch. Chúng dùng giả thiết ghi trong từng mục và không thay thế phép đo. Giá trị và nguồn tham khảo chi tiết xem tài liệu gốc.
+\section{Đo lưu lượng bơm}
+
+Với thể tích nước \(V\) tính bằng lít thu được trong \(t\) giây:
+
+\[
+Q=\frac{60V}{t}\quad(\text{L/phút})
+\]
+
+Ví dụ 0,40 L trong 30 s cho \(Q=0,80\) L/phút. Đây là ví dụ tính, không phải số đo của bơm. Ghi chiều cao xả, chiều dài ống, điện áp tại bơm, duty PWM và số lần thử để kết quả có thể so sánh. 
+
+\section{Các phép tính bổ sung từ sơ đồ}
+
+\subsection{Mạch lọc tại mỗi ngõ phao}
+
+Ở nhánh LOW, R503 = 10 kΩ kéo lên, R504 = 1 kΩ nối tiếp và C503 = 100 nF từ ADC xuống GND; MID và HIGH dùng cấu hình tương tự. Khi xét đáp ứng bước nhỏ sau khi phao đã ở một trạng thái xác định và giả sử nguồn 3,3 V lý tưởng, điện trở Thevenin nhìn từ tụ là:
+
+\[
+R_{th}=R_{504}+(R_{503}\parallel R_{phao}),\quad
+\tau_{ADC}=R_{th}C_{503},\quad f_c=\frac{1}{2\pi\tau_{ADC}}
+\]
+
+Bảng \ref{tab:tinh5} trình bày các giá trị theo giả thiết tương ứng.
+\begin{center}\captionof{table}{Thông số RC ở từng trạng thái phao}\label{tab:tinh5}\small\begin{tabularx}{\textwidth}{XXXXX}\toprule
+Trạng thái & Rphao & Rth danh định & τ danh định & fc xấp xỉ \\
+\midrule
+Chập & 0 Ω & 1,000 kΩ & 0,100 ms & 1,59 kHz \\
+Khô & 2,2 kΩ & 2,803 kΩ & 0,280 ms & 568 Hz \\
+Ướt & 12,2 kΩ & 6,495 kΩ & 0,650 ms & 245 Hz \\
+Hở & ∞ & 11,0 kΩ & 1,10 ms & 145 Hz \\
+\bottomrule\end{tabularx}\end{center}\normalsize
+
+Kết quả bỏ qua dòng rò, điện dung dây, ADC và đặc tính phi tuyến của phần bảo vệ. Đây là thời hằng điện của mạch, không phải thời gian chống rung tiếp điểm hoặc thời gian xác nhận lỗi firmware. Dòng qua R504 gần bằng 0 ở trạng thái DC nếu dòng ADC và rò được bỏ qua, nên công thức phân áp ở mục 5 vẫn áp dụng. 
+
+\subsection{Dòng mạch phao và biến thiên điện áp nguồn}
+
+Tại 3,300 V, dòng qua mạng ở trạng thái khô và ướt lần lượt là:
+
+\[
+\begin{aligned}
+I_\text{khô}=3{,}3/(10+2{,}2)\,\text{k}\Omega=0{,}2705\text{ mA},\\
+I_\text{ướt}=3{,}3/(10+12{,}2)\,\text{k}\Omega=0{,}1486\text{ mA}
+\end{aligned}
+\]
+
+Nếu thay nguồn giả định 3,300 V bằng giá trị tính toán danh định 3,318 V, điện áp trở thành khoảng 0,598 V khi khô và 1,823 V khi ướt. Nếu chỉ xét dải nguồn 3,199–3,440 V và giữ mọi điện trở danh định, điện áp khô là khoảng 0,577–0,620 V, ướt là 1,758–1,890 V. Đây chưa phải biên tổng hợp: còn phải tính dung sai 2,2 kΩ và 10 kΩ tại phao, R503/R505/R507, dòng rò, sai số ADC và điện trở dây. Không đặt ngưỡng chính thức dựa riêng vào các biên này. 
+
+\subsection{RC khởi động EN của ESP32}
+
+R201 = 10 kΩ và C201 = 1 µF cho thời hằng danh định \(\tau=10\) ms. Với giả thiết nguồn 3,3 V lên tức thời, đầu EN ban đầu bằng 0 V, dòng rò và ngõ vào EN bỏ qua:
+
+\[
+V_{EN}(t)=V_{3V3}(1-e^{-t/\tau})
+\]
+
+Ở 10 ms EN đạt khoảng 63,2\% nguồn, tương ứng 2,09 V nếu nguồn 3,300 V. Ở 22 ms đạt khoảng 89,0\%, tương ứng 2,94 V. Giá trị chỉ mô tả mô hình RC lý tưởng: nguồn 3,3 V lên dần, dòng rò, trạng thái nút RESET và ngưỡng EN thực đều ảnh hưởng thời điểm khởi động. Chưa thể suy ra thời gian reset bảo đảm chỉ từ τ. 
+
+\subsection{Bộ chia cảm nhận USB VBUS}
+
+Sau phần khóa Q301, mạng R306 = 100 kΩ và R307 = 150 kΩ đưa tín hiệu về \texttt{USB\_VBUS\_SENSE}. Khi Q301 dẫn, bỏ qua sụt áp Q301 và dòng GPIO:
+
+\[
+V_\text{sense}\approx V_\text{VBUS}\frac{150}{100+150}=0{,}6V_\text{VBUS}
+\]
+
+Ví dụ VBUS = 5,00 V cho Vsense ≈ 3,00 V và dòng mạch chia ≈ 20 µA. Với R306 và R307 đều ±1\%, chỉ xét sai số điện trở, hệ số chia nằm trong 0,5952–0,6048, tương ứng khoảng 2,976–3,024 V ở VBUS đúng 5,00 V. Không coi đây là biên an toàn đầy đủ; còn cần xét VBUS thực, Q301, điện áp rail 3,3 V và giới hạn GPIO/khởi động. 
+
+\subsection{Năng lượng tụ và dòng nạp carrier LTE}
+
+C401 = 470 µF / 16 V danh định. Nếu tụ được nạp lý tưởng từ 0 V lên 5,978 V:
+
+\[
+E=\frac12 CV^2=\frac12(470\times10^{-6})(5{,}978)^2\approx8{,}40\text{ mJ}
+\]
+
+Điện tích tương ứng \(Q=CV\approx2{,}81\) mC. Nếu \textbf{giả sử} nạp tuyến tính trong 10 ms, dòng tụ trung bình chỉ trong khoảng nạp là \(I_{avg}=Q/\Delta t\approx0{,}281\) A. Thời gian 10 ms là ví dụ giả định; không suy ra dòng đỉnh từ giá trị trung bình. Dòng thực phụ thuộc bộ nguồn, Q401, R405/C409, ESR, dây và tải carrier. Cần đo xung nạp để đánh giá cầu chì và công tắc. 
+
+\subsection{Biên công suất điện trở hồi tiếp và bộ nguồn}
+
+Ở trạng thái danh định, công suất nhánh hồi tiếp tính theo dòng chuỗi \(I=V_{out}/(R_{\text{trên}}+R_{\text{dưới}})\). Các điện trở được xem lý tưởng, bỏ qua dòng FB và linh kiện song song ở DC.
+
+Bảng \ref{tab:tinh6} trình bày các giá trị theo giả thiết tương ứng.
+\begin{center}\captionof{table}{Dòng và công suất điện trở hồi tiếp}\label{tab:tinh6}\small\begin{tabularx}{\textwidth}{XXXX}\toprule
+Nguồn & Dòng chia áp & Công suất điện trở trên & Công suất điện trở dưới \\
+\midrule
+6 V, R103+R104 / R105 & 52,74 µA & tổng khoảng 0,284 mW & khoảng 0,0314 mW \\
+4,8 V, R108 / R109 & 41,68 µA & khoảng 0,174 mW & khoảng 0,0248 mW \\
+3,3 V, R106 / R107 & 60,0 µA & khoảng 0,163 mW & khoảng 0,0360 mW \\
+\bottomrule\end{tabularx}\end{center}\normalsize
+
+So sánh công suất với định mức đúng cỡ và mã điện trở thực tế, đồng thời xét điện áp làm việc và hệ số giảm công suất theo nhiệt. Giá trị ở bảng là danh định, không xác nhận điều kiện bất thường hoặc xung. 
+
+\subsection{Biên chọn điện trở kéo lên I²C}
+
+Giả sử yêu cầu sườn 30–70\% không vượt 300 ns và điện dung bus 100 pF:
+
+\[
+R_{P,max}=\frac{t_{r,max}}{0{,}8473C_B}=\frac{300\text{ ns}}{0{,}8473\times100\text{ pF}}\approx3{,}54\text{ k}\Omega
+\]
+
+Nếu giả sử riêng cho ví dụ rằng thiết bị kéo xuống bảo đảm \(V_{OL}\le0{,}4\) V tại \(I_{OL}=3\) mA, thì \(R_{P,min}=(3{,}3-0{,}4)/3\text{ mA}\approx0{,}967\) kΩ. Khi đó 4,7 kΩ vượt ngưỡng trên của \textbf{ví dụ} 300 ns/100 pF, còn 2,35 kΩ nằm trong khoảng ví dụ. Trước khi thay linh kiện phải xác nhận tốc độ bus, điện dung, điện trở kéo lên sẵn trên module và khả năng kéo xuống của từng thiết bị. 
+
+\subsection{Mức điện áp cho phép và tính chất mẫu}
+
+TPS54302 có dải VIN hoạt động 4,5–28 V; TLV62569 là 2,5–5,5 V theo điều kiện nhà sản xuất. Tính dải DC +4V8 là 4,563–4,970 V, nằm trong dải VIN danh nghĩa của U103 khi bỏ qua quá độ. Điện áp +3V3 DC tính toán 3,199–3,440 V nằm trong dải nguồn module ESP32-S3-WROOM-1U 3,0–3,6 V; biên tới 3,6 V là khoảng 160 mV theo phép tính này. Cần xét xung quá độ, sụt dây, điều kiện datasheet và kiểm toàn bộ tải trên rail. 
+

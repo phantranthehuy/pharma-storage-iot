@@ -1,0 +1,76 @@
+\begin{tikzpicture}[
+    flow,
+    node distance=8mm,
+    >=Stealth
+]
+
+\node[process,text width=5.5cm] (a)
+{Xét một đại lượng tại thời điểm $t$};
+
+\node[decision,below=of a] (b)
+{Mẫu hợp lệ và\\
+ngoài giới hạn?};
+
+\node[process,text width=3.5cm,right=14mm of b] (c)
+{Xóa mốc vượt ngưỡng\\
+và cờ cảnh báo};
+
+\node[process,text width=5.5cm,below=of b] (d)
+{Nếu vượt ngưỡng lần đầu,\\
+ghi nhận $t_0=t$};
+
+\node[decision,below=of d] (e)
+{$t-t_0\geq\tau_x$?};
+
+\node[process,text width=3.5cm] (f)
+at (c.center |- e.center)
+{Giữ nguyên mốc $t_0$\\
+Chờ lần kiểm tra sau};
+
+\node[process,text width=5.5cm,below=of e] (g)
+{Kích hoạt bit cảnh báo\\
+của đại lượng};
+
+\node[process,text width=5.5cm,below=17mm of g] (h)
+{Tổng hợp trạng thái cảnh báo};
+
+% Luồng xử lý chính
+\draw[edge] (a.south)--(b.north);
+
+\draw[edge] (b.south)--
+node[tag,right]{Có} (d.north);
+
+\draw[edge] (d.south)--(e.north);
+
+\draw[edge] (e.south)--
+node[tag,right]{Có} (g.north);
+
+% Các nhánh xử lý bên phải
+\draw[edge] (b.east)--
+node[tag,above]{Không} (c.west);
+
+\draw[edge] (e.east)--
+node[tag,above]{Không} (f.west);
+
+% Đường hội tụ chung
+\coordinate (merge) at
+($(g.south)!0.5!(h.north)$);
+
+\coordinate (bus) at
+([xshift=6mm]c.east);
+
+\draw[draw=blue!35!black,line width=0.8pt]
+(c.east)--(bus);
+
+\draw[draw=blue!35!black,line width=0.8pt]
+(f.east)--(f.east -| bus);
+
+\draw[draw=blue!35!black,line width=0.8pt]
+(bus)|-(merge);
+
+\draw[draw=blue!35!black,line width=0.8pt]
+(g.south)--(merge);
+
+\draw[edge] (merge)--(h.north);
+
+\end{tikzpicture}

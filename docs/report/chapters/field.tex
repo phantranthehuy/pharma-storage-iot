@@ -1,0 +1,34 @@
+\subsection{Đối chiếu dự báo tại bo}
+Chương trình ghi lại năm nhóm dự báo, số cặp học và các sai số tích lũy của từng mốc theo từng phút. Các giá trị được đối chiếu với số đo đến hạn từ cổng nối tiếp. Giai đoạn khởi động được tách khỏi tập dùng tính sai số.
+
+Trong 155 phút thu thập dữ liệu đầu tiên, cả 4\,651 lần đọc SHT30 đều hợp lệ. Khoảng cách giữa hai mẫu liên tiếp nằm trong khoảng 1\,995 đến 2\,005 ms. Nhiệt độ dao động từ $30{,}183\degC$ đến $30{,}795\degC$, độ ẩm từ 66,972 đến 71,185\,\%RH.
+
+\bang{Sai số dự báo trên dữ liệu SHT30 tại bo}{liveforecast}{Xrrrrrr}
+Phút & Cặp học & $N$ & $T$ RLS & $T$ giữ mẫu & $H$ RLS & $H$ giữ mẫu\\\midrule
+5 & 150 & 116 & 0,0289 & 0,0273 & 0,1952 & 0,1945\\
+10 & 145 & 106 & 0,0400 & 0,0396 & 0,2437 & 0,2894\\
+20 & 135 & 86 & 0,0644 & 0,0692 & 0,3319 & 0,4601\\
+30 & 125 & 66 & 0,0964 & 0,1072 & 0,4279 & 0,4971\\
+60 & 95 & 6 & 0,1825 & 0,2604 & 0,3996 & 0,7884\\
+\hetbang
+Bảng~\ref{tab:liveforecast} ghi MAE nhiệt độ theo $^{\circ}$C và MAE độ ẩm theo điểm phần trăm RH. Với khoảng thời gian dự báo $h$, dự báo đầu tiên sau 30 cặp học được tạo ở phút $30+h$ và được chấm ở phút $30+2h$. Tính lại trên máy tính từ số đo đã làm tròn đến ba chữ số thập phân cho sai khác tuyệt đối dưới 0,0002 so với MAE tại bo.
+
+Ở mốc 5 phút, giữ mẫu cho sai số nhỏ hơn một chút với cả hai đại lượng. Tại mốc 20 và 30 phút, RLS giảm được cả hai sai số. Mốc 60 phút chỉ có sáu lần chấm liên tiếp. Các cửa sổ thời gian chồng lấn nên sáu kết quả này chưa đủ để đánh giá khả năng dự báo dài hạn.
+
+
+\begin{figure}[H]\centering
+\pgfplotsset{direct/.style={width=.95\linewidth,height=6cm,xmin=40,xmax=155,xtick={40,60,80,100,120,140,155},grid=major,grid style={gray!15},scaled y ticks=false,tick label style={font=\small,/pgf/number format/use comma},legend style={font=\small,at={(.5,1.03)},anchor=south,draw=none,legend columns=2}}}
+\begin{tikzpicture}
+\begin{axis}[direct,ylabel={Nhiệt độ ($^{\circ}$C)}]
+\addplot[signal,thick,no marks]table[x=min,y=t,col sep=comma]{images/r12/live5.csv};
+\addplot[warn,dashed,thick,no marks]table[x=min,y=pt,col sep=comma]{images/r12/live5.csv};
+\legend{Số đo SHT30,Dự báo trước 5 phút}
+\end{axis}\end{tikzpicture}
+\begin{tikzpicture}
+\begin{axis}[direct,xlabel={Thời điểm đến hạn (phút)},ylabel={Độ ẩm (\%RH)}]
+\addplot[signal,thick,no marks]table[x=min,y=h,col sep=comma]{images/r12/live5.csv};
+\addplot[warn,dashed,thick,no marks]table[x=min,y=ph,col sep=comma]{images/r12/live5.csv};
+\end{axis}\end{tikzpicture}
+\caption{Đối chiếu 116 dự báo với số đo tại thời điểm đến hạn}\label{fig:livefive}
+\end{figure}
+Trong Hình~\ref{fig:livefive}, mỗi điểm trên đường nét đứt sử dụng dữ liệu đã có trước thời điểm trên trục hoành 5 phút. Hai đường cùng thể hiện xu hướng biến thiên chậm. Các thay đổi nhanh của độ ẩm tạo ra những đoạn chênh lệch rõ hơn. Sai số này phản ánh khả năng dự báo số đọc tiếp theo của cùng đầu đo. Việc xác định sai số tuyệt đối của cảm biến vẫn cần một thiết bị tham chiếu.

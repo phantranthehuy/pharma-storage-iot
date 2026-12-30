@@ -1,0 +1,36 @@
+\begin{tikzpicture}[
+    x=1cm,y=1cm,>=stealth,
+    every node/.style={font=\small},
+    blk/.style={
+        draw,
+        rounded corners=1pt,
+        align=center,
+        text width=3.1cm,
+        minimum height=10mm,
+        inner sep=3pt
+    }
+]
+
+\node[blk] (a) at (-4,0)
+    {Cảm biến SHT30};
+
+\node[blk] (b) at (-4,-2)
+    {Ba công tắc phao};
+
+\node[blk] (c) at (0,-2)
+    {Mạng điện trở\\EOL và phân áp};
+
+\node[blk] (d) at (4,-1)
+    {ESP32-S3};
+
+\draw[<->] (a.east)
+    -- node[above]{I\textsuperscript{2}C}
+    (4,0) -- (d.north);
+
+\draw[->] (b.east) -- (c.west);
+
+\draw[->] (c.east)
+    -- node[below]{ADC}
+    (4,-2) -- (d.south);
+
+\end{tikzpicture}

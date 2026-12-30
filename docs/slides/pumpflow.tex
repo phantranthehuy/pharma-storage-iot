@@ -1,0 +1,100 @@
+\begin{tikzpicture}[
+    flow,
+    node distance=5mm,
+    >=Stealth,
+    mainstep/.style={
+        process,
+        text width=5.5cm
+    },
+    sidestep/.style={
+        process,
+        text width=3.2cm
+    }
+]
+
+\node[mainstep] (a)
+{Cập nhật mức nước, dòng điện\\
+và các bộ định thời};
+
+\node[decision,below=of a] (b)
+{Đã cho phép và\\
+không bị khóa?};
+
+\node[sidestep,right=12mm of b] (c)
+{Giữ PWM bằng 0};
+
+\node[decision,below=of b] (d)
+{Dữ liệu hợp lệ,\\
+dòng không vượt\\
+giới hạn trên?};
+
+\node[sidestep] (e)
+at (c.center |- d.center)
+{Dừng bơm, chốt lỗi\\
+và hủy tự động};
+
+\node[decision,below=of d] (f)
+{LOW còn ướt?};
+
+\node[sidestep] (g)
+at (c.center |- f.center)
+{Dừng bơm\\
+Xóa bộ đếm thiếu dòng};
+
+\node[decision,below=of f] (h)
+{Quá thời gian hoặc\\
+thiếu dòng kéo dài?};
+
+\node[sidestep] (i)
+at (c.center |- h.center)
+{Dừng bơm\\
+Chốt lỗi tương ứng};
+
+\node[decision,below=of h] (j)
+{Ổn định đủ 0,5 s\\
+và đủ điều kiện chạy?};
+
+\node[sidestep] (k)
+at (c.center |- j.center)
+{Giữ lệnh trước\\
+Tiếp tục theo dõi};
+
+\node[mainstep,below=of j] (l)
+{HIGH ướt: PWM 100\,\%\\
+Các mức còn lại khi chạy: PWM 50\,\%};
+
+% Luồng xử lý chính
+\draw[edge] (a.south)--(b.north);
+
+\draw[edge] (b.south)--
+node[tag,right]{Có} (d.north);
+
+\draw[edge] (d.south)--
+node[tag,right]{Có} (f.north);
+
+\draw[edge] (f.south)--
+node[tag,right]{Có} (h.north);
+
+\draw[edge] (h.south)--
+node[tag,right]{Không} (j.north);
+
+\draw[edge] (j.south)--
+node[tag,right]{Có} (l.north);
+
+% Các nhánh xử lý bên phải
+\draw[edge] (b.east)--
+node[tag,above]{Không} (c.west);
+
+\draw[edge] (d.east)--
+node[tag,above]{Không} (e.west);
+
+\draw[edge] (f.east)--
+node[tag,above]{Không} (g.west);
+
+\draw[edge] (h.east)--
+node[tag,above]{Có} (i.west);
+
+\draw[edge] (j.east)--
+node[tag,above]{Không} (k.west);
+
+\end{tikzpicture}

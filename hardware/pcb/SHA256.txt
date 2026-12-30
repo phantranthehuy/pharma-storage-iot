@@ -1,0 +1,10 @@
+5466976846ffc0d6087497e24306a82a265fa372d351aebc9ee3683a53692cbb  Gerber/pharma-storage-iot-lite-B_Cu.gbl
+577914079c906d3153401b0ce6b6609f1b3bf6734e33bfb93699dee9c1b85a23  Gerber/pharma-storage-iot-lite-B_Mask.gbs
+dc4449edb84f95c45b9ad6c5ee999ca2005da3d61f1dc6ffb823a4139ba1aa24  Gerber/pharma-storage-iot-lite-B_Silkscreen.gbo
+14342db7c0b88ee7f9d6f14d4ba8bdbd7eb839f9d503eb886b16599c4b3c44f3  Gerber/pharma-storage-iot-lite-Edge_Cuts.gm1
+3092f78ab345ec8559881463d2d9387d9e500274ae756663ff2bc5ad72466c8a  Gerber/pharma-storage-iot-lite-F_Cu.gtl
+d33b1d567a0d2a4afe3e0b50dfa82cb7f76b1b5973baa441ad90cb22043fa4f0  Gerber/pharma-storage-iot-lite-F_Mask.gts
+ec0b7679418f8f5a75ccdff10ff13adf456aa5ca4c37c4a61ba8c6d1b67a237b  Gerber/pharma-storage-iot-lite-F_Silkscreen.gto
+2da13f75a7a693be3941ade7257562b2b5fa2e8488be5aae5453b56bd69e181b  Gerber/pharma-storage-iot-lite-NPTH.drl
+8dd4d80f0ab56486691ba1f2be9ad7a7e12fc25ee02c3a5ab41da7ba67dbda77  Gerber/pharma-storage-iot-lite-PTH.drl
+e7f84161747fc90c3ce92cb1cd6dcfd0342dfb0bb1ddf6466538f76aa613e4fd  Gerber/pharma-storage-iot-lite-job.gbrjob

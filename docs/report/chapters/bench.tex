@@ -1,0 +1,39 @@
+\section{Thử phao, còi và ngõ ra điều khiển bơm}
+\subsection{Xác định thứ tự dây và chiều tác động}
+Trong phép đo phao, firmware giữ ngõ ra điều khiển bơm ở 0\,\%. Khi bắt đầu, nước ngập thân bơm nhưng ở dưới phao thấp nhất. Mực nước được nâng theo từng nấc để quan sát vị trí các phao. Chương trình ghi đồng thời điện áp ba chân ADC khoảng năm lần mỗi giây và ghi thêm một dòng khi trạng thái thay đổi.
+
+\bang{Điện áp trung vị theo chân ADC khi nâng mực nước}{floatrise}{Xrrrr}
+Vị trí phao & Số mẫu & GPIO5 (mV) & GPIO6 (mV) & GPIO7 (mV)\\\midrule
+Cả ba hạ & 284 & 585 & 558 & 571\\
+Chỉ LOW nổi & 223 & 585 & 558 & 1\,781\\
+LOW và MID nổi & 9 & 585 & 1\,781 & 1\,778\\
+Cả ba nổi & 28 & 1\,792 & 1\,781 & 1\,782\\
+\hetbang
+Bảng~\ref{tab:floatrise} lấy hai khoảng đầu trước khi đổi thời gian thử còi. Hai khoảng sau lấy từ lần khởi động kế tiếp, với 28 mẫu đầu ở mức HIGH. Từ lúc GPIO6 tăng đến lúc GPIO5 tăng chỉ có 1,76 s. Khoảng giữa hai phao trên ngắn nên số mẫu khi chỉ hai phao nổi ít hơn các khoảng còn lại.
+
+Giá trị khi cả ba phao hạ gần với điện áp tính cho tiếp điểm đóng. Khi phao nổi, điện áp tăng đến gần giá trị tính cho tiếp điểm mở. Bản chương trình đầu tiên gán hai trạng thái theo chiều ngược lại nên báo HIGH lúc nước ở dưới LOW. Ngoài ra, kênh thay đổi đầu tiên là GPIO7, trong khi trên bo kênh này được in chữ HIGH.
+
+Chương trình đã được sửa để tra kênh theo vị trí phao thực tế. Chân GPIO7 tương ứng LOW, GPIO6 tương ứng MID và GPIO5 tương ứng HIGH. Việc đổi thứ tự chỉ thực hiện khi giải mã và hiển thị. Nhật ký lưu nguyên thứ tự chân để có thể kiểm tra lại. Cấu hình này áp dụng cho bộ dây đã thử và phải được đối chiếu lại nếu chuyển giắc hoặc đảo chiều gá phao.
+
+\subsection{Điều khiển bơm theo mực nước}
+Ba lượt thử độc lập dùng hàm \texttt{Pump::tick} của chương trình tích hợp. Mỗi lượt bắt đầu với bơm tắt. Các tỷ lệ dưới đây là hệ số lấp đầy PWM tại GPIO10. Thời gian tính từ lúc cho phép chế độ tự động.
+\begin{itemize}
+\item Lúc 07:40:55, chỉ LOW nổi. Lệnh bơm giữ ở 0\,\% trong khoảng 3 s cho đến khi kết thúc lượt thử bằng lệnh dừng.
+\item Lúc 07:41:48, LOW và MID nổi. Bơm chạy ở 50\,\% sau 0,50 s và có nước ra đầu ống. Tại giây 8,30, MID hạ. Bơm tiếp tục chạy ở 50\,\% dù chỉ còn LOW nổi.
+\item Lúc 07:42:46, cả ba phao nổi. Bơm chạy ở 100\,\% sau 0,50 s. HIGH hạ tại giây 10,96. Sau 0,50 s xác nhận mức MID, lệnh giảm còn 50\,\%.
+\end{itemize}
+Hai lượt có bơm chạy đều dừng do giới hạn 12 s kể từ lúc phát PWM. Sự khác biệt tại LOW cho thấy bộ điều khiển có ghi nhớ trạng thái chạy trước đó.
+
+Lúc 07:44:18, tăng giới hạn chạy lên 30 s và bắt đầu từ MID. Quan sát thực tế xác nhận nước chảy ở mức 50\,\%. MID hạ tại giây 19,42 và bơm tiếp tục chạy thêm 11,08 s. Khi hết thời gian, LOW vẫn nổi. Lượt này chỉ kiểm tra giới hạn thời gian. Ở lượt HIGH trước đó, thời gian chạy còn lại sau khi giảm PWM chỉ là 1,04 s, quá ngắn để kết luận về lưu lượng từ quan sát mực nước.
+
+Trong lượt cuối lúc 07:47:25,783, giới hạn chạy là 60 s. Bơm khởi động tại MID sau 0,50 s. MID hạ ở giây 10,82. Đến 07:48:06,083, điện áp tại GPIO7 giảm từ 1\,783~mV xuống 574~mV. Ngay tại mẫu đầu tiên ghi nhận LOW hạ, hệ số lấp đầy về 0 và mã lỗi bằng 0. Bơm đã chạy 39,80 s. Quan sát thực tế cho thấy bơm và dòng nước cùng dừng. Khoảng 4,36 s sau, LOW báo nổi trở lại. Bản thử đã tự thoát chế độ tự động sau lần dừng này và không phát thêm xung. Cần thử nhiều chu kỳ để đánh giá độ lặp lại.
+
+\subsection{Kiểm tra còi tại J602}
+\begin{figure}[H]\centering
+\begin{minipage}[c]{.37\linewidth}\includegraphics[angle=-90,width=\linewidth]{images/r12/buzzer.jpg}\end{minipage}\hfill
+\begin{minipage}[c]{.60\linewidth}\includegraphics[width=\linewidth]{images/r12/pinout.png}\end{minipage}
+\caption{Còi lắp tại cạnh hộp và vị trí các chân J602 trên bản vẽ PCB}\label{fig:buzzer}
+\end{figure}
+Giắc ba chân ở Hình~\ref{fig:buzzer} dùng chân 1 để cấp nguồn qua JP602 và chân 3 để đóng cắt qua Q604. Chân 2 không nối trên bo. Trong lần thử lúc 6 giờ 37 phút, lệnh bật được ghi từ 10\,590 đến 15\,590 ms kể từ lúc khởi động. Không nghe thấy tiếng còi trong khoảng thời gian này. Nhật ký lệnh chưa xác định được điện áp thực tế trên hai chân còi.
+
+Khi kiểm tra lại, JP602 còn hở nên đường cấp điện cho còi bị ngắt. Sau khi gắn jumper, lần thử lúc 6 giờ 44 phút giữ lệnh bật từ 442\,810 đến 447\,810 ms. Tiếng còi phát ra rõ ràng trong suốt khoảng thời gian kích hoạt. Chương trình hạ lệnh sau đúng 5,00 s. Trong khoảng đó, ba kênh phao vẫn báo cùng trạng thái điện và nhật ký SHT30 không ghi lỗi đọc. Kết quả xác nhận chức năng phát âm theo lệnh. Chưa đo mức áp suất âm hoặc khoảng cách nghe rõ.

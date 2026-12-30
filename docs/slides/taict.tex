@@ -1,0 +1,47 @@
+\begin{tikzpicture}[
+    x=1cm,y=1cm,>=stealth,
+    every node/.style={font=\small},
+    blk/.style={
+        draw,
+        rounded corners=1pt,
+        align=center,
+        text width=3.1cm,
+        minimum height=10mm,
+        inner sep=3pt
+    }
+]
+
+\node[blk] (m) at (-4.8,0)
+    {ESP32-S3};
+
+\node[blk] (q) at (0,1.6)
+    {MOSFET AO3400A\\Điều khiển PWM};
+
+\node[blk] (b) at (4,1.6)
+    {Bơm DC};
+
+\node[blk] (i) at (0,0)
+    {Shunt và INA180A1\\Lọc tín hiệu};
+
+\node[blk] (c) at (0,-1.6)
+    {MOSFET AO3400A\\Đóng cắt còi};
+
+\node[blk] (z) at (4,-1.6)
+    {Còi cảnh báo};
+
+\draw[->] (m.north) |- (q.west)
+    node[pos=0.75,above]{PWM};
+
+\draw[->] (q.east) -- (b.west);
+
+\draw[->] (b.south) |- (i.east);
+
+\draw[->] (i.west) --
+    node[above]{ADC} (m.east);
+
+\draw[->] (m.south) |- (c.west)
+    node[pos=0.75,below]{ON/OFF};
+
+\draw[->] (c.east) -- (z.west);
+
+\end{tikzpicture}

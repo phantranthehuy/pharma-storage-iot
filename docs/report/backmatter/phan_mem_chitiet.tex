@@ -1,0 +1,4698 @@
+\chapter{Chi tiết thiết kế phần mềm}\label{app:softwaredetail}
+\section{Kiến trúc chương trình}
+
+\subsection{Tổ chức mã nguồn}
+
+Phần mềm nhúng được phát triển bằng ngôn ngữ C++ trên
+nền tảng ESP-IDF dành cho vi điều khiển ESP32-S3.
+
+Các thuật toán kiểm tra CRC, nhận dạng mức nước, xử lý
+máy trạng thái điều khiển bơm và học mô hình dự báo được
+tổ chức trong tệp \texttt{core.hpp}, tách biệt với các
+trình điều khiển ngoại vi.
+
+Cách tổ chức này giúp giảm sự phụ thuộc của thuật toán
+vào phần cứng, đồng thời cho phép biên dịch và kiểm tra
+thuật toán dự báo trên máy tính trước khi triển khai
+trên vi điều khiển. Nhờ đó, quá trình phát triển có thể
+phân biệt lỗi thuật toán với lỗi phát sinh từ phần cứng
+hoặc giao tiếp ngoại vi.
+
+
+\subsection{Quá trình khởi tạo và tổ chức tác vụ}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    flow,
+    node distance=7mm,
+    >=Stealth,
+    connection/.style={
+        draw=blue!35!black,
+        line width=0.8pt,
+        <->,
+        shorten <=2pt,
+        shorten >=2pt
+    }
+]
+
+\node[process,text width=8cm] (a)
+{Khởi động hệ thống\\
+Đặt đầu ra về trạng thái mức thấp};
+
+\node[process,text width=8cm,below=of a] (b)
+{Đọc cấu hình và mô hình dự báo từ NVS};
+
+\node[process,text width=8cm,below=of b] (c)
+{Khởi tạo ngoại vi, Wi-Fi\\
+và máy chủ web nội bộ};
+
+\node[process,text width=8cm,below=of c] (d)
+{Khởi tạo các tác vụ FreeRTOS};
+
+% Ba tác vụ song song
+\node[process,text width=3.3cm,below=14mm of d] (f)
+{\textbf{Tác vụ modem}\\
+AT, SMS, PPP\\
+Độ ưu tiên: 5};
+
+\node[process,text width=3.3cm,left=5mm of f] (e)
+{\textbf{Tác vụ điều khiển}\\
+Cảm biến, lỗi, bơm\\
+Độ ưu tiên: 8};
+
+\node[process,text width=3.3cm,right=5mm of f] (g)
+{\textbf{Tác vụ truyền tin}\\
+Wi-Fi, HTTPS\\
+Độ ưu tiên: 4};
+
+% Khung dữ liệu chung mở rộng
+\node[process,text width=11.8cm,below=13mm of f] (h)
+{\textbf{Vùng dữ liệu dùng chung}\\
+Số đo, trạng thái lỗi, dự báo và kết nối};
+
+\node[process,text width=8cm,below=of h] (i)
+{Giao diện web nội bộ\\
+Lưu cấu hình và mô hình vào NVS};
+
+% Luồng khởi tạo
+\draw[edge] (a)--(b);
+\draw[edge] (b)--(c);
+\draw[edge] (c)--(d);
+
+% Điểm phân nhánh chung
+\coordinate (branch) at
+($(d.south)!0.5!(f.north)$);
+
+\draw[edge] (d.south)--(f.north);
+\draw[edge] (branch)-|(e.north);
+\draw[edge] (branch)-|(g.north);
+
+% Ba mũi tên hai chiều thẳng đứng
+\draw[connection]
+(e.south)--(e.south |- h.north);
+
+\draw[connection]
+(f.south)--(h.north);
+
+\draw[connection]
+(g.south)--(g.south |- h.north);
+
+% Kết nối giao diện và lưu trữ
+\draw[connection] (h.south)--(i.north);
+
+\end{tikzpicture}
+\caption{Quá trình khởi tạo và kiến trúc đa tác vụ
+của phần mềm nhúng}
+\label{fig:sw}
+\end{figure}
+
+Hình~\ref{fig:sw} trình bày trình tự khởi tạo và kiến trúc
+đa tác vụ của chương trình. Khi hệ thống khởi động, các
+đầu ra được đặt về mức thấp trước khi cấu hình ngoại vi
+và khởi tạo các chức năng truyền thông.
+
+Sau quá trình khởi tạo, chương trình thực hiện ba nhóm
+tác vụ chính:
+
+\begin{itemize}
+
+    \item \textbf{Tác vụ điều khiển:}
+    thực hiện thu thập dữ liệu cảm biến, xác định trạng
+    thái mức nước, phát hiện lỗi và cập nhật đầu ra điều
+    khiển. Tác vụ được đặt độ ưu tiên 8.
+
+    \item \textbf{Tác vụ modem:}
+    quản lý giao tiếp với modem thông qua tập lệnh AT,
+    xử lý SMS và kết nối dữ liệu PPP. Tác vụ được đặt
+    độ ưu tiên 5.
+
+    \item \textbf{Tác vụ truyền dữ liệu:}
+    thực hiện trao đổi dữ liệu với máy chủ thông qua
+    kết nối mạng và giao thức HTTPS. Tác vụ được đặt
+    độ ưu tiên 4.
+
+\end{itemize}
+
+Tác vụ điều khiển được thiết lập độ ưu tiên cao hơn
+các tác vụ truyền thông nhằm ưu tiên quá trình xử lý
+tín hiệu và điều khiển tại chỗ.
+
+Các tác vụ trao đổi thông tin thông qua vùng dữ liệu
+dùng chung, bao gồm giá trị cảm biến, trạng thái lỗi,
+kết quả dự báo và trạng thái kết nối mạng.
+
+Trong quá trình chờ phản hồi từ máy chủ, tác vụ mạng
+không duy trì khóa truy cập vùng dữ liệu dùng chung.
+Cách thực hiện này giúp hạn chế việc tác vụ điều khiển
+phải chờ các hoạt động truyền thông có độ trễ lớn.
+
+Ngoài ra, tác vụ chính kiểm tra yêu cầu lưu cấu hình
+và mô hình sau mỗi khoảng nghỉ 1,5 s. Dữ liệu cần lưu
+được ghi vào bộ nhớ không mất dữ liệu NVS
+(Non-Volatile Storage), cho phép khôi phục thông tin
+đã lưu khi hệ thống khởi động lại.
+
+\subsection{Cấu hình tích hợp và cấu hình giám sát}
+
+\subsubsection{Quản lý tham số cấu hình}
+
+Trong chương trình tích hợp, các tham số cấu hình được
+lưu trong bộ nhớ NVS và được đọc lại khi hệ thống khởi động.
+Nếu kích thước dữ liệu đã lưu không phù hợp với cấu trúc
+dữ liệu của phiên bản phần mềm hiện hành, chương trình
+sử dụng bộ giá trị mặc định.
+
+Các tham số giới hạn dòng điện và thời gian hoạt động
+của bơm được đặt bằng không trong cấu hình mặc định.
+Cách thiết lập này yêu cầu người sử dụng xác định các
+giới hạn vận hành trước khi cho phép hệ thống hoạt động
+ở chế độ tự động, nhằm hạn chế rủi ro khi chưa hoàn thành
+quá trình cấu hình tải.
+
+
+\subsubsection{Phân tách chương trình phục vụ thực nghiệm}
+
+Để đánh giá độc lập từng nhóm chức năng, bên cạnh chương
+trình tích hợp, một phiên bản giám sát chuyên dụng được
+xây dựng phục vụ quá trình thực nghiệm.
+
+Phiên bản này sử dụng chung hàm đọc cảm biến SHT30,
+thuật toán dự báo và bộ tạo dữ liệu JSON với chương
+trình tích hợp. Tuy nhiên, các chức năng liên quan đến
+điều khiển tải được vô hiệu hóa nhằm hạn chế ảnh hưởng
+của tải ngoài trong quá trình đo kiểm.
+
+Cụ thể, chương trình giám sát không khởi tạo ADC,
+không tạo kênh PWM và duy trì GPIO10, GPIO11 ở mức thấp.
+Máy chủ web nội bộ chỉ đăng ký các đường dẫn sử dụng
+phương thức GET. Hai đại lượng nhiệt độ và độ ẩm vẫn
+được thu thập, xử lý, dự báo và hiển thị cảnh báo
+trên giao diện giám sát.
+
+\bang{So sánh chương trình tích hợp và chương trình giám sát}
+{variants}{p{2.8cm}XX}
+
+Thành phần & Chương trình tích hợp
+& Chương trình giám sát\\
+\midrule
+
+Đọc SHT30
+& Thực hiện theo lịch của tác vụ điều khiển
+& Tác vụ độc lập, đánh thức định kỳ\\
+
+Xử lý mẫu lỗi
+& Đánh giá tuổi của mẫu hợp lệ gần nhất
+& Ghi nhận trạng thái của từng lần đọc\\
+
+Dự báo
+& Khôi phục và lưu hệ số mô hình vào NVS
+& Học mô hình mới từ thời điểm khởi động\\
+
+Web nội bộ
+& Truy cập qua điểm truy cập của bộ điều khiển
+& Truy cập qua mạng trạm hoặc điểm truy cập\\
+
+Điều khiển tải
+& Hoạt động theo cấu hình và các điều kiện cho phép
+& Không đọc tín hiệu phao, khóa đầu ra điều khiển\\
+
+Truyền dữ liệu
+& Gửi dữ liệu HTTPS đến dịch vụ đã cấu hình
+& Thử kết nối HTTPS và ghi nhật ký kết nối\\
+
+\hetbang
+
+
+\subsubsection{Các cấu hình kiểm tra chức năng}
+
+Ngoài hai cấu hình chính được trình bày trong
+bảng trên, các phiên bản phần mềm phục vụ
+kiểm tra từng chức năng được sử dụng trong quá trình
+thực nghiệm.
+
+\begin{itemize}
+
+    \item \textbf{Kiểm tra nhiệt độ, độ ẩm và kết nối mạng:}
+    sử dụng chương trình giám sát để thu thập dữ liệu
+    liên tục qua đêm, đồng thời đánh giá hoạt động của
+    thuật toán dự báo và quá trình truyền dữ liệu.
+
+    \item \textbf{Kiểm tra ADC và giao tiếp USB:}
+    phiên bản thử nghiệm tại bàn được bổ sung
+    tác vụ đọc ADC và chức năng tiếp nhận lệnh qua USB.
+    Giao diện web vẫn được giới hạn ở chức năng đọc dữ liệu.
+
+    \item \textbf{Kiểm tra thuật toán điều khiển:}
+    sử dụng tín hiệu từ các cảm biến phao thực tế để
+    xác định trạng thái và tính toán lệnh điều khiển.
+    Tuy nhiên, lệnh tính được không được đưa đến GPIO10,
+    qua đó cho phép đánh giá thuật toán mà không kích
+    hoạt bơm.
+
+    \item \textbf{Kiểm tra động cơ:}
+    sử dụng chương trình chuyên dụng chỉ cho phép
+    kích hoạt động cơ trong một khoảng thời gian ngắn,
+    một lần sau mỗi lần khởi động. Một bộ định thời
+    riêng trên bộ điều khiển được sử dụng để ngắt
+    tín hiệu điều khiển khi hết thời gian thử nghiệm.
+
+\end{itemize}
+
+Việc phân tách các cấu hình thử nghiệm cho phép đánh giá
+từng nhóm chức năng trong những điều kiện có kiểm soát,
+hạn chế ảnh hưởng giữa các phân hệ và hỗ trợ xác định
+nguyên nhân khi xảy ra sai lệch.
+
+Kết quả thu được từ các cấu hình này được sử dụng để
+đánh giá từng chức năng tương ứng tại Chương 5.
+Các phép thử riêng lẻ không thay thế cho việc kiểm tra
+hoạt động của toàn bộ hệ thống trong cấu hình tích hợp.
+\section{Thuật toán đọc SHT30 và cảnh báo môi trường}
+
+\subsection{Lấy mẫu và kiểm tra khung}
+
+Cảm biến SHT30 giao tiếp với vi điều khiển ESP32-S3
+thông qua bus I$^2$C, sử dụng GPIO8 và GPIO9 với
+tần số xung nhịp 100 kHz.
+
+Chương trình lần lượt kiểm tra hai địa chỉ I$^2$C
+có thể sử dụng của SHT30 là \texttt{0x44} và
+\texttt{0x45}. Tại mỗi địa chỉ, bộ điều khiển gửi
+lệnh đo gồm hai byte \texttt{0x24} và \texttt{0x00},
+tương ứng với chế độ đo đơn, độ lặp lại cao và
+không sử dụng clock stretching.
+
+Sau khi gửi lệnh, chương trình chờ 20 ms để cảm biến
+hoàn thành quá trình chuyển đổi, sau đó đọc khung
+dữ liệu gồm sáu byte. Thời hạn chờ của mỗi thao tác
+truyền hoặc nhận dữ liệu được đặt là 30 ms.
+
+Nếu dữ liệu nhận được tại địa chỉ đầu tiên hợp lệ,
+quá trình tìm kiếm kết thúc mà không cần kiểm tra
+địa chỉ còn lại.
+
+
+\subsubsection{Cấu trúc khung dữ liệu}
+
+Khung dữ liệu trả về từ SHT30 gồm hai từ dữ liệu
+16 bit, tương ứng với nhiệt độ và độ ẩm tương đối.
+Mỗi từ dữ liệu được bảo vệ bằng một mã CRC 8 bit.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    byte/.style={
+        draw=blue!35!black,
+        minimum width=1.85cm,
+        minimum height=1.15cm,
+        align=center,
+        font=\small,
+        fill=blue!4
+    },
+    crcbyte/.style={
+        byte,
+        fill=orange!12
+    }
+]
+
+\node[byte] (b0) at (0,0)
+{Byte 0\\MSB};
+
+\node[byte,anchor=west] (b1) at (b0.east)
+{Byte 1\\LSB};
+
+\node[crcbyte,anchor=west] (b2) at (b1.east)
+{Byte 2\\CRC};
+
+\node[byte,anchor=west] (b3) at (b2.east)
+{Byte 3\\MSB};
+
+\node[byte,anchor=west] (b4) at (b3.east)
+{Byte 4\\LSB};
+
+\node[crcbyte,anchor=west] (b5) at (b4.east)
+{Byte 5\\CRC};
+
+\draw[decorate,decoration={brace,amplitude=5pt}]
+(b0.north west)--(b2.north east)
+node[midway,above=7pt,font=\small\bfseries]
+{Nhiệt độ};
+
+\draw[decorate,decoration={brace,amplitude=5pt}]
+(b3.north west)--(b5.north east)
+node[midway,above=7pt,font=\small\bfseries]
+{Độ ẩm tương đối};
+
+\end{tikzpicture}
+\caption{Cấu trúc khung dữ liệu sáu byte của SHT30}
+\label{fig:shtframe}
+\end{figure}
+
+Theo Hình~\ref{fig:shtframe}, hai byte đầu chứa
+giá trị nhiệt độ dạng số nguyên 16 bit, byte thứ ba
+chứa mã CRC tương ứng. Ba byte tiếp theo có cấu trúc
+tương tự đối với độ ẩm tương đối.
+
+Chương trình tính CRC riêng cho từng cặp byte dữ liệu
+và so sánh với mã CRC nhận được từ cảm biến.
+Thuật toán CRC-8 của SHT30 sử dụng đa thức sinh:
+
+\begin{equation}
+    G(x)=x^8+x^5+x^4+1
+    \label{eq:shtcrc}
+\end{equation}
+
+Đa thức này có biểu diễn hexadecimal là
+\texttt{0x31}, với giá trị khởi tạo \texttt{0xFF}.
+
+Khung dữ liệu chỉ được chấp nhận khi quá trình giao tiếp
+thành công và cả hai mã CRC đều hợp lệ.
+
+
+\subsubsection{Lưu đồ lấy mẫu}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    flow,
+    node distance=8mm,
+    >=Stealth
+]
+
+\node[process,text width=5.5cm] (a)
+{Đến kỳ lấy mẫu\\
+Chọn địa chỉ \texttt{0x44}};
+
+\node[process,text width=5.5cm,below=of a] (b)
+{Gửi lệnh đo \texttt{0x2400}\\
+Chờ 20 ms và đọc sáu byte};
+
+\node[decision,below=of b] (c)
+{Giao tiếp và\\
+hai CRC hợp lệ?};
+
+\node[decision,right=15mm of c] (d)
+{Còn địa chỉ\\
+chưa thử?};
+
+\node[process,text width=3cm,above=of d] (retry)
+{Chọn địa chỉ\\
+\texttt{0x45}};
+
+\node[process,text width=5.5cm,below=of c] (e)
+{Ghép dữ liệu 16 bit\\
+Quy đổi nhiệt độ và độ ẩm};
+
+\node[process,text width=5.5cm,below=of e] (f)
+{Cập nhật cặp số đo\\
+và trạng thái hợp lệ};
+
+\node[process,text width=3cm] (g)
+at (d.center |- f.center)
+{Ghi nhận lỗi đọc};
+
+\node[process,text width=5.5cm,below=12mm of f] (h)
+{Ghi số thứ tự mẫu\\
+Chờ kỳ lấy mẫu tiếp theo};
+
+% Luồng xử lý chính
+\draw[edge] (a)--(b);
+\draw[edge] (b)--(c);
+
+\draw[edge] (c.south)--
+node[tag,right]{Đúng} (e.north);
+
+\draw[edge] (e)--(f);
+\draw[edge] (f)--(h);
+
+% Nhánh kiểm tra lỗi
+\draw[edge] (c.east)--
+node[tag,above]{Sai} (d.west);
+
+\draw[edge] (d.north)--
+node[tag,right]{Có} (retry.south);
+
+\draw[edge] (retry.west)--(b.east);
+
+\draw[edge] (d.south)--
+node[tag,right]{Không} (g.north);
+
+\draw[edge] (g.south)|-(h.east);
+
+% Quay lại chu kỳ lấy mẫu
+\draw[edge]
+(h.west)--++(-7mm,0)|-(a.west);
+
+\end{tikzpicture}
+\caption{Lưu đồ đọc cảm biến SHT30 và kiểm tra CRC}
+\label{fig:shtflow}
+\end{figure}
+
+Hình~\ref{fig:shtflow} trình bày quá trình lấy mẫu
+và kiểm tra tính toàn vẹn của dữ liệu. Nếu quá trình
+giao tiếp hoặc kiểm tra CRC tại địa chỉ đầu tiên
+thất bại, chương trình tiếp tục thử địa chỉ còn lại.
+
+Khi cả hai địa chỉ đều không trả về khung dữ liệu
+hợp lệ, chương trình ghi nhận lỗi đọc và kết thúc
+chu kỳ lấy mẫu hiện tại.
+
+
+\subsubsection{Chuyển đổi dữ liệu cảm biến}
+
+Sau khi kiểm tra CRC thành công, các byte dữ liệu
+được ghép thành hai giá trị số nguyên không dấu
+16 bit:
+
+\begin{equation}
+    S_T = 256B_0+B_1
+    \label{eq:sht_raw_temp}
+\end{equation}
+
+\begin{equation}
+    S_{RH} = 256B_3+B_4
+    \label{eq:sht_raw_hum}
+\end{equation}
+
+Trong đó, $B_i$ là giá trị của byte thứ $i$
+trong khung dữ liệu, được đánh số từ 0 đến 5.
+
+Giá trị nhiệt độ được tính theo công thức:
+
+\begin{equation}
+    T=-45+175\frac{S_T}{65535}
+    \quad [^\circ\mathrm{C}]
+    \label{eq:sht_temp}
+\end{equation}
+
+Độ ẩm tương đối được xác định theo công thức:
+
+\begin{equation}
+    RH=100\frac{S_{RH}}{65535}
+    \quad [\%]
+    \label{eq:sht_hum}
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item $S_T$: giá trị nhiệt độ thô, từ 0 đến 65535.
+    \item $S_{RH}$: giá trị độ ẩm thô, từ 0 đến 65535.
+    \item $T$: nhiệt độ, đơn vị $^\circ$C.
+    \item $RH$: độ ẩm tương đối, đơn vị \%.
+\end{itemize}
+
+Hai đại lượng được cập nhật đồng thời khi cả hai
+mã CRC đều hợp lệ. Cách xử lý này giúp duy trì
+tính nhất quán của cặp dữ liệu nhiệt độ và độ ẩm
+trong cùng một chu kỳ lấy mẫu.
+
+Khi quá trình đọc thất bại, giá trị hợp lệ gần nhất
+có thể vẫn được giữ trong bộ nhớ. Giao diện giám sát
+sử dụng trạng thái hợp lệ của dữ liệu để phân biệt
+giá trị đã lưu với kết quả của phép đo mới.
+
+Trong nhật ký thực nghiệm, địa chỉ I$^2$C được
+biểu diễn dưới dạng số thập phân. Do đó, giá trị 68
+tương ứng với địa chỉ \texttt{0x44}, còn giá trị 69
+tương ứng với địa chỉ \texttt{0x45}.
+\subsection{Kiểm tra ngưỡng theo thời gian}
+
+Thuật toán cảnh báo môi trường được thiết kế nhằm phát hiện
+các trường hợp nhiệt độ hoặc độ ẩm vượt ra ngoài phạm vi
+cho phép trong một khoảng thời gian xác định, thay vì
+kích hoạt cảnh báo ngay tại thời điểm vượt ngưỡng.
+
+Mỗi đại lượng được thiết lập một giới hạn dưới, một giới
+hạn trên và một mốc thời gian bắt đầu vượt ngưỡng riêng.
+Các tham số sử dụng trong cấu hình thử nghiệm được trình
+bày tại Bảng~\ref{tab:envthreshold}.
+
+\bang{Thông số cảnh báo môi trường trong cấu hình thử nghiệm}
+{envthreshold}{Xccc}
+
+Đại lượng & Giới hạn dưới & Giới hạn trên
+& Thời gian xác nhận\\
+\midrule
+
+Nhiệt độ & $15\degC$ & $30\degC$ & 60 s\\
+
+Độ ẩm tương đối & 30\,\%RH & 70\,\%RH & 60 s\\
+
+\hetbang
+
+Các giá trị trên được sử dụng để minh họa và kiểm tra
+hoạt động của thuật toán. Điều kiện môi trường phù hợp
+trong ứng dụng thực tế cần được xác định theo đặc tính
+của sản phẩm cần bảo quản.
+
+
+\subsubsection{Điều kiện phát hiện vượt ngưỡng}
+
+Gọi $x(t)$ là giá trị của đại lượng được giám sát
+tại thời điểm $t$, $L_x$ và $U_x$ lần lượt là giới hạn
+dưới và giới hạn trên của đại lượng đó.
+
+Trạng thái vượt ngưỡng được xác định theo biểu thức:
+
+\begin{equation}
+    V_x(t)=
+    \begin{cases}
+        1, & x(t)<L_x \text{ hoặc } x(t)>U_x,\\
+        0, & L_x\leq x(t)\leq U_x.
+    \end{cases}
+    \label{eq:threshold_condition}
+\end{equation}
+
+Trong đó, $V_x(t)=1$ biểu thị đại lượng đang nằm
+ngoài phạm vi cho phép.
+
+Do chương trình sử dụng phép so sánh nghiêm ngặt,
+giá trị bằng giới hạn dưới hoặc giới hạn trên vẫn
+được xem là nằm trong phạm vi cho phép.
+
+Khi phát hiện mẫu hợp lệ vượt ngưỡng lần đầu,
+chương trình ghi nhận thời điểm bắt đầu $t_0$.
+Thời gian vượt ngưỡng được xác định bởi:
+
+\begin{equation}
+    \Delta t_x=t-t_0
+    \label{eq:threshold_duration}
+\end{equation}
+
+Cảnh báo chỉ được kích hoạt khi điều kiện vượt ngưỡng
+được duy trì qua các lần kiểm tra trong khoảng thời gian
+không nhỏ hơn thời gian xác nhận $\tau_x$.
+
+\begin{equation}
+    A_x(t)=
+    \begin{cases}
+        1, & Q_x(t)=1,\ V_x(t)=1,\
+             \Delta t_x\geq\tau_x,\\
+        0, & \text{các trường hợp còn lại}.
+    \end{cases}
+    \label{eq:environment_alarm}
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item $Q_x(t)$: trạng thái hợp lệ của mẫu dữ liệu.
+    \item $V_x(t)$: trạng thái vượt ngưỡng.
+    \item $A_x(t)$: trạng thái cảnh báo của đại lượng.
+    \item $\Delta t_x$: thời gian vượt ngưỡng, đơn vị s.
+    \item $\tau_x$: thời gian xác nhận cảnh báo, đơn vị s.
+\end{itemize}
+
+Nhiệt độ và độ ẩm sử dụng các bộ đếm thời gian độc lập.
+Do đó, quá trình xác nhận cảnh báo của đại lượng này
+không làm thay đổi thời gian xác nhận của đại lượng còn lại.
+
+
+\subsubsection{Lưu đồ xử lý cảnh báo}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    flow,
+    node distance=8mm,
+    >=Stealth
+]
+
+\node[process,text width=5.5cm] (a)
+{Xét một đại lượng tại thời điểm $t$};
+
+\node[decision,below=of a] (b)
+{Mẫu hợp lệ và\\
+ngoài giới hạn?};
+
+\node[process,text width=3.5cm,right=14mm of b] (c)
+{Xóa mốc vượt ngưỡng\\
+và cờ cảnh báo};
+
+\node[process,text width=5.5cm,below=of b] (d)
+{Nếu vượt ngưỡng lần đầu,\\
+ghi nhận $t_0=t$};
+
+\node[decision,below=of d] (e)
+{$t-t_0\geq\tau_x$?};
+
+\node[process,text width=3.5cm] (f)
+at (c.center |- e.center)
+{Giữ nguyên mốc $t_0$\\
+Chờ lần kiểm tra sau};
+
+\node[process,text width=5.5cm,below=of e] (g)
+{Kích hoạt bit cảnh báo\\
+của đại lượng};
+
+\node[process,text width=5.5cm,below=17mm of g] (h)
+{Tổng hợp trạng thái cảnh báo};
+
+% Luồng xử lý chính
+\draw[edge] (a.south)--(b.north);
+
+\draw[edge] (b.south)--
+node[tag,right]{Có} (d.north);
+
+\draw[edge] (d.south)--(e.north);
+
+\draw[edge] (e.south)--
+node[tag,right]{Có} (g.north);
+
+% Các nhánh xử lý bên phải
+\draw[edge] (b.east)--
+node[tag,above]{Không} (c.west);
+
+\draw[edge] (e.east)--
+node[tag,above]{Không} (f.west);
+
+% Đường hội tụ chung
+\coordinate (merge) at
+($(g.south)!0.5!(h.north)$);
+
+\coordinate (bus) at
+([xshift=6mm]c.east);
+
+\draw[draw=blue!35!black,line width=0.8pt]
+(c.east)--(bus);
+
+\draw[draw=blue!35!black,line width=0.8pt]
+(f.east)--(f.east -| bus);
+
+\draw[draw=blue!35!black,line width=0.8pt]
+(bus)|-(merge);
+
+\draw[draw=blue!35!black,line width=0.8pt]
+(g.south)--(merge);
+
+\draw[edge] (merge)--(h.north);
+
+\end{tikzpicture}
+\caption{Lưu đồ xác nhận vượt ngưỡng theo thời gian
+cho từng đại lượng môi trường}
+\label{fig:alarmflow}
+\end{figure}
+
+Hình~\ref{fig:alarmflow} mô tả quá trình xác nhận
+cảnh báo đối với từng đại lượng. Khi mẫu dữ liệu không
+hợp lệ hoặc giá trị trở về phạm vi cho phép, mốc thời
+gian vượt ngưỡng và cờ cảnh báo tương ứng được xóa.
+
+Nếu điều kiện vượt ngưỡng vẫn được duy trì nhưng chưa
+đủ thời gian xác nhận, chương trình giữ nguyên mốc
+$t_0$ để tiếp tục đánh giá tại lần kiểm tra tiếp theo.
+
+
+\subsubsection{Đặc điểm và giới hạn của thuật toán}
+
+Ví dụ, với thời gian xác nhận cảnh báo là 60 s,
+nếu nhiệt độ vượt ngưỡng trong 40 s, sau đó trở về
+phạm vi cho phép rồi tiếp tục vượt ngưỡng trong 30 s,
+chương trình chưa kích hoạt cảnh báo.
+
+Nguyên nhân là thời gian vượt ngưỡng được tính riêng
+cho từng khoảng vượt ngưỡng liên tục, không cộng dồn
+các khoảng thời gian bị gián đoạn.
+
+Cơ chế này giúp hạn chế cảnh báo do các biến động
+ngắn hạn của môi trường hoặc nhiễu nhất thời trong
+quá trình đo.
+
+Tuy nhiên, thuật toán hiện tại chưa sử dụng vùng trễ
+ngưỡng (hysteresis). Khi giá trị đo dao động gần
+giới hạn cho phép, bộ đếm thời gian có thể bị đặt
+lại nhiều lần, làm chậm quá trình xác nhận cảnh báo.
+
+Đây là một giới hạn của phương pháp hiện tại và có
+thể được cải thiện bằng cách sử dụng các ngưỡng kích
+hoạt và giải trừ cảnh báo khác nhau trong các phiên
+bản phát triển tiếp theo.
+\section{Dự báo nhiệt độ và độ ẩm}
+
+\subsection{Phương án xây dựng mô hình dự báo}
+
+Bên cạnh chức năng giám sát và cảnh báo theo ngưỡng,
+hệ thống được bổ sung chức năng dự báo nhiệt độ và
+độ ẩm nhằm cung cấp thông tin về xu hướng biến đổi
+của môi trường trong tương lai.
+
+Thuật toán bình phương tối thiểu đệ quy
+(Recursive Least Squares -- RLS) được sử dụng để
+cập nhật các hệ số của mô hình hồi quy trực tuyến
+ngay trên vi điều khiển ESP32-S3.
+
+Khác với phương pháp huấn luyện theo lô, RLS cho phép
+cập nhật mô hình khi có thêm dữ liệu mới mà không
+cần lưu trữ và xử lý lại toàn bộ tập dữ liệu lịch sử.
+
+Hệ thống thực hiện dự báo tại năm khoảng thời gian dự báo thời gian:
+
+\begin{equation}
+    h \in \{5,10,20,30,60\}\ \text{phút}.
+\end{equation}
+
+Tại mỗi khoảng thời gian dự báo, hai mô hình hồi quy độc lập
+được sử dụng để dự báo nhiệt độ và độ ẩm.
+Như vậy, hệ thống duy trì tổng cộng 10 mô hình
+hồi quy trong quá trình hoạt động.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    flow,
+    node distance=7mm,
+    >=Stealth,
+    horizon/.style={
+        process,
+        text width=2.15cm,
+        minimum height=2.5cm,
+        font=\small
+    },
+    wire/.style={
+        draw=blue!35!black,
+        line width=0.8pt
+    }
+]
+
+\node[process,text width=7cm] (sensor)
+{Cảm biến SHT30\\
+Lấy mẫu mỗi 2 s};
+
+\node[process,text width=7cm,below=of sensor] (sample)
+{Lấy dữ liệu cho bộ dự báo\\
+Một cặp nhiệt độ, độ ẩm mỗi phút};
+
+\node[process,text width=7cm,below=of sample] (feature)
+{Xây dựng véc-tơ đặc trưng $x_k$\\
+4 thành phần đầu vào};
+
+% Các khoảng thời gian dự báo
+\node[horizon,below=14mm of feature] (h20)
+{\textbf{$h=20$ phút}\\[2pt]
+Bộ đệm 20 ô\\[4pt]
+RLS nhiệt độ\\
+RLS độ ẩm};
+
+\node[horizon,left=3mm of h20] (h10)
+{\textbf{$h=10$ phút}\\[2pt]
+Bộ đệm 10 ô\\[4pt]
+RLS nhiệt độ\\
+RLS độ ẩm};
+
+\node[horizon,left=3mm of h10] (h5)
+{\textbf{$h=5$ phút}\\[2pt]
+Bộ đệm 5 ô\\[4pt]
+RLS nhiệt độ\\
+RLS độ ẩm};
+
+\node[horizon,right=3mm of h20] (h30)
+{\textbf{$h=30$ phút}\\[2pt]
+Bộ đệm 30 ô\\[4pt]
+RLS nhiệt độ\\
+RLS độ ẩm};
+
+\node[horizon,right=3mm of h30] (h60)
+{\textbf{$h=60$ phút}\\[2pt]
+Bộ đệm 60 ô\\[4pt]
+RLS nhiệt độ\\
+RLS độ ẩm};
+
+\node[process,text width=8cm,below=14mm of h20] (output)
+{Giới hạn và công bố kết quả\\
+5 dự báo nhiệt độ và 5 dự báo độ ẩm};
+
+% Luồng chính
+\draw[edge] (sensor)--(sample);
+\draw[edge] (sample)--(feature);
+
+% Đường phân phối đầu vào
+\coordinate (topbus) at
+($(feature.south)!0.5!(h20.north)$);
+
+\draw[wire] (feature.south)--(topbus);
+
+\draw[wire]
+(h5.north |- topbus)--(h60.north |- topbus);
+
+\foreach \n in {h5,h10,h20,h30,h60}{
+    \draw[edge] (\n.north |- topbus)--(\n.north);
+}
+
+% Đường tổng hợp đầu ra
+\coordinate (bottombus) at
+($(h20.south)!0.5!(output.north)$);
+
+\draw[wire]
+(h5.south |- bottombus)--(h60.south |- bottombus);
+
+\foreach \n in {h5,h10,h20,h30,h60}{
+    \draw[wire] (\n.south)--(\n.south |- bottombus);
+}
+
+\draw[edge] (bottombus)--(output.north);
+
+\end{tikzpicture}
+\caption{Kiến trúc bộ dự báo đa khoảng thời gian dự báo sử dụng RLS}
+\label{fig:rls_architecture}
+\end{figure}
+
+\subsection{Tổ chức dữ liệu theo từng khoảng thời gian dự báo}
+
+\subsubsection{Chu kỳ cập nhật mô hình}
+
+Cảm biến SHT30 được lấy mẫu với chu kỳ 2 s.
+Tuy nhiên, bộ dự báo chỉ tiếp nhận một cặp giá trị
+nhiệt độ và độ ẩm cùng trạng thái hợp lệ sau mỗi phút.
+
+Chu kỳ cập nhật mô hình được tách khỏi chu kỳ lấy mẫu
+cảm biến. Giá trị sử dụng để học là mẫu tại thời điểm
+cập nhật mô hình, không phải giá trị trung bình của
+toàn bộ các mẫu trong một phút.
+
+Mỗi khoảng thời gian dự báo $h$ sử dụng một bộ đệm vòng (vùng lưu dữ liệu có số vị trí cố định và được sử dụng lại theo thứ tự)
+(ring buffer) có $h$ phần tử để lưu thông tin đầu vào
+phục vụ việc xây dựng các cặp dữ liệu học.
+
+
+\subsubsection{Xây dựng véc-tơ đặc trưng}
+
+Tại phút thứ $k$, véc-tơ đặc trưng đầu vào được
+xác định như sau:
+
+\begin{equation}
+    x_k =
+    \begin{bmatrix}
+        1\\[2pt]
+        \dfrac{T_k-25}{10}\\[6pt]
+        \dfrac{H_k-60}{30}\\[6pt]
+        \mathrm{clip}(T_k-T_{k-1},-3,3)
+    \end{bmatrix}
+    \label{eq:forecast_features}
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item $T_k$: nhiệt độ tại phút thứ $k$,
+    đơn vị $^\circ$C.
+
+    \item $H_k$: độ ẩm tương đối tại phút thứ $k$,
+    biểu diễn theo thang từ 0 đến 100.
+
+    \item $T_{k-1}$: nhiệt độ tại phút liền trước.
+
+    \item Thành phần thứ nhất có giá trị bằng 1,
+    tương ứng với hệ số tự do của mô hình hồi quy.
+
+    \item Thành phần cuối biểu diễn xu hướng thay đổi
+    nhiệt độ trong một phút.
+\end{itemize}
+
+Hai hằng số 25 và 60 được sử dụng để đặt tâm cho
+các biến nhiệt độ và độ ẩm. Các hệ số chia 10 và 30
+giúp điều chỉnh thang giá trị của hai đặc trưng.
+
+Hàm giới hạn được định nghĩa như sau:
+
+\begin{equation}
+    \mathrm{clip}(z,a,b)=
+    \min\left(\max(z,a),b\right).
+    \label{eq:clip}
+\end{equation}
+
+Việc giới hạn thành phần xu hướng nhiệt độ trong
+khoảng $[-3,3]$ giúp hạn chế ảnh hưởng của các
+biến động lớn lên đầu vào của mô hình.
+
+Nếu không có mẫu hợp lệ tại phút liền trước,
+thành phần xu hướng được đặt bằng không.
+
+Hai mô hình dự báo nhiệt độ và độ ẩm sử dụng
+chung véc-tơ đặc trưng $x_k$, nhưng có các véc-tơ
+trọng số độc lập.
+
+Trong phiên bản hiện tại, tốc độ biến thiên độ ẩm
+chưa được sử dụng như một đặc trưng riêng.
+Đây là một giới hạn của tập đặc trưng đầu vào.
+
+
+\subsubsection{Xây dựng cặp dữ liệu học}
+
+Đối với khoảng thời gian dự báo $h$, tại thời điểm $k+h$,
+chương trình có thể xác định độ biến thiên thực tế
+của nhiệt độ và độ ẩm so với thời điểm $k$:
+
+\begin{align}
+    d_{T,k}^{(h)} &= T_{k+h}-T_k,\\
+    d_{H,k}^{(h)} &= H_{k+h}-H_k.
+\end{align}
+
+Trong đó, $d_{T,k}^{(h)}$ có đơn vị $^\circ$C,
+còn $d_{H,k}^{(h)}$ có đơn vị điểm phần trăm.
+
+Các cặp dữ liệu học tương ứng được xác định bởi:
+
+\begin{align}
+    \mathcal{D}_{T,k}^{(h)}
+        &= \left(x_k,d_{T,k}^{(h)}\right),\\
+    \mathcal{D}_{H,k}^{(h)}
+        &= \left(x_k,d_{H,k}^{(h)}\right).
+\end{align}
+
+Véc-tơ đặc trưng và các giá trị tại thời điểm $k$
+được lưu trong bộ đệm vòng. Khi mẫu tại thời điểm
+$k+h$ xuất hiện, chương trình truy xuất thông tin
+đã lưu để xây dựng cặp dữ liệu học.
+
+Chỉ những cặp có dữ liệu hợp lệ tại cả hai đầu
+của khoảng thời gian dự báo mới được sử dụng
+để cập nhật mô hình.
+
+
+\subsubsection{Thời gian khởi động mô hình}
+
+Mỗi mô hình cần tối thiểu 30 cặp dữ liệu học
+hợp lệ trước khi được phép công bố kết quả dự báo.
+
+Trong điều kiện có đủ mẫu hợp lệ và mô hình được
+khởi tạo từ đầu, thời gian cần thiết để thu được
+30 cặp dữ liệu học tại khoảng thời gian dự báo $h$ là:
+
+\begin{equation}
+    t_{\mathrm{ready}}=h+30
+    \quad [\text{phút}].
+\end{equation}
+
+Sau khi công bố dự báo đầu tiên, hệ thống cần
+chờ thêm $h$ phút để nhận được giá trị thực tế
+tương ứng và đánh giá sai số.
+
+Do đó, thời điểm đánh giá dự báo đầu tiên là:
+
+\begin{equation}
+    t_{\mathrm{eval}}=2h+30
+    \quad [\text{phút}].
+\end{equation}
+
+\bang{Thời gian khởi động mô hình trong điều kiện đủ mẫu}
+{warm}{Xcccc}
+
+\shortstack{Khoảng thời gian dự báo\\(phút)}
+& \shortstack{Số ô\\đệm}
+& \shortstack{Cặp đầu\\(phút)}
+& \shortstack{Đủ 30 cặp\\(phút)}
+& \shortstack{Đánh giá lần đầu\\(phút)}\\
+\midrule
+
+5  & 5  & 6  & 35 & 40\\
+10 & 10 & 11 & 40 & 50\\
+20 & 20 & 21 & 50 & 70\\
+30 & 30 & 31 & 60 & 90\\
+60 & 60 & 61 & 90 & 150\\
+
+\hetbang
+
+Bảng~\ref{tab:warm} được tính từ thời điểm khởi động,
+với mẫu đầu tiên được tiếp nhận tại phút thứ nhất.
+
+Nếu quá trình thu thập dữ liệu xuất hiện mẫu lỗi
+hoặc khoảng trống, thời gian đạt đủ 30 cặp học
+có thể kéo dài hơn các giá trị trong bảng.
+
+Điều kiện đủ 30 cặp học chỉ được sử dụng để xác định
+thời điểm cho phép công bố dự báo, không đồng nghĩa
+với việc mô hình đã hội tụ hoặc đạt độ chính xác
+mong muốn.
+
+
+\subsection{Cập nhật hệ số RLS}
+
+\subsubsection{Mô hình hồi quy}
+
+Tại mỗi khoảng thời gian dự báo, độ biến thiên của nhiệt độ
+và độ ẩm được ước lượng bằng mô hình hồi quy tuyến tính:
+
+\begin{align}
+    \widehat{d}_{T,k}^{(h)}
+        &= \left(w_T^{(h)}\right)^\mathsf{T}x_k,\\
+    \widehat{d}_{H,k}^{(h)}
+        &= \left(w_H^{(h)}\right)^\mathsf{T}x_k.
+\end{align}
+
+Trong đó, $w_T^{(h)}$ và $w_H^{(h)}$ là hai
+véc-tơ trọng số có kích thước $4\times1$.
+
+Mỗi mô hình duy trì một véc-tơ trọng số $w$
+và một ma trận $P$ có kích thước $4\times4$.
+
+Các giá trị khởi tạo được xác định như sau:
+
+\begin{equation}
+    w_0 =
+    \begin{bmatrix}
+        0&0&0&0
+    \end{bmatrix}^{\mathsf{T}},
+    \qquad
+    P_0=4I_4.
+\end{equation}
+
+Trong đó, $I_4$ là ma trận đơn vị cấp 4.
+
+
+\subsubsection{Thuật toán cập nhật đệ quy}
+
+RLS thực hiện cập nhật các hệ số hồi quy khi
+có thêm một cặp dữ liệu học hợp lệ.
+
+Với hệ số quên $\lambda=0{,}995$, thuật toán
+thực hiện các bước tính toán sau:
+
+\begin{align}
+    u &= Px,\\
+    q &= \lambda+x^\mathsf{T}u,\\
+    e &= d-w^\mathsf{T}x,\\
+    w_{\mathrm{mới}} &= w+\frac{ue}{q},\\
+    P_{\mathrm{mới}} &=
+    \frac{1}{\lambda}
+    \left(P-\frac{uu^\mathsf{T}}{q}\right).
+    \label{eq:rls_update}
+\end{align}
+
+Trong đó:
+
+\begin{itemize}
+    \item $x$: véc-tơ đặc trưng tại đầu khoảng dự báo.
+
+    \item $d$: độ biến thiên thực tế của đại lượng
+    trong khoảng dự báo.
+
+    \item $e$: sai số giữa độ biến thiên thực tế
+    và độ biến thiên do mô hình ước lượng.
+
+    \item $P$: ma trận liên quan đến nghịch đảo
+    tương quan của các véc-tơ đặc trưng.
+
+    \item $\lambda$: hệ số quên, xác định mức độ
+    ảnh hưởng của dữ liệu lịch sử đến quá trình học.
+\end{itemize}
+
+Hệ số quên nhỏ hơn 1 làm giảm dần ảnh hưởng của
+dữ liệu cũ, cho phép mô hình thích nghi với sự
+thay đổi của môi trường theo thời gian.
+
+Giá trị $\lambda=0{,}995$ được sử dụng trong phiên bản
+phần mềm hiện tại. Việc xác định giá trị tối ưu
+cần dựa trên dữ liệu thực nghiệm và đặc tính biến
+đổi của môi trường được giám sát.
+
+
+\subsubsection{Giới hạn ma trận cập nhật}
+
+Trong điều kiện đầu vào ít biến thiên, một số thành
+phần của ma trận $P$ có thể tăng trong quá trình
+cập nhật đệ quy.
+
+Để hạn chế hiện tượng này, chương trình xác định
+phần tử lớn nhất trên đường chéo chính:
+
+\begin{equation}
+    p_{\max}=\max_{1\leq i\leq4}P_{ii}.
+\end{equation}
+
+Nếu $p_{\max}>1000$, toàn bộ ma trận được
+điều chỉnh theo biểu thức:
+
+\begin{equation}
+    P\leftarrow\frac{1000}{p_{\max}}P.
+    \label{eq:rls_limit}
+\end{equation}
+
+Đây là biện pháp giới hạn độ lớn của ma trận
+trong quá trình cập nhật, không phải điều kiện
+bảo đảm tuyệt đối tính ổn định số của thuật toán.
+
+Ảnh hưởng của phép giới hạn và tính ổn định của
+mô hình khi hoạt động liên tục trong thời gian dài
+cần được đánh giá thêm bằng thực nghiệm.
+
+
+\subsection{Tính toán và giới hạn kết quả dự báo}
+
+Độ biến thiên dự báo được giới hạn trước khi cộng
+vào giá trị đo hiện tại:
+
+\begin{align}
+    \widetilde{d}_{T,k}^{(h)}
+        &= \mathrm{clip}
+        \left(\widehat{d}_{T,k}^{(h)},-10,10\right),\\
+    \widetilde{d}_{H,k}^{(h)}
+        &= \mathrm{clip}
+        \left(\widehat{d}_{H,k}^{(h)},-30,30\right).
+\end{align}
+
+Giá trị nhiệt độ dự báo được xác định bởi:
+
+\begin{equation}
+    \widehat{T}_{k+h}
+        =T_k+\widetilde{d}_{T,k}^{(h)}.
+\end{equation}
+
+Giá trị độ ẩm dự báo được xác định bởi:
+
+\begin{equation}
+    \widehat{H}_{k+h}
+        =\mathrm{clip}
+        \left(
+            H_k+\widetilde{d}_{H,k}^{(h)},0,100
+        \right).
+\end{equation}
+
+Như vậy, độ biến thiên dự báo của nhiệt độ được
+giới hạn trong khoảng $\pm10\degC$, còn độ biến thiên
+độ ẩm được giới hạn trong khoảng $\pm30$ điểm
+phần trăm.
+
+Ngoài ra, giá trị độ ẩm dự báo cuối cùng được giới
+hạn trong khoảng từ 0 đến 100\,\%RH để phù hợp
+với miền giá trị của đại lượng vật lý.
+
+Các giới hạn này là tham số thiết kế của phần mềm,
+được sử dụng nhằm hạn chế các kết quả dự báo có
+độ biến thiên quá lớn.
+
+Sai số dự báo được tính dựa trên giá trị cuối cùng
+sau khi thực hiện các phép giới hạn, tương ứng với
+giá trị được cung cấp cho giao diện giám sát.
+
+\subsection{Trình tự học và đánh giá sai số}
+
+\subsubsection{Phương pháp đánh giá trực tuyến}
+
+Do mô hình được cập nhật liên tục trong quá trình
+vận hành, hệ thống áp dụng phương pháp đánh giá
+trước khi học (Test-then-Train).
+
+Tại thời điểm $k$, khi nhận được mẫu dữ liệu mới,
+chương trình truy xuất thông tin đã lưu tại thời
+điểm $k-h$ trong bộ đệm vòng tương ứng với khoảng thời gian
+dự báo $h$.
+
+Nếu dữ liệu tại hai đầu khoảng thời gian đều hợp lệ
+và dự báo trước đó đủ điều kiện đánh giá, chương
+trình sử dụng giá trị dự báo đã lưu để tính sai số
+trước khi cập nhật các hệ số của mô hình RLS.
+
+Trình tự này bảo đảm kết quả dự báo được đánh giá
+dựa trên thông tin có sẵn tại thời điểm công bố,
+không sử dụng giá trị thực tế trong tương lai để
+điều chỉnh lại dự báo đã thực hiện.
+
+
+\subsubsection{Chỉ tiêu đánh giá sai số}
+
+Sai số tuyệt đối của một dự báo được xác định bởi:
+
+\begin{equation}
+    a_n=\left|y_n-\widehat{y}_n\right|
+    \label{eq:absolute_error}
+\end{equation}
+
+Trong đó, $y_n$ là giá trị thực tế và
+$\widehat{y}_n$ là giá trị dự báo đã được lưu
+tại thời điểm trước đó.
+
+Sai số tuyệt đối trung bình
+(Mean Absolute Error -- MAE) được xác định bởi:
+
+\begin{equation}
+    \mathrm{MAE}_n=
+    \frac{1}{n}\sum_{i=1}^{n}
+    \left|y_i-\widehat{y}_i\right|.
+    \label{eq:mae}
+\end{equation}
+
+Để tránh phải lưu toàn bộ lịch sử sai số,
+chương trình sử dụng công thức cập nhật
+trung bình tích lũy:
+
+\begin{equation}
+    E_n=E_{n-1}+
+    \frac{a_n-E_{n-1}}{n}.
+    \label{eq:incremental_mae}
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item $E_n$: MAE sau $n$ lần đánh giá.
+    \item $E_{n-1}$: MAE trước lần cập nhật hiện tại.
+    \item $a_n$: sai số tuyệt đối của dự báo mới.
+    \item $n$: số dự báo hợp lệ đã được đánh giá.
+\end{itemize}
+
+Đối với nhiệt độ, MAE có đơn vị $^\circ$C.
+Đối với độ ẩm tương đối, MAE được biểu diễn
+theo đơn vị điểm phần trăm.
+
+Cách cập nhật này chỉ yêu cầu lưu giá trị trung
+bình hiện tại và số lần đánh giá, không cần lưu
+toàn bộ các sai số trước đó.
+
+
+\subsubsection{Phương pháp dự báo đối chứng}
+
+Để đánh giá hiệu quả của thuật toán RLS,
+hệ thống sử dụng phương pháp giữ nguyên giá trị
+hiện tại (Persistence Model) làm mô hình đối chứng.
+
+Theo phương pháp này, giá trị dự báo tại thời
+điểm $k+h$ được xác định bởi:
+
+\begin{align}
+    \widehat{T}_{k+h}^{\mathrm{base}} &= T_k,\\
+    \widehat{H}_{k+h}^{\mathrm{base}} &= H_k.
+\end{align}
+
+Phương pháp đối chứng giả định nhiệt độ và độ ẩm
+không thay đổi trong khoảng thời gian dự báo.
+
+Cùng một bộ đếm số lần đánh giá được sử dụng cho
+mô hình RLS và phương pháp đối chứng tương ứng.
+Hai phương pháp được đánh giá trên cùng các cặp
+dữ liệu hợp lệ và cùng khoảng thời gian dự báo.
+
+Điều này giúp hạn chế sai lệch khi so sánh MAE
+do sự khác biệt về số lượng hoặc thời điểm
+của các mẫu được đánh giá.
+
+
+\subsubsection{Lưu đồ học và đánh giá trực tuyến}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    flow,
+    node distance=8mm,
+    >=Stealth
+]
+
+\node[process,text width=6cm] (a)
+{Nhận mẫu tại phút $k$\\
+Truy xuất ô dữ liệu $k-h$};
+
+\node[decision,below=of a] (b)
+{Hai đầu khoảng\\
+đều hợp lệ?};
+
+\node[process,text width=6cm,below=of b] (c)
+{Đánh giá dự báo cũ nếu đủ điều kiện\\
+Cập nhật MAE của hai phương pháp};
+
+\node[process,text width=6cm,below=of c] (d)
+{Tính chênh lệch thực tế\\
+Cập nhật hệ số RLS};
+
+\node[process,text width=3cm,right=12mm of b] (e)
+{Bỏ qua cặp thiếu\\
+Giữ nguyên hệ số};
+
+\node[process,text width=6cm,below=15mm of d] (f)
+{Xây dựng đặc trưng mới\\
+Tính và giới hạn dự báo $k+h$};
+
+\node[process,text width=6cm,below=of f] (g)
+{Lưu đặc trưng, dự báo, cờ hợp lệ\\
+và cờ đủ 30 cặp vào bộ đệm};
+
+\node[process,text width=6cm,below=of g] (h)
+{Dịch vị trí bộ đệm vòng\\
+Tiếp tục xét khoảng thời gian dự báo khác};
+
+% Luồng chính
+\draw[edge] (a)--(b);
+
+\draw[edge] (b.south)--
+node[tag,right]{Có} (c.north);
+
+\draw[edge] (c)--(d);
+
+% Nhánh dữ liệu không hợp lệ
+\draw[edge] (b.east)--
+node[tag,above]{Không} (e.west);
+
+% Điểm hội tụ
+\coordinate (merge) at
+($(d.south)!0.5!(f.north)$);
+
+\draw[draw=blue!35!black,line width=0.8pt]
+(d.south)--(merge);
+
+\draw[draw=blue!35!black,line width=0.8pt]
+(e.south)|-(merge);
+
+\fill[blue!35!black] (merge) circle (1.3pt);
+
+\draw[edge] (merge)--(f.north);
+
+% Lưu kết quả và chuyển khoảng thời gian dự báo
+\draw[edge] (f)--(g);
+\draw[edge] (g)--(h);
+
+\end{tikzpicture}
+\caption{Trình tự học trực tuyến và đánh giá
+dự báo đã đến hạn}
+\label{fig:rls}
+\end{figure}
+
+Quy trình trong Hình~\ref{fig:rls} được thực hiện
+độc lập đối với năm khoảng thời gian dự báo dự báo.
+
+Khi một cặp dữ liệu không hợp lệ, chương trình
+không cập nhật hệ số RLS và không sử dụng cặp đó
+để đánh giá sai số.
+
+Dữ liệu được lưu tại ô hiện tại kèm theo trạng
+thái hợp lệ và trạng thái sẵn sàng của mô hình.
+Các trạng thái này được sử dụng để xác định điều
+kiện học và đánh giá khi ô dữ liệu đến hạn.
+
+
+\subsubsection{Quản lý bộ nhớ và lưu trạng thái mô hình}
+
+Tổng số phần tử của năm bộ đệm vòng được xác định
+bởi:
+
+\begin{equation}
+    N_{\mathrm{buffer}}=
+    \sum_{h\in\{5,10,20,30,60\}}h=125.
+\end{equation}
+
+Việc sử dụng bộ đệm vòng giúp giới hạn số phần tử
+cần lưu, không phụ thuộc vào tổng thời gian
+hoạt động của hệ thống.
+
+Trong chương trình tích hợp, khi người sử dụng
+thay đổi hệ số bù nhiệt độ hoặc độ ẩm, mô hình
+dự báo được đặt lại nhằm tránh kết hợp dữ liệu
+trước và sau quá trình hiệu chỉnh.
+
+Các hệ số mô hình có thể được lưu vào bộ nhớ NVS
+sau mỗi 60 lần cập nhật theo chu kỳ phút.
+
+Khi hệ thống khởi động lại, bộ đệm chứa các mẫu
+đang chờ đối chiếu được tạo mới. Do đó, các dự báo
+chưa đến hạn trước thời điểm khởi động lại không
+được tiếp tục sử dụng để đánh giá sai số.
+
+\subsection{Kiểm tra thứ tự mức}
+
+Gọi $L$, $M$ và $H$ lần lượt là ba bit trạng thái
+của phao tại các vị trí LOW, MID và HIGH.
+Trong đó, giá trị 0 tương ứng với trạng thái khô
+và giá trị 1 tương ứng với trạng thái ướt.
+
+Khi cả ba kênh điện áp đều được phân loại hợp lệ,
+mã trạng thái tổng hợp được xác định bởi:
+
+\begin{equation}
+    b=L+2M+4H.
+    \label{eq:float_bitmask}
+\end{equation}
+
+Các đầu nối cảm biến trên bo mạch được bố trí
+theo Bảng~\ref{tab:float_mapping}.
+
+\bang{Ánh xạ tín hiệu phao trên bo mạch}
+{float_mapping}{Xccc}
+
+Vị trí phao & Đầu nối & Chân GPIO & Trọng số bit\\
+\midrule
+LOW  & J502 & GPIO5 & 1\\
+MID  & J503 & GPIO6 & 2\\
+HIGH & J504 & GPIO7 & 4\\
+
+\hetbang
+
+Chương trình lưu kết quả đo theo thứ tự chân trên bo mạch,
+sau đó ánh xạ về LOW, MID, HIGH khi xây dựng mã trạng thái tổng hợp.
+
+Trong điều kiện hoạt động bình thường, khi mực
+nước tăng, các phao phải lần lượt chuyển sang
+trạng thái ướt theo thứ tự LOW, MID và HIGH.
+
+Điều kiện thứ tự mức hợp lệ được biểu diễn bởi:
+
+\begin{equation}
+    H\leq M\leq L.
+    \label{eq:float_order}
+\end{equation}
+
+Với ba bit trạng thái, hệ thống có tám tổ hợp
+có thể xuất hiện. Tuy nhiên, chỉ có bốn tổ hợp
+thỏa mãn điều kiện thứ tự mức.
+
+\bang{Bảng giải mã trạng thái ba phao}
+{float_states}{ccccXX}
+
+$L$ & $M$ & $H$ & $b$ & Trạng thái & Mức giải mã\\
+\midrule
+
+0 & 0 & 0 & 0 & Hợp lệ & 0 -- Dưới LOW\\
+1 & 0 & 0 & 1 & Hợp lệ & 1 -- LOW\\
+0 & 1 & 0 & 2 & Sai thứ tự & $-2$\\
+1 & 1 & 0 & 3 & Hợp lệ & 2 -- MID\\
+0 & 0 & 1 & 4 & Sai thứ tự & $-2$\\
+1 & 0 & 1 & 5 & Sai thứ tự & $-2$\\
+0 & 1 & 1 & 6 & Sai thứ tự & $-2$\\
+1 & 1 & 1 & 7 & Hợp lệ & 3 -- HIGH\\
+
+\hetbang
+
+Theo Bảng~\ref{tab:float_states}, tập hợp các
+mã trạng thái hợp lệ được xác định bởi:
+
+\begin{equation}
+    \mathcal{B}_{\mathrm{valid}}
+    =\{0,1,3,7\}.
+\end{equation}
+
+Hàm giải mã mức nước được biểu diễn như sau:
+
+\begin{equation}
+    \ell=
+    \begin{cases}
+        -1, & \text{Có kênh điện áp không hợp lệ},\\
+         0, & b=0,\\
+         1, & b=1,\\
+         2, & b=3,\\
+         3, & b=7,\\
+        -2, & b\notin\mathcal{B}_{\mathrm{valid}}.
+    \end{cases}
+    \label{eq:float_decode}
+\end{equation}
+
+Trong đó, mã $-1$ biểu thị lỗi đọc hoặc lỗi
+đường dây, còn mã $-2$ biểu thị lỗi thứ tự mức.
+Hai mã lỗi được phân biệt với các mức nước
+hợp lệ trước khi chuyển đến bộ điều khiển.
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    flow,
+    node distance=8mm,
+    >=Stealth,
+    wire/.style={
+        draw=blue!35!black,
+        line width=0.8pt
+    }
+]
+
+\node[process,text width=5.5cm] (a)
+{Đọc bảy mẫu trên mỗi kênh\\
+Lấy trung vị và đổi sang mV};
+
+\node[decision,below=of a] (b)
+{Cả ba kênh đều\\
+khô hoặc ướt?};
+
+\node[process,text width=2.8cm,right=12mm of b] (c)
+{\textbf{Mã $-1$}\\
+Lỗi đọc hoặc dây};
+
+\node[process,text width=5.5cm,below=of b] (d)
+{Ánh xạ LOW, MID, HIGH\\
+Tính $b=L+2M+4H$};
+
+\node[decision,below=of d] (e)
+{$b\in\{0,1,3,7\}$?};
+
+\node[process,text width=2.8cm] (f)
+at (c.center |- e.center)
+{\textbf{Mã $-2$}\\
+Sai thứ tự mức};
+
+\node[process,text width=5.5cm,below=of e] (g)
+{Ánh xạ mã $0,1,3,7$\\
+thành mức $0,1,2,3$};
+
+\node[process,text width=5.5cm,below=16mm of g] (h)
+{Chuyển trạng thái\\
+cho bộ điều khiển};
+
+% Luồng xử lý chính
+\draw[edge] (a.south)--(b.north);
+
+\draw[edge] (b.south)--
+node[tag,right]{Có} (d.north);
+
+\draw[edge] (d.south)--(e.north);
+
+\draw[edge] (e.south)--
+node[tag,right]{Có} (g.north);
+
+% Các nhánh lỗi
+\draw[edge] (b.east)--
+node[tag,above]{Không} (c.west);
+
+\draw[edge] (e.east)--
+node[tag,above]{Không} (f.west);
+
+% Điểm hội tụ
+\coordinate (merge) at
+($(g.south)!0.5!(h.north)$);
+
+\coordinate (bus) at
+([xshift=6mm]c.east);
+
+\draw[wire] (c.east)--(bus);
+\draw[wire] (f.east)--(f.east -| bus);
+\draw[wire] (bus)|-(merge);
+\draw[wire] (g.south)--(merge);
+
+% Đánh dấu các điểm nối
+\fill[blue!35!black]
+(f.east -| bus) circle (1.3pt);
+
+\fill[blue!35!black]
+(merge) circle (1.3pt);
+
+\draw[edge] (merge)--(h.north);
+
+\end{tikzpicture}
+\caption{Lưu đồ giải mã mạng điện trở cuối dây
+và kiểm tra thứ tự ba mức phao}
+\label{fig:eol}
+\end{figure}
+
+Hình~\ref{fig:eol} trình bày quá trình giải mã
+tín hiệu phao, trong đó lỗi điện áp được kiểm tra
+trước lỗi thứ tự mức.
+
+Việc phân biệt hai nhóm lỗi giúp xác định nguyên
+nhân bất thường và tránh sử dụng trạng thái không
+hợp lệ làm đầu vào cho thuật toán điều khiển bơm.
+
+Trong trường hợp đấu nhầm các đầu nối, điện áp
+của từng kênh có thể vẫn nằm trong vùng hợp lệ
+nhưng mã trạng thái tổng hợp không thỏa mãn
+điều kiện thứ tự mức.
+
+Tuy nhiên, phương pháp này không bảo đảm phát
+hiện được mọi trường hợp đấu nhầm hoặc kẹt phao.
+Nếu sự cố vẫn tạo ra một tổ hợp thuộc tập mã
+hợp lệ, thuật toán không thể phát hiện bất thường
+chỉ dựa trên phép kiểm tra thứ tự.
+
+\subsection{Điều kiện cho phép và dừng bơm}
+
+\subsubsection{Điều kiện cho phép vận hành}
+
+Để hạn chế việc kích hoạt bơm ngoài ý muốn,
+chương trình yêu cầu xác nhận trực tiếp trên bo
+mạch bằng cách giữ nút BOOT trong thời gian
+lớn hơn 2 s sau khi khởi động.
+
+Trạng thái cho phép có hiệu lực trong 60 s
+và chỉ được sử dụng một lần cho lệnh khởi động.
+
+Chương trình thử tải và chương trình điều khiển
+tự động được tách biệt tại thời điểm biên dịch
+nhằm phục vụ các mục đích kiểm tra khác nhau.
+
+Trong chế độ tự động, các điều kiện cho phép
+vận hành bao gồm:
+
+\begin{itemize}
+    \item Đã thực hiện xác nhận tại chỗ.
+    \item Hệ thống không ở trạng thái khóa lỗi.
+    \item Dữ liệu cảm biến hợp lệ.
+    \item Trạng thái mức nước hợp lệ.
+    \item Đọc được giá trị dòng điện của tải.
+    \item Các giới hạn bảo vệ đã được cấu hình.
+\end{itemize}
+
+Các điều kiện trên được kiểm tra trước khi
+cho phép bộ điều khiển kích hoạt đầu ra PWM.
+
+
+\subsubsection{Thuật toán điều khiển theo mức nước}
+
+Gọi $\ell$ là mức nước đã được giải mã từ ba
+phao LOW, MID và HIGH, với:
+
+\begin{equation}
+    \ell\in\{0,1,2,3\}.
+\end{equation}
+
+Trong điều kiện hệ thống được phép vận hành
+và không có lỗi bảo vệ, hệ số PWM được xác định
+dựa trên mức nước và trạng thái hoạt động
+trước đó của bơm.
+
+\bang{Quy tắc điều khiển bơm theo mức nước}
+{pump_control}{cXcc}
+
+Mức $\ell$ & Trạng thái mức nước
+& \shortstack{Bơm đang\\dừng}
+& \shortstack{Bơm đang\\chạy}\\
+\midrule
+
+0 & Dưới LOW & 0\,\% & 0\,\%\\
+1 & Từ LOW đến dưới MID & 0\,\% & 50\,\%\\
+2 & Từ MID đến dưới HIGH & 50\,\% & 50\,\%\\
+3 & Từ HIGH trở lên & 100\,\% & 100\,\%\\
+
+\hetbang
+
+Theo Bảng~\ref{tab:pump_control}, bơm đang dừng
+chỉ được khởi động khi mực nước đạt MID hoặc HIGH.
+
+Khi bơm đang hoạt động và mực nước giảm xuống
+dưới MID, bơm tiếp tục chạy với hệ số PWM 50\,\%
+cho đến khi phao LOW chuyển sang trạng thái khô.
+
+Việc sử dụng các mức khởi động và dừng khác nhau
+tạo ra vùng trễ điều khiển theo mức nước
+(hysteresis), giúp hạn chế hiện tượng đóng cắt
+liên tục khi mực nước dao động quanh vị trí MID.
+
+
+\subsubsection{Lưu đồ điều khiển tự động}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    flow,
+    node distance=5mm,
+    >=Stealth,
+    mainstep/.style={
+        process,
+        text width=5.5cm
+    },
+    sidestep/.style={
+        process,
+        text width=3.2cm
+    }
+]
+
+\node[mainstep] (a)
+{Cập nhật mức nước, dòng điện\\
+và các bộ định thời};
+
+\node[decision,below=of a] (b)
+{Đã cho phép và\\
+không bị khóa?};
+
+\node[sidestep,right=12mm of b] (c)
+{Giữ PWM bằng 0};
+
+\node[decision,below=of b] (d)
+{Dữ liệu hợp lệ,\\
+dòng không vượt\\
+giới hạn trên?};
+
+\node[sidestep] (e)
+at (c.center |- d.center)
+{Dừng bơm, chốt lỗi\\
+và hủy tự động};
+
+\node[decision,below=of d] (f)
+{LOW còn ướt?};
+
+\node[sidestep] (g)
+at (c.center |- f.center)
+{Dừng bơm\\
+Xóa bộ đếm thiếu dòng};
+
+\node[decision,below=of f] (h)
+{Quá thời gian hoặc\\
+thiếu dòng kéo dài?};
+
+\node[sidestep] (i)
+at (c.center |- h.center)
+{Dừng bơm\\
+Chốt lỗi tương ứng};
+
+\node[decision,below=of h] (j)
+{Ổn định đủ 0,5 s\\
+và đủ điều kiện chạy?};
+
+\node[sidestep] (k)
+at (c.center |- j.center)
+{Giữ lệnh trước\\
+Tiếp tục theo dõi};
+
+\node[mainstep,below=of j] (l)
+{HIGH ướt: PWM 100\,\%\\
+Các mức còn lại khi chạy: PWM 50\,\%};
+
+% Luồng xử lý chính
+\draw[edge] (a.south)--(b.north);
+
+\draw[edge] (b.south)--
+node[tag,right]{Có} (d.north);
+
+\draw[edge] (d.south)--
+node[tag,right]{Có} (f.north);
+
+\draw[edge] (f.south)--
+node[tag,right]{Có} (h.north);
+
+\draw[edge] (h.south)--
+node[tag,right]{Không} (j.north);
+
+\draw[edge] (j.south)--
+node[tag,right]{Có} (l.north);
+
+% Các nhánh xử lý bên phải
+\draw[edge] (b.east)--
+node[tag,above]{Không} (c.west);
+
+\draw[edge] (d.east)--
+node[tag,above]{Không} (e.west);
+
+\draw[edge] (f.east)--
+node[tag,above]{Không} (g.west);
+
+\draw[edge] (h.east)--
+node[tag,above]{Có} (i.west);
+
+\draw[edge] (j.east)--
+node[tag,above]{Không} (k.west);
+
+\end{tikzpicture}
+\caption{Lưu đồ xử lý bơm trong chế độ tự động}
+\label{fig:pumpflow}
+\end{figure}
+
+Hình~\ref{fig:pumpflow} trình bày trình tự xử lý
+trong một vòng điều khiển tự động.
+
+Các điều kiện bảo vệ được kiểm tra trước khi
+xác định hệ số PWM. Khi phát hiện lỗi, chương
+trình ưu tiên dừng bơm thay vì tiếp tục thực
+hiện yêu cầu điều khiển theo mức nước.
+
+
+\subsubsection{Điều chế độ rộng xung PWM}
+
+Tín hiệu điều khiển bơm được tạo bằng ngoại vi
+LEDC của ESP32-S3 với các thông số được trình
+bày trong Bảng~\ref{tab:pwm_config}.
+
+\bang{Thông số cấu hình PWM điều khiển bơm}
+{pwm_config}{Xc}
+
+Thông số & Giá trị\\
+\midrule
+
+Tần số PWM & 1 kHz\\
+Chu kỳ PWM & 1 ms\\
+Độ phân giải & 10 bit\\
+Giá trị bộ đếm lớn nhất & 1023\\
+Hệ số PWM khi dừng & 0\,\%\\
+Hệ số PWM mức trung bình & 50\,\%\\
+Hệ số PWM mức cao & 100\,\%\\
+
+\hetbang
+
+Với độ phân giải $N=10$ bit, giá trị đặt cho
+bộ điều khiển PWM được tính theo biểu thức:
+
+\begin{equation}
+    D=
+    \left\lfloor
+        \frac{(2^N-1)p}{100}
+    \right\rfloor
+    =
+    \left\lfloor
+        \frac{1023p}{100}
+    \right\rfloor.
+    \label{eq:pwm_duty}
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item $N$: độ phân giải của bộ điều khiển PWM.
+    \item $p$: hệ số PWM đặt theo phần trăm.
+    \item $D$: giá trị đặt nguyên cho ngoại vi LEDC.
+\end{itemize}
+
+Các giá trị đặt tương ứng với ba chế độ
+hoạt động là:
+
+\begin{equation}
+    D=
+    \begin{cases}
+        0,    & p=0\,\%,\\
+        511,  & p=50\,\%,\\
+        1023, & p=100\,\%.
+    \end{cases}
+\end{equation}
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    x=3.2cm,
+    y=0.85cm,
+    >=Stealth,
+    font=\small,
+    signal/.style={
+        draw=blue!60!black,
+        line width=1.1pt
+    }
+]
+
+% Duong tham chieu chu ky
+\foreach \t in {0,1,2,3}{
+    \draw[gray!40,dashed]
+    (\t,0)--(\t,8.5);
+}
+
+% PWM 0%
+\node[left] at (0,7.5) {0\,\%};
+
+\draw[gray!60,->] (0,7)--(3.15,7);
+\draw[gray!60,->] (0,7)--(0,8.3);
+
+\draw[signal] (0,7)--(3,7);
+
+% PWM 50%
+\node[left] at (0,4.5) {50\,\%};
+
+\draw[gray!60,->] (0,4)--(3.15,4);
+\draw[gray!60,->] (0,4)--(0,5.3);
+
+\draw[signal]
+(0,5)--(0.5,5)--(0.5,4)--(1,4)
+--(1,5)--(1.5,5)--(1.5,4)--(2,4)
+--(2,5)--(2.5,5)--(2.5,4)--(3,4);
+
+% PWM 100% danh dinh
+\node[left] at (0,1.5) {100\,\%};
+
+\draw[gray!60,->] (0,1)--(3.15,1);
+\draw[gray!60,->] (0,1)--(0,2.3);
+
+\draw[signal] (0,2)--(3,2);
+
+% Truc thoi gian
+\draw[->] (0,0)--(3.2,0)
+node[right] {$t$ (ms)};
+
+\foreach \t in {0,1,2,3}{
+    \draw (\t,0)--(\t,-0.1);
+    \node[below] at (\t,-0.1) {\t};
+}
+
+% Chu ky PWM
+\draw[<->] (0,8.5)--(1,8.5);
+
+\node[above=3pt] at (0.5,8.5)
+{$T_{\mathrm{PWM}}=1$ ms};
+
+% Thoi gian dan PWM 50%
+\draw[<->] (1,5.7)--(1.5,5.7);
+
+\node[above=3pt,font=\scriptsize]
+at (1.25,5.7)
+{$t_{\mathrm{on}}\approx0{,}5$ ms};
+
+% Duong gioi han thoi gian dan
+\draw[gray!60,dashed] (1,5)--(1,5.8);
+\draw[gray!60,dashed] (1.5,5)--(1.5,5.8);
+
+\end{tikzpicture}
+\caption{Dạng xung PWM lý tưởng tương ứng
+với ba mức điều khiển bơm}
+\label{fig:pwm_waveform}
+\end{figure}
+
+Hình~\ref{fig:pwm_waveform} minh họa dạng xung
+PWM lý tưởng tại các mức điều khiển danh định.
+
+Do giới hạn độ phân giải, tỷ lệ thời gian dẫn
+thực tế có thể sai lệch nhỏ so với giá trị đặt.
+
+Mức PWM 50\,\% là tham số thiết kế ban đầu,
+không đồng nghĩa với tốc độ quay hoặc lưu lượng
+bằng 50\,\% giá trị cực đại.
+
+Khả năng tự khởi động, dòng điện và lưu lượng
+của bơm tại mức PWM này cần được xác định
+thông qua thực nghiệm.
+
+
+\subsection{Giám sát dòng và thời gian}
+
+\subsubsection{Ước lượng dòng điện tải}
+
+Dòng điện của bơm được giám sát thông qua
+điện áp đầu ra của mạch khuếch đại cảm biến
+dòng sử dụng INA180A1.
+
+Quan hệ giữa điện áp đầu ra và dòng điện
+qua điện trở shunt được biểu diễn bởi:
+
+\begin{equation}
+    V_{\mathrm{out}}
+    =G R_{\mathrm{shunt}}I+V_0.
+    \label{eq:current_sense}
+\end{equation}
+
+Trong đó:
+
+\begin{itemize}
+    \item $V_{\mathrm{out}}$: điện áp đầu ra
+    của mạch đo dòng.
+
+    \item $G$: hệ số khuếch đại của INA180A1.
+
+    \item $R_{\mathrm{shunt}}$: điện trở
+    cảm biến dòng điện.
+
+    \item $I$: dòng điện chạy qua tải.
+
+    \item $V_0$: điện áp sai lệch tại điểm
+    không dòng.
+\end{itemize}
+
+Theo hệ số chuyển đổi được sử dụng trong
+chương trình, dòng điện sau khi bù điểm
+không được ước lượng bởi:
+
+\begin{equation}
+    I_{\mathrm{mA}}=
+    \max\left(
+        0,\frac{V_{\mathrm{mV}}-V_0}{2}
+    \right).
+    \label{eq:current_conversion}
+\end{equation}
+
+Trong biểu thức~\eqref{eq:current_conversion},
+$V_{\mathrm{mV}}$ và $V_0$ được biểu diễn
+theo đơn vị mV, còn kết quả dòng điện được
+biểu diễn theo đơn vị mA.
+
+Hệ số chuyển đổi danh định của mạch là
+2 mV/mA.
+
+Phép giới hạn dưới bằng không được sử dụng
+để tránh giá trị dòng âm do sai lệch điểm
+không hoặc nhiễu đo.
+
+Nếu quá trình đọc ADC hoặc chuyển đổi điện
+áp thất bại, chương trình sử dụng mã lỗi âm
+riêng biệt. Nhờ đó, lỗi đo được phân biệt
+với trạng thái dòng điện bằng không.
+
+
+\subsubsection{Bảo vệ quá dòng}
+
+Gọi $I_{\max}$ là giới hạn dòng điện trên
+được thiết lập trong cấu hình vận hành.
+
+Điều kiện phát hiện quá dòng được xác định
+bởi:
+
+\begin{equation}
+    I(t)>I_{\max}.
+    \label{eq:pump_overcurrent}
+\end{equation}
+
+Điều kiện này được kiểm tra ngay khi có
+giá trị dòng điện mới.
+
+Khi phát hiện quá dòng, chương trình dừng
+bơm và chốt mã lỗi tương ứng nhằm ngăn
+việc tiếp tục vận hành trong điều kiện
+tải bất thường.
+
+
+\subsubsection{Bảo vệ thiếu dòng}
+
+Dòng điện thấp bất thường trong khi bơm
+được yêu cầu hoạt động có thể liên quan
+đến lỗi kết nối tải, trạng thái vận hành
+bất thường hoặc sai lệch của mạch đo dòng.
+
+Để hạn chế việc phát hiện lỗi trong giai
+đoạn khởi động, thuật toán chỉ bắt đầu
+kiểm tra thiếu dòng sau khi:
+
+\begin{equation}
+    t-t_{\mathrm{start}}>800\ \mathrm{ms}.
+\end{equation}
+
+Gọi $I_{\min}$ là giới hạn dòng điện dưới.
+Khi phát hiện:
+
+\begin{equation}
+    I(t)<I_{\min},
+\end{equation}
+
+chương trình ghi nhận thời điểm bắt đầu
+thiếu dòng $t_{\mathrm{low}}$.
+
+Lỗi thiếu dòng được xác nhận khi điều kiện
+dòng thấp được duy trì qua các lần kiểm tra
+và thỏa mãn:
+
+\begin{equation}
+    t-t_{\mathrm{low}}\geq500\ \mathrm{ms}.
+    \label{eq:pump_undercurrent}
+\end{equation}
+
+Nếu dòng điện trở lại phạm vi cho phép
+trước khi đủ thời gian xác nhận, bộ đếm
+thiếu dòng được đặt lại.
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    x=0.0065cm,
+    y=0.8cm,
+    >=Stealth,
+    font=\small
+]
+
+% Cac vung thoi gian
+\fill[gray!15]
+(0,0) rectangle (800,3);
+
+\fill[orange!15]
+(800,0) rectangle (1300,3);
+
+% Truc toa do
+\draw[->] (0,0)--(1700,0)
+node[right] {$t$ (ms)};
+
+\draw[->] (0,0)--(0,3.5)
+node[above] {$I$ (mA)};
+
+% Nguong dong dien
+\draw[red!65!black,dashed]
+(0,2.6)--(1600,2.6);
+
+\node[right,font=\scriptsize]
+at (1600,2.6) {$I_{\max}$};
+
+\draw[orange!80!black,dashed]
+(0,1.1)--(1600,1.1);
+
+\node[right,font=\scriptsize]
+at (1600,1.1) {$I_{\min}$};
+
+% Dong dien minh hoa
+\draw[blue!60!black,line width=1.1pt]
+(0,0.2)--(80,2.3)--(200,1.8)
+--(650,1.8)--(800,0.65)
+--(1300,0.65)--(1300,0)--(1600,0);
+
+% Cac moc thoi gian
+\foreach \t in {800,1300}{
+    \draw[gray!70,dashed]
+    (\t,0)--(\t,3.2);
+}
+
+\foreach \t in {0,800,1300,1600}{
+    \draw (\t,0)--(\t,-0.1);
+    \node[below] at (\t,-0.1) {\t};
+}
+
+% Khoang bo qua
+\draw[<->] (0,3.2)--(800,3.2);
+
+\node[above,font=\scriptsize]
+at (400,3.2) {Chưa xét thiếu dòng};
+
+% Khoang xac nhan
+\draw[<->] (800,3.2)--(1300,3.2);
+
+\node[above,font=\scriptsize]
+at (1050,3.2) {Xác nhận 500 ms};
+
+% Su kien dung bom
+\draw[->,red!65!black]
+(1430,1.45)--(1300,0.7);
+
+\node[above,align=center,font=\scriptsize]
+at (1430,1.45) {Dừng bơm\\Chốt lỗi};
+
+\end{tikzpicture}
+\caption{Minh họa nguyên lý xác nhận lỗi thiếu dòng
+trong trường hợp lý tưởng}
+\label{fig:undercurrent_timing}
+\end{figure}
+
+Hình~\ref{fig:undercurrent_timing} minh họa
+trường hợp dòng điện thấp kéo dài sau giai
+đoạn khởi động, không phải kết quả đo thực nghiệm.
+
+
+\subsubsection{Giới hạn thời gian hoạt động}
+
+Ngoài việc giám sát dòng điện, chương trình
+theo dõi thời gian hoạt động của bơm kể từ
+thời điểm khởi động.
+
+Thời gian hoạt động được xác định bởi:
+
+\begin{equation}
+    t_{\mathrm{run}}=t-t_{\mathrm{start}}.
+\end{equation}
+
+Khi thời gian hoạt động đạt giới hạn
+$t_{\max}$ đã được cấu hình:
+
+\begin{equation}
+    t_{\mathrm{run}}\geq t_{\max},
+    \label{eq:pump_timeout}
+\end{equation}
+
+chương trình dừng bơm và giữ trạng thái khóa do quá thời gian.
+
+Cơ chế này nhằm hạn chế trường hợp bơm
+hoạt động kéo dài nhưng mực nước không
+giảm đến mức dừng theo yêu cầu.
+
+
+\subsubsection{Phân loại mã khóa bảo vệ}
+
+Các nguyên nhân khóa bơm trong chế độ
+tự động được phân loại theo
+Bảng~\ref{tab:locks}.
+
+\bang{Mã khóa và điều kiện phát hiện theo thiết kế}
+{locks}{cp{4.2cm}X}
+
+Mã & Điều kiện & Ý nghĩa khi kiểm tra\\
+\midrule
+
+1
+& Mất dữ liệu, mức sai hoặc cấu hình chưa đủ
+& Kiểm tra nguồn cấp, dây dẫn, trạng thái
+cảm biến và các giới hạn đã lưu\\
+
+2
+& Dòng vượt giới hạn trên
+& Kiểm tra dòng điện tải, nguồn cấp
+và tình trạng hoạt động của bơm\\
+
+3
+& Hết thời gian chạy
+& Kiểm tra tốc độ hạ nước, đường ống xả
+và giới hạn thời gian vận hành\\
+
+4
+& Dòng thấp kéo dài
+& Kiểm tra kết nối tải, điểm không
+và giới hạn dòng dưới tại mức PWM thấp\\
+
+\hetbang
+
+
+\subsubsection{Giới hạn của phương pháp bảo vệ}
+
+Mạch đo dòng có bộ lọc với thời hằng
+xấp xỉ 0,1 s. Do đó, các xung dòng điện
+có thời gian tồn tại ngắn có thể bị suy
+giảm trước khi được ADC ghi nhận.
+
+Cơ chế bảo vệ quá dòng bằng phần mềm
+không bảo đảm phát hiện được mọi xung
+dòng tức thời và không thay thế cho
+các biện pháp bảo vệ phần cứng.
+
+Các giới hạn 450 mA và 120 s là giá trị
+trần được sử dụng trong cấu hình chương
+trình, không phải các giá trị vận hành
+tối ưu đã được xác nhận.
+
+Việc lựa chọn giới hạn dòng điện trên,
+giới hạn dòng điện dưới và thời gian
+hoạt động tối đa cần dựa trên kết quả
+đo độc lập của bơm tại các mức PWM
+và điều kiện tải thực tế.
+
+\subsection{Chế độ thử và còi tại chỗ}
+
+\subsubsection{Điều kiện thực hiện chế độ thử tải}
+
+Trong chương trình thử tải, lệnh thử chỉ được
+chấp nhận khi đồng thời thỏa mãn các điều kiện:
+
+\begin{itemize}
+    \item Xác nhận tại chỗ vẫn còn hiệu lực.
+    \item Đầu ra điều khiển bơm đang ở trạng thái dừng.
+    \item Giá trị dòng điện ban đầu hợp lệ và nhỏ hơn 40 mA.
+\end{itemize}
+
+Chương trình thử tải giả giới hạn thời gian
+hoạt động của mỗi lượt thử trong 10 s.
+
+Đối với chương trình thử bơm thật, các giới hạn
+bảo vệ phải được cấu hình trước khi thực hiện.
+Thời gian thử tối đa được xác định bởi:
+
+\begin{equation}
+    t_{\mathrm{test,max}}
+    =\min(10,t_{\max}),
+    \qquad [\mathrm{s}].
+    \label{eq:pump_test_duration}
+\end{equation}
+
+Trong đó, $t_{\max}$ là giới hạn thời gian
+hoạt động đã được thiết lập trong cấu hình.
+
+Chế độ thử tải được sử dụng để kiểm tra riêng
+khối điều khiển và giám sát dòng điện.
+Chế độ này không áp dụng đầy đủ các điều kiện
+mức nước của chế độ tự động, do đó không thay
+thế cho quá trình kiểm tra vận hành tích hợp.
+
+
+\subsubsection{Điều khiển còi cảnh báo}
+
+Còi chủ động được điều khiển thông qua GPIO11.
+Chương trình phân biệt hai yêu cầu kích hoạt còi:
+
+\begin{itemize}
+    \item Kích hoạt thử còi trong thời gian 0,9 s.
+    \item Phát tín hiệu định kỳ khi có cảnh báo
+    và chức năng còi được cho phép.
+\end{itemize}
+
+Trong chế độ cảnh báo, còi hoạt động theo chu kỳ:
+
+\begin{equation}
+    T_{\mathrm{buzz}}=3\ \mathrm{s}.
+\end{equation}
+
+Thời gian bật và tắt trong mỗi chu kỳ là:
+
+\begin{align}
+    t_{\mathrm{on}} &= 0{,}4\ \mathrm{s},\\
+    t_{\mathrm{off}} &= 2{,}6\ \mathrm{s}.
+\end{align}
+
+Tỷ lệ thời gian bật còi được xác định bởi:
+
+\begin{equation}
+    D_{\mathrm{buzz}}
+    =\frac{t_{\mathrm{on}}}{T_{\mathrm{buzz}}}
+    \times100\%
+    \approx13{,}33\%.
+\end{equation}
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    flow,
+    node distance=8mm,
+    >=Stealth,
+    mainstep/.style={
+        process,
+        text width=5.5cm
+    },
+    sidestep/.style={
+        process,
+        text width=3cm
+    }
+]
+
+\node[mainstep] (a)
+{Đọc thời hạn thử còi\\
+và trạng thái cảnh báo};
+
+\node[decision,below=of a] (b)
+{Xung thử 0,9 s\\
+còn hiệu lực?};
+
+\node[decision,below=of b] (d)
+{Có cảnh báo,\\
+còi được bật và\\
+hết thời gian tạm im?};
+
+% Can chinh hai khoi ben phai
+\node[sidestep,right=20mm of d] (e)
+{Đặt GPIO11\\
+ở mức thấp};
+
+\node[sidestep] (c)
+at (e.center |- b.center)
+{Đặt GPIO11\\
+ở mức cao};
+
+\node[mainstep,below=of d] (f)
+{Bật còi trong 400 ms đầu\\
+của mỗi chu kỳ 3 s\\
+Tắt trong thời gian còn lại};
+
+% Luong xu ly chinh
+\draw[edge] (a.south)--(b.north);
+
+\draw[edge] (b.south)--
+node[tag,midway,right=2pt]{Không} (d.north);
+
+\draw[edge] (d.south)--
+node[tag,midway,right=2pt]{Có} (f.north);
+
+% Cac nhanh xu ly ben phai
+\draw[edge] (b.east)--
+node[tag,midway,above=2pt]{Có} (c.west);
+
+\draw[edge] (d.east)--
+node[tag,midway,above=2pt]{Không} (e.west);
+
+\end{tikzpicture}
+\caption{Lưu đồ điều khiển còi chủ động
+trong chương trình tích hợp}
+\label{fig:buzz}
+\end{figure}
+
+Theo Hình~\ref{fig:buzz}, yêu cầu thử còi
+được kiểm tra trước điều kiện phát cảnh báo
+định kỳ.
+
+Lệnh tạm im hủy xung thử đang thực hiện
+và thiết lập thời hạn tạm im trong 5 phút.
+Trong khoảng thời gian này, các cờ cảnh báo
+vẫn được duy trì và hiển thị trên giao diện
+giám sát.
+
+Do yêu cầu thử còi có nhánh xử lý riêng,
+một lệnh thử mới cần được kiểm tra độc lập
+với cơ chế tạm im và chu kỳ phát cảnh báo.
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    x=1.65cm,
+    y=1.2cm,
+    >=Stealth,
+    font=\small,
+    signal/.style={
+        draw=blue!60!black,
+        line width=1.1pt
+    }
+]
+
+% Truc toa do
+\draw[->] (0,0)--(6.5,0)
+node[right] {$t$ (s)};
+
+\draw[->] (0,0)--(0,1.25);
+
+% Nhan GPIO11
+\node[anchor=east] at (-0.15,1.85)
+{GPIO11};
+
+% Nhan muc logic
+\node[left=3pt] at (0,0) {LOW};
+\node[left=3pt] at (0,1) {HIGH};
+
+% Duong tham chieu muc HIGH
+\draw[gray!50,dashed]
+(0,1)--(6.4,1);
+
+% Duong tham chieu thoi gian
+\foreach \t in {0.4,3,3.4,6}{
+    \draw[gray!50,dashed]
+    (\t,0)--(\t,1.15);
+}
+
+% Dang tin hieu dieu khien coi
+\draw[signal]
+(0,0)--(0,1)
+--(0.4,1)--(0.4,0)
+--(3,0)--(3,1)
+--(3.4,1)--(3.4,0)
+--(6,0)--(6,1)
+--(6.4,1);
+
+% Cac moc thoi gian
+\foreach \t/\lab in {
+    0/0,
+    0.4/{0{,}4},
+    3/3,
+    3.4/{3{,}4},
+    6/6
+}{
+    \draw (\t,0)--(\t,-0.08);
+
+    \node[below=2pt,font=\scriptsize]
+    at (\t,-0.08) {$\lab$};
+}
+
+% Duong tham chieu kich thuoc
+\draw[gray!50,dashed]
+(0,1.3)--(0,2.6);
+
+\draw[gray!50,dashed]
+(0.4,1.15)--(0.4,1.65);
+
+\draw[gray!50,dashed]
+(3,1.15)--(3,2.6);
+
+% Chu ky tin hieu
+\draw[<->] (0,2.6)--(3,2.6);
+
+\node[above=4pt] at (1.5,2.6)
+{$T_{\mathrm{buzz}}=3$ s};
+
+% Thoi gian bat coi
+\draw[<->] (0,1.65)--(0.4,1.65);
+
+\node[above=4pt,font=\scriptsize]
+at (0.2,1.65) {400 ms};
+
+% Thoi gian tat coi
+\draw[<->] (0.4,1.65)--(3,1.65);
+
+\node[above=4pt,font=\scriptsize]
+at (1.7,1.65) {2600 ms};
+
+\end{tikzpicture}
+\caption{Dạng tín hiệu điều khiển còi
+trong chế độ cảnh báo định kỳ}
+\label{fig:buzzer_timing}
+\end{figure}
+
+Hình~\ref{fig:buzzer_timing} minh họa tín hiệu
+điều khiển lý tưởng trong trường hợp cảnh báo
+được duy trì liên tục và chức năng tạm im
+không được kích hoạt.
+
+Mã nguồn tương ứng được trình bày trong
+Phụ lục~\ref{app:code}.
+
+
+\section{Kết nối mạng và cập nhật dữ liệu}
+
+\subsection{Ưu tiên Wi-Fi và dự phòng LTE}
+
+\subsubsection{Nguyên tắc lựa chọn đường truyền}
+
+Hệ thống sử dụng hai phương thức kết nối mạng:
+
+\begin{itemize}
+    \item Wi-Fi là đường truyền được ưu tiên.
+    \item LTE thông qua modem và giao thức PPP
+    là đường truyền dự phòng.
+\end{itemize}
+
+Chương trình sử dụng sự kiện nhận địa chỉ IP
+để xác định trạng thái sẵn sàng của giao diện
+ở tầng mạng.
+
+Khi nhận được sự kiện mất kết nối Wi-Fi,
+cờ trạng thái liên kết tương ứng được xóa.
+
+Tác vụ quản lý modem thực hiện kiểm tra phản
+hồi lệnh AT, trạng thái SIM và kết quả đăng
+ký mạng LTE.
+
+Khi Wi-Fi chưa sẵn sàng và thông số APN đã
+được cấu hình, chương trình yêu cầu modem
+thiết lập kết nối PPP
+(Point-to-Point Protocol).
+
+Sau khi giao diện PPP nhận được địa chỉ IP,
+hệ thống có thể sử dụng đường truyền LTE
+để thực hiện các giao dịch với máy chủ.
+
+
+\subsubsection{Thuật toán chuyển đổi đường truyền}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    flow,
+    node distance=8mm,
+    >=Stealth,
+    mainstep/.style={
+        process,
+        text width=4.8cm
+    },
+    sidestep/.style={
+        process,
+        text width=2.8cm
+    },
+    checkstep/.style={
+        decision,
+        text width=3.2cm,
+        inner sep=1.5pt,
+        aspect=2.4,
+        align=center
+    },
+    wire/.style={
+        draw=blue!35!black,
+        line width=0.8pt
+    }
+]
+
+% Cac khoi xu ly chinh
+\node[mainstep] (a)
+{Kiểm tra trạng thái\\
+của hai giao diện mạng};
+
+\node[checkstep,below=of a] (b)
+{Wi-Fi đã có IP?};
+
+\node[checkstep,below=of b] (d)
+{Modem phản hồi,\\
+SIM sẵn sàng,\\
+đã đăng ký mạng?};
+
+\node[mainstep,below=of d] (f)
+{Cấu hình APN, quay số\\
+và khởi tạo PPP};
+
+\node[checkstep,below=of f] (g)
+{PPP đã có IP?};
+
+\node[mainstep,below=18mm of g] (i)
+{Thực hiện giao dịch HTTPS\\
+Kiểm tra phản hồi máy chủ\\
+Tiếp tục tìm Wi-Fi};
+
+% Can chinh cac khoi ben phai
+\node[sidestep,right=20mm of d] (e)
+{Ghi trạng thái lỗi\\
+Tiếp tục đo tại chỗ};
+
+\node[sidestep] (c)
+at (e.center |- b.center)
+{Ưu tiên Wi-Fi\\
+Kết thúc PPP nếu có};
+
+\node[sidestep] (h)
+at (e.center |- g.center)
+{Chờ kết nối hoặc\\
+kết thúc phiên quá hạn};
+
+% Luong xu ly chinh
+\draw[edge] (a.south)--(b.north);
+
+\draw[edge] (b.south)--
+node[tag,midway,right=2pt]{Không}
+(d.north);
+
+\draw[edge] (d.south)--
+node[tag,midway,right=2pt]{Có}
+(f.north);
+
+\draw[edge] (f.south)--(g.north);
+
+% Cac nhanh xu ly ben phai
+\draw[edge] (b.east)--
+node[tag,midway,above=3pt]{Có}
+(c.west);
+
+\draw[edge] (d.east)--
+node[tag,midway,above=3pt]{Chưa}
+(e.west);
+
+\draw[edge] (g.east)--
+node[tag,midway,above=3pt]{Chưa}
+(h.west);
+
+% Diem hoi tu cua hai duong truyen
+\coordinate (merge) at
+($(g.south)!0.5!(i.north)$);
+
+% Duong noi nam ngoai cac khoi ben phai
+\coordinate (rightbus) at
+([xshift=7mm]e.east);
+
+\draw[wire] (c.east)--(c.east -| rightbus)
+--(merge -| rightbus)--(merge);
+
+\draw[wire] (g.south)--
+node[tag,midway,right=2pt]{Có}
+(merge);
+
+\fill[blue!35!black]
+(merge) circle (1.3pt);
+
+\draw[edge] (merge)--(i.north);
+
+% Duong lap nam ngoai khoi quyet dinh lon nhat
+\coordinate (leftbus) at
+([xshift=-9mm]d.west);
+
+\draw[edge]
+(i.west)--(i.west -| leftbus)
+--(a.west -| leftbus)--(a.west);
+
+\end{tikzpicture}
+\caption{Lưu đồ lựa chọn đường truyền
+Wi-Fi và LTE dự phòng}
+\label{fig:fail}
+\end{figure}
+
+Hình~\ref{fig:fail} trình bày nguyên tắc
+lựa chọn đường truyền và chuyển về mạng
+ưu tiên khi Wi-Fi được khôi phục.
+
+Các nhánh chờ hoặc chưa đủ điều kiện
+kết nối được kiểm tra lại trong những
+vòng xử lý tiếp theo.
+
+Trong thời gian chưa có kết nối mạng,
+các chức năng đo lường và xử lý tại chỗ
+vẫn tiếp tục hoạt động.
+
+
+\subsubsection{Quản lý thời gian thiết lập PPP}
+
+Để hạn chế việc quay số liên tục khi mạng
+LTE chưa sẵn sàng, chương trình thiết lập
+khoảng thời gian tối thiểu giữa hai lượt
+quay số liên tiếp:
+
+\begin{equation}
+    t_{\mathrm{retry}}>45\ \mathrm{s}.
+\end{equation}
+
+Sau khi bắt đầu một lượt quay số, nếu
+giao diện PPP chưa nhận được địa chỉ IP
+sau khoảng 42 s, chương trình kết thúc
+quá trình chờ kết nối.
+
+Các thông số quản lý kết nối được tổng hợp
+trong Bảng~\ref{tab:network_timing}.
+
+\bang{Thông số quản lý kết nối mạng}
+{network_timing}{Xp{2.5cm}X}
+
+Thông số & Giá trị & Chức năng\\
+\midrule
+
+Khoảng cách giữa hai lượt quay số
+& Trên 45 s
+& Hạn chế thiết lập PPP liên tục\\
+
+Thời gian chờ nhận IP của PPP
+& Khoảng 42 s
+& Kết thúc lượt chờ quá hạn\\
+
+Số giao dịch Wi-Fi thất bại
+& 3 lần
+& Xét điều kiện chuyển sang LTE\\
+
+Thời gian tạm hoãn kết nối lại Wi-Fi
+& 120 s
+& Tạo khoảng thời gian sử dụng mạng dự phòng\\
+
+Số lượt chờ đồng bộ thời gian
+& 6 lượt
+& Xử lý riêng trường hợp đồng hồ chưa đồng bộ\\
+
+\hetbang
+
+Trong trường hợp có yêu cầu gửi cảnh báo
+qua modem, tác vụ quản lý modem cũng có
+thể kết thúc phiên PPP để chuyển thiết bị
+về chế độ xử lý lệnh AT.
+
+
+\subsubsection{Phát hiện lỗi truy cập máy chủ}
+
+Việc giao diện mạng nhận được địa chỉ IP
+không đồng nghĩa với việc hệ thống có thể
+truy cập thành công máy chủ từ xa.
+
+Chương trình phân biệt hai nhóm sự cố:
+
+\begin{itemize}
+    \item Mất kết nối ở tầng mạng, chẳng hạn
+    Wi-Fi mất liên kết hoặc PPP chưa có IP.
+
+    \item Giao diện mạng đã có IP nhưng
+    giao dịch với máy chủ không thành công.
+\end{itemize}
+
+Trong cấu hình có modem và APN, sau ba
+lần giao dịch qua Wi-Fi thất bại, chương
+trình ngắt kết nối Wi-Fi và tạm hoãn
+quá trình kết nối lại trong 120 s.
+
+Cơ chế này tạo điều kiện cho hệ thống
+thử thiết lập đường truyền LTE dự phòng.
+
+Trường hợp đồng hồ hệ thống chưa được
+đồng bộ được xử lý bằng bộ đếm riêng,
+với điều kiện sáu lượt chờ.
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    flow,
+    node distance=8mm,
+    >=Stealth,
+    mainstep/.style={
+        process,
+        text width=5.5cm
+    },
+    sidestep/.style={
+        process,
+        text width=3.1cm
+    }
+]
+
+\node[mainstep] (a)
+{Thực hiện giao dịch HTTPS\\
+qua Wi-Fi};
+
+\node[decision,below=of a] (b)
+{Giao dịch\\
+thành công?};
+
+\node[sidestep,right=12mm of b] (c)
+{Xóa bộ đếm lỗi\\
+Duy trì Wi-Fi};
+
+\node[mainstep,below=of b] (d)
+{Cập nhật bộ đếm\\
+giao dịch thất bại};
+
+\node[decision,below=of d] (e)
+{Đủ 3 lần lỗi,\\
+có modem và APN?};
+
+\node[sidestep] (f)
+at (c.center |- e.center)
+{Duy trì trạng thái\\
+Chờ lần gửi tiếp theo};
+
+\node[mainstep,below=of e] (g)
+{Ngắt Wi-Fi\\
+Tạm hoãn kết nối lại 120 s};
+
+\node[mainstep,below=of g] (h)
+{Xét điều kiện thiết lập\\
+đường truyền LTE/PPP};
+
+% Luong xu ly chinh
+\draw[edge] (a.south)--(b.north);
+
+\draw[edge] (b.south)--
+node[tag,right]{Không} (d.north);
+
+\draw[edge] (d.south)--(e.north);
+
+\draw[edge] (e.south)--
+node[tag,right]{Có} (g.north);
+
+\draw[edge] (g.south)--(h.north);
+
+% Cac nhanh ben phai
+\draw[edge] (b.east)--
+node[tag,above]{Có} (c.west);
+
+\draw[edge] (e.east)--
+node[tag,above]{Không} (f.west);
+
+\end{tikzpicture}
+\caption{Nguyên tắc xử lý lỗi giao dịch
+qua đường truyền Wi-Fi}
+\label{fig:network_failover}
+\end{figure}
+
+Cơ chế trong Hình~\ref{fig:network_failover}
+nhằm tăng khả năng duy trì kết nối khi
+đường truyền Wi-Fi gặp sự cố truy cập
+dịch vụ từ xa.
+
+Tuy nhiên, nếu nguyên nhân xuất phát từ
+máy chủ, dịch vụ HTTPS hoặc hạ tầng mạng
+chung, việc chuyển sang LTE không bảo đảm
+khôi phục được khả năng truyền dữ liệu.
+
+Do đó, trạng thái kết nối mạng và trạng
+thái giao dịch với máy chủ cần được theo
+dõi riêng trong quá trình vận hành và
+đánh giá thực nghiệm.
+
+\subsection{Tối ưu hóa lượt gửi}
+
+\subsubsection{Tái sử dụng kết nối HTTPS}
+
+Phiên bản tích hợp sử dụng giao thức HTTPS
+để truyền dữ liệu giữa bộ điều khiển và máy chủ.
+
+Thay vì thiết lập lại kết nối cho mỗi lượt gửi,
+chương trình ưu tiên tái sử dụng kết nối sau
+khi nhận được phản hồi hoàn chỉnh từ máy chủ.
+
+Cơ chế này giúp giảm số lần thiết lập kết nối
+TCP và thực hiện bắt tay TLS, đặc biệt khi
+sử dụng đường truyền LTE có độ trễ cao.
+
+Trong mỗi lượt giao dịch, bộ điều khiển gửi
+yêu cầu POST đến đường dẫn \texttt{/ingest},
+sử dụng khóa xác thực riêng của thiết bị
+và dữ liệu được đóng gói theo định dạng JSON.
+
+Máy chủ có thể tiếp nhận dữ liệu giám sát
+và trả về lệnh điều khiển đang chờ trong
+cùng một phản hồi HTTP.
+
+Việc kết hợp hai chức năng trong một giao dịch
+giúp giảm số lượt trao đổi giữa bộ điều khiển
+và máy chủ.
+
+Đối tượng kết nối được hủy và thiết lập lại
+khi xảy ra một trong các trường hợp:
+
+\begin{itemize}
+    \item Thay đổi giao diện mạng đang sử dụng.
+    \item Cả Wi-Fi và PPP đều mất kết nối.
+    \item Phát sinh lỗi trong quá trình giao dịch.
+\end{itemize}
+
+
+\subsubsection{Trình tự cập nhật dữ liệu}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    flow,
+    node distance=8mm,
+    >=Stealth,
+    mainstep/.style={
+        process,
+        text width=5.2cm
+    },
+    sidestep/.style={
+        process,
+        text width=3cm
+    },
+    checkstep/.style={
+        decision,
+        text width=3.2cm,
+        inner sep=2pt,
+        aspect=2.3,
+        align=center
+    },
+    wire/.style={
+        draw=blue!35!black,
+        line width=0.8pt
+    }
+]
+
+% Cac khoi xu ly chinh
+\node[mainstep] (a)
+{Chọn đường truyền\\
+Kiểm tra giờ và cấu hình máy chủ};
+
+\node[mainstep,below=of a] (b)
+{Chụp trạng thái hệ thống\\
+Làm tròn số khi sử dụng PPP\\
+Tạo kết nối nếu chưa có};
+
+\node[mainstep,below=of b] (c)
+{Gửi dữ liệu bằng POST\\
+Đọc toàn bộ phản hồi HTTP};
+
+\node[checkstep,below=of c] (d)
+{HTTP 200 và có\\
+trường lệnh?};
+
+\node[mainstep,below=of d] (f)
+{Xét lệnh được phép\\
+Giữ kết nối cho lượt gửi sau};
+
+\node[mainstep,below=18mm of f] (g)
+{Chờ đến kỳ gửi tiếp theo\\
+Theo dõi cảnh báo và đường truyền};
+
+% Nhanh xu ly loi
+\node[sidestep,right=20mm of d] (e)
+{Hủy kết nối lỗi\\
+Cập nhật bộ đếm lỗi};
+
+% Luong xu ly chinh
+\draw[edge] (a.south)--(b.north);
+\draw[edge] (b.south)--(c.north);
+\draw[edge] (c.south)--(d.north);
+
+\draw[edge] (d.south)--
+node[tag,midway,right=2pt]{Có}
+(f.north);
+
+% Nhanh giao dich that bai
+\draw[edge] (d.east)--
+node[tag,midway,above=3pt]{Không}
+(e.west);
+
+% Diem hoi tu
+\coordinate (merge) at
+($(f.south)!0.5!(g.north)$);
+
+\draw[wire] (f.south)--(merge);
+
+\draw[wire] (e.south)|-(merge);
+
+\fill[blue!35!black]
+(merge) circle (1.3pt);
+
+\draw[edge] (merge)--(g.north);
+
+% Duong lap nam ngoai toan bo cac khoi
+\coordinate (leftbus) at
+([xshift=-10mm]d.west);
+
+\draw[edge]
+(g.west)--(g.west -| leftbus)
+--(a.west -| leftbus)--(a.west);
+
+\end{tikzpicture}
+\caption{Lưu đồ cập nhật trạng thái hệ thống
+qua giao thức HTTPS}
+\label{fig:upload}
+\end{figure}
+
+Hình~\ref{fig:upload} trình bày trình tự
+thực hiện một lượt cập nhật dữ liệu.
+
+Khi sử dụng đường truyền PPP, một số giá trị
+được làm tròn trước khi đóng gói nhằm giảm
+kích thước biểu diễn dữ liệu JSON.
+
+Sau khi nhận được phản hồi phù hợp, chương
+trình kiểm tra lệnh điều khiển theo các điều
+kiện cho phép tương ứng.
+
+Kết nối được giữ lại để phục vụ lượt gửi
+tiếp theo nếu không phát sinh lỗi.
+
+
+\subsubsection{Lập lịch truyền dữ liệu}
+
+Chu kỳ cập nhật được lựa chọn dựa trên
+giao diện mạng đang sử dụng.
+
+\bang{Các thông số lập lịch truyền dữ liệu}
+{upload_timing}{XcX}
+
+Thông số & Giá trị & Chức năng\\
+\midrule
+
+Khoảng chờ gửi qua Wi-Fi
+& 10 s
+& Cập nhật dữ liệu định kỳ\\
+
+Khoảng chờ gửi qua PPP
+& 20 s
+& Giảm số lượt giao dịch qua LTE\\
+
+Chu kỳ kiểm tra khi rảnh
+& 500 ms
+& Theo dõi thay đổi trạng thái\\
+
+Khoảng cách tối thiểu để gửi sớm
+& 2 s
+& Hạn chế gửi liên tục khi cảnh báo thay đổi\\
+
+\hetbang
+
+Sau một lượt giao dịch thành công, khoảng
+thời gian chờ danh định được xác định bởi:
+
+\begin{equation}
+    T_{\mathrm{wait}}=
+    \begin{cases}
+        10\ \mathrm{s}, & \text{Wi-Fi},\\
+        20\ \mathrm{s}, & \text{PPP}.
+    \end{cases}
+    \label{eq:upload_interval}
+\end{equation}
+
+Trong thời gian chờ, tác vụ truyền dữ liệu
+kiểm tra trạng thái hệ thống theo chu kỳ:
+
+\begin{equation}
+    T_{\mathrm{check}}=500\ \mathrm{ms}.
+\end{equation}
+
+Khi mã cảnh báo thay đổi, chương trình có
+thể kết thúc thời gian chờ sớm nếu thỏa mãn
+điều kiện:
+
+\begin{equation}
+    t-t_{\mathrm{last}}\geq2\ \mathrm{s}.
+    \label{eq:early_upload}
+\end{equation}
+
+Trong đó, $t_{\mathrm{last}}$ là thời điểm
+bắt đầu lượt gửi trước đó.
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    x=0.48cm,
+    y=1cm,
+    >=Stealth,
+    font=\small,
+    event/.style={
+        circle,
+        fill=blue!60!black,
+        inner sep=2.5pt
+    },
+    alarm/.style={
+        circle,
+        fill=red!70!black,
+        inner sep=2.5pt
+    }
+]
+
+% Cac truc thoi gian
+\draw[->] (0,4)--(21.5,4)
+node[right] {$t$ (s)};
+
+\draw[->] (0,2)--(21.5,2)
+node[right] {$t$ (s)};
+
+\draw[->] (0,0)--(21.5,0)
+node[right] {$t$ (s)};
+
+% Nhan cac truong hop
+\node[anchor=east,font=\small]
+at (-0.3,4) {Wi-Fi};
+
+\node[anchor=east,font=\small]
+at (-0.3,2) {PPP};
+
+\node[anchor=east,align=right,font=\small]
+at (-0.3,0) {Gửi sớm};
+
+% Gui dinh ky qua Wi-Fi
+\foreach \t in {0,10,20}{
+    \node[event] at (\t,4) {};
+    \node[below=4pt,font=\scriptsize]
+    at (\t,4) {\t};
+}
+
+\foreach \a/\b in {0/10,10/20}{
+    \draw[<->] (\a,4.55)--(\b,4.55);
+
+    \node[above=2pt,font=\scriptsize]
+    at ({(\a+\b)/2},4.55) {10 s};
+}
+
+% Gui dinh ky qua PPP
+\foreach \t in {0,20}{
+    \node[event] at (\t,2) {};
+    \node[below=4pt,font=\scriptsize]
+    at (\t,2) {\t};
+}
+
+\draw[<->] (0,2.55)--(20,2.55);
+
+\node[above=2pt,font=\scriptsize]
+at (10,2.55) {20 s};
+
+% Minh hoa gui som khi canh bao thay doi
+\node[event] at (0,0) {};
+\node[alarm] at (6,0) {};
+\node[event] at (6.5,0) {};
+
+\node[below=4pt,font=\scriptsize]
+at (0,0) {0};
+
+% Moc gui dinh ky du kien
+\draw[gray!70,dashed]
+(10,-0.15)--(10,0.25);
+
+\node[below=4pt,font=\scriptsize]
+at (10,0) {10};
+
+% Khoang cach toi thieu
+\draw[<->] (0,0.55)--(2,0.55);
+
+\node[above=2pt,font=\scriptsize]
+at (1,0.55) {2 s};
+
+% Chu thich canh bao
+\node[above left,align=center,font=\scriptsize]
+(alarmtext) at (5.6,0.85)
+{Thay đổi\\cảnh báo};
+
+\draw[->,red!70!black]
+(alarmtext.south)--(6,0.12);
+
+% Chu thich gui som
+\node[above right,align=center,font=\scriptsize]
+(sendtext) at (8,0.85)
+{Gửi dữ liệu\\sớm};
+
+\draw[->,blue!60!black]
+(sendtext.south west)--(6.5,0.12);
+
+% Chu giai
+\node[event] at (2,-1) {};
+
+\node[anchor=west,font=\scriptsize]
+at (2.4,-1) {Lượt gửi dữ liệu};
+
+\node[alarm] at (12,-1) {};
+
+\node[anchor=west,font=\scriptsize]
+at (12.4,-1) {Thay đổi cảnh báo};
+
+\end{tikzpicture}
+\caption{Minh họa lập lịch gửi định kỳ
+và gửi sớm khi trạng thái cảnh báo thay đổi}
+\label{fig:upload_timing}
+\end{figure}
+
+Hình~\ref{fig:upload_timing} minh họa sự
+khác biệt giữa khoảng gửi định kỳ qua Wi-Fi,
+PPP và trường hợp gửi sớm khi cảnh báo thay đổi.
+
+Các mốc thời gian trong hình được biểu diễn
+theo điều kiện lý tưởng, chưa tính thời gian
+thực hiện giao dịch mạng.
+
+Nếu tác vụ đang thực hiện một giao dịch,
+thời điểm gửi tiếp theo còn phụ thuộc vào
+thời gian hoàn thành hoặc hết hạn của giao
+dịch đang xử lý.
+
+Do đó, chu kỳ kiểm tra 500 ms không phải
+là giới hạn trên của độ trễ truyền cảnh báo
+đến máy chủ.
+
+
+\subsubsection{Giới hạn của phương pháp}
+
+Việc tái sử dụng kết nối và kết hợp dữ liệu
+giám sát với lệnh điều khiển trong cùng một
+giao dịch nhằm giảm chi phí truyền thông.
+
+Tuy nhiên, hiệu quả thực tế còn phụ thuộc
+vào độ trễ mạng, kích thước dữ liệu, thời
+gian xử lý của máy chủ và khả năng duy trì
+kết nối TCP/TLS.
+
+Các chỉ tiêu như dung lượng dữ liệu truyền,
+độ trễ cập nhật và mức tiêu thụ năng lượng
+cần được xác định thông qua thực nghiệm.
+
+\subsection{Dữ liệu và phân quyền}
+
+\subsubsection{Cấu trúc bản tin trạng thái}
+
+Các số thực trong bản ghi gửi qua PPP được
+làm tròn đến ba chữ số thập phân nhằm giảm
+kích thước dữ liệu truyền.
+
+Quá trình làm tròn chỉ được thực hiện trên
+bản JSON, không làm thay đổi dữ liệu đầu vào
+hoặc hệ số của mô hình dự báo.
+
+Mỗi lượt gửi của bản tích hợp mang mã phiên
+khởi động và số thứ tự bản tin, phục vụ việc
+phát hiện các bản ghi nhận lặp.
+
+\bang{Các trường chính trong bản tin trạng thái}
+{json}{p{4cm}X}
+
+Trường & Ý nghĩa\\
+\midrule
+
+\texttt{up, valid, t, h}
+& Thời gian từ lúc khởi động, tính hợp lệ
+của dữ liệu, nhiệt độ và độ ẩm\\
+
+\texttt{alarm, lock}
+& Mã trạng thái cảnh báo và mã nguyên nhân khóa bơm\\
+
+\texttt{wifi, ppp, radio}
+& Trạng thái Wi-Fi, kết nối PPP và
+giai đoạn khởi động modem\\
+
+\texttt{rssi, csq}
+& Cường độ tín hiệu Wi-Fi và chỉ số
+chất lượng tín hiệu di động\\
+
+\texttt{fc, forecastAge}
+& Dữ liệu của năm khoảng thời gian dự báo dự báo
+và tuổi của bản dự báo\\
+
+\texttt{monitor, seq, errors}
+& Nhận dạng bản giám sát, số thứ tự
+và số lượt đọc dữ liệu thất bại\\
+
+\hetbang
+
+Mảng dự báo gồm năm nhóm, tương ứng với
+các khoảng thời gian dự báo 5, 10, 20, 30 và 60 phút.
+Mỗi nhóm chứa 15 giá trị.
+
+Cấu trúc có chiều dài cố định giúp máy chủ
+kiểm tra số lượng phần tử và phát hiện
+trường hợp thiếu dữ liệu dự báo.
+
+
+\subsubsection{Lưu trữ và truy xuất dữ liệu}
+
+Máy chủ được xây dựng trên nền tảng Node.js,
+sử dụng SQLite để lưu thời gian tiếp nhận
+và nội dung bản ghi trạng thái.
+
+\bang{Các giới hạn lưu trữ và truy xuất dữ liệu}
+{storage_limits}{Xp{2.5cm}X}
+
+Thông số & Giá trị & Chức năng\\
+\midrule
+
+Số bản ghi truy xuất gần nhất
+& 180 bản ghi
+& Hiển thị lịch sử giám sát\\
+
+Khoảng thời gian xuất dữ liệu tối đa
+& 31 ngày
+& Giới hạn phạm vi truy vấn\\
+
+Thời gian lưu trữ danh định
+& 30 ngày
+& Loại bỏ dữ liệu cũ khi nhận bản ghi mới\\
+
+\hetbang
+
+Với $N$ bản ghi liên tiếp và khoảng cách
+danh định giữa hai bản ghi là $T_s$,
+khoảng thời gian quan sát được ước lượng bởi:
+
+\begin{equation}
+    T_{\mathrm{history}}=(N-1)T_s.
+\end{equation}
+
+Đối với 180 bản ghi được gửi qua PPP
+với khoảng cách danh định 20 s:
+
+\begin{equation}
+    T_{\mathrm{history}}
+    =179\times20
+    =3580\ \mathrm{s}
+    \approx59{,}7\ \mathrm{phút}.
+\end{equation}
+
+Khoảng thời gian thực tế phụ thuộc vào
+thời gian giao dịch mạng, các lượt gửi sớm
+và những khoảng mất kết nối.
+
+
+\subsubsection{Phân quyền truy cập}
+
+Hệ thống sử dụng hai loại khóa xác thực
+với phạm vi chức năng khác nhau.
+
+\bang{Phạm vi sử dụng các khóa xác thực}
+{access_control}{p{4.2cm}XX}
+
+Chức năng & Khóa thiết bị & Khóa quản trị\\
+\midrule
+
+Gửi bản ghi trạng thái
+& Cho phép & Không sử dụng\\
+
+Xem dữ liệu giám sát
+& Không sử dụng & Cho phép\\
+
+Xuất dữ liệu lịch sử
+& Không sử dụng & Cho phép\\
+
+Gửi yêu cầu dừng bơm
+& Không sử dụng & Cho phép\\
+
+Gửi yêu cầu tạm im còi
+& Không sử dụng & Cho phép\\
+
+\hetbang
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    flow,
+    >=Stealth,
+    node distance=9mm,
+    client/.style={
+        process,
+        text width=4.2cm,
+        minimum height=12mm
+    },
+    service/.style={
+        process,
+        text width=5.3cm,
+        minimum height=12mm
+    },
+    note/.style={
+        font=\scriptsize,
+        align=center,
+        fill=white,
+        inner sep=2pt
+    }
+]
+
+% Cac doi tuong truy cap
+\node[client] (device)
+{Bộ điều khiển ESP32-S3};
+
+\node[client,right=20mm of device] (admin)
+{Người vận hành};
+
+% Cac nhanh xac thuc
+\node[client,below=13mm of device] (key1)
+{Xác thực bằng\\khóa thiết bị};
+
+\node[client,below=13mm of admin] (key2)
+{Xác thực bằng\\khóa quản trị};
+
+% Cac chuc nang
+\node[client,below=of key1] (ingest)
+{Gửi bản ghi trạng thái\\
+Nhận lệnh đang chờ};
+
+\node[client,below=of key2] (manage)
+{Xem và xuất dữ liệu\\
+Gửi yêu cầu điều khiển};
+
+% May chu trung tam
+\coordinate (mid) at
+($(ingest.south)!0.5!(manage.south)$);
+
+\node[service,below=17mm of mid] (server)
+{Máy chủ Node.js\\
+Xử lý dữ liệu và yêu cầu};
+
+\node[service,below=of server] (db)
+{Cơ sở dữ liệu SQLite};
+
+% Cac duong noi
+\draw[edge] (device.south)--(key1.north);
+\draw[edge] (admin.south)--(key2.north);
+
+\draw[edge] (key1.south)--(ingest.north);
+\draw[edge] (key2.south)--(manage.north);
+
+% Hai nhanh hoi tu
+\coordinate (leftentry) at
+([xshift=-14mm]server.north);
+
+\coordinate (rightentry) at
+([xshift=14mm]server.north);
+
+\draw[edge]
+(ingest.south)--++(0,-6mm)
+-| (leftentry);
+
+\draw[edge]
+(manage.south)--++(0,-6mm)
+-| (rightentry);
+
+% Truy cap co so du lieu
+\draw[edge,<->]
+(server.south)--(db.north);
+
+\end{tikzpicture}
+\caption{Phân quyền truy cập giữa bộ điều khiển,
+người vận hành và máy chủ}
+\label{fig:access_control}
+\end{figure}
+
+Hình~\ref{fig:access_control} thể hiện sự
+phân tách giữa chức năng gửi dữ liệu của
+thiết bị và chức năng quản trị hệ thống.
+
+Lệnh dừng bơm đang chờ được ưu tiên hơn
+lệnh tạm im còi.
+
+Máy chủ xóa lệnh sau khi đưa lệnh vào
+phản hồi hoặc khi thời hạn hiệu lực
+của lệnh đã kết thúc.
+
+
+\subsubsection{Giới hạn của cơ chế gửi lệnh}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    >=Stealth,
+    font=\small,
+    participant/.style={
+        process,
+        text width=3.1cm,
+        minimum height=10mm
+    },
+    message/.style={
+        draw=blue!35!black,
+        line width=0.8pt,
+        -Stealth
+    },
+    msglabel/.style={
+        font=\scriptsize,
+        fill=white,
+        inner sep=2pt,
+        align=center
+    }
+]
+
+% Cac doi tuong
+\node[participant] (user)
+{Người vận hành};
+
+\node[participant,right=20mm of user] (server)
+{Máy chủ};
+
+\node[participant,right=20mm of server] (device)
+{ESP32-S3};
+
+% Duong thoi gian
+\foreach \n in {user,server,device}{
+    \draw[gray!60,dashed]
+    (\n.south)--++(0,-7.2cm);
+}
+
+% Yeu cau dieu khien
+\draw[message]
+([yshift=-8mm]user.south)--
+node[msglabel,above]{Yêu cầu dừng hoặc tạm im}
+([yshift=-8mm]server.south);
+
+% Xep lenh
+\node[msglabel,anchor=west]
+at ([xshift=2mm,yshift=-16mm]server.south)
+{Lưu lệnh chờ};
+
+% Xac nhan xep lenh
+\draw[message]
+([yshift=-24mm]server.south)--
+node[msglabel,above]{Xác nhận xếp lệnh}
+([yshift=-24mm]user.south);
+
+% Luot gui cua thiet bi
+\draw[message]
+([yshift=-34mm]device.south)--
+node[msglabel,above]{POST /ingest}
+([yshift=-34mm]server.south);
+
+% Phan hoi kem lenh
+\draw[message]
+([yshift=-44mm]server.south)--
+node[msglabel,above]{Phản hồi kèm lệnh}
+([yshift=-44mm]device.south);
+
+% Xoa lenh
+\node[msglabel,anchor=east]
+at ([xshift=-2mm,yshift=-51mm]server.south)
+{Xóa lệnh đã đưa\\vào phản hồi};
+
+% Xu ly tai thiet bi
+\node[msglabel,anchor=east]
+at ([xshift=-2mm,yshift=-57mm]device.south)
+{Kiểm tra và\\xử lý lệnh};
+
+% Cap nhat trang thai tiep theo
+\draw[message]
+([yshift=-67mm]device.south)--
+node[msglabel,above]{Bản ghi trạng thái tiếp theo}
+([yshift=-67mm]server.south);
+
+\end{tikzpicture}
+\caption{Trình tự chuyển lệnh từ người vận hành
+đến bộ điều khiển}
+\label{fig:command_sequence}
+\end{figure}
+
+Nếu phản hồi bị mất sau khi máy chủ đã
+xóa lệnh, thiết bị có thể chưa nhận được
+yêu cầu điều khiển.
+
+Do đó, xác nhận xếp lệnh tại máy chủ
+không đồng nghĩa với xác nhận thiết bị
+đã thực hiện lệnh, cần đối chiếu trạng thái
+thực tế của thiết bị sau khi gửi yêu cầu.
+
+
+\section{Cảnh báo qua mạng và giao diện giám sát}
+
+\subsection{Phân phối cảnh báo}
+
+\subsubsection{Mã hóa trạng thái cảnh báo}
+
+Bản tích hợp sử dụng sáu bit để biểu diễn
+các nguyên nhân cảnh báo khác nhau. Mỗi bit bằng 1
+khi cảnh báo tương ứng đang kích hoạt.
+
+\bang{Các bit biểu thị trạng thái cảnh báo}
+{alarm_bits}{ccX}
+
+Bit & Giá trị & Nguyên nhân cảnh báo\\
+\midrule
+
+0 & 1  & Mất dữ liệu SHT30\\
+1 & 2  & Lỗi hệ thống phao\\
+2 & 4  & Nước đạt mức HIGH\\
+3 & 8  & Lỗi nhánh điều khiển bơm\\
+4 & 16 & Nhiệt độ ngoài giới hạn\\
+5 & 32 & Độ ẩm ngoài giới hạn\\
+
+\hetbang
+
+Gọi $a_i\in\{0,1\}$ là trạng thái
+của cảnh báo thứ $i$.
+
+Mã trạng thái cảnh báo được tính theo các bit đang kích hoạt:
+
+\begin{equation}
+    A=\sum_{i=0}^{5}a_i2^i.
+    \label{eq:alarm_mask}
+\end{equation}
+
+Trong chương trình, các bit cảnh báo
+được kết hợp bằng phép OR theo bit,
+cho phép duy trì đồng thời nhiều
+nguyên nhân cảnh báo.
+
+Ví dụ, nếu chỉ có nhiệt độ ngoài giới hạn:
+
+\begin{equation}
+    A=2^4=16.
+\end{equation}
+
+Nếu nhiệt độ và độ ẩm đồng thời
+ngoài giới hạn:
+
+\begin{equation}
+    A=2^4+2^5=48.
+\end{equation}
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    x=1.65cm,
+    y=1cm,
+    font=\small,
+    bit/.style={
+        draw=blue!40!black,
+        minimum width=1.65cm,
+        minimum height=9mm,
+        inner sep=0pt
+    }
+]
+
+% Vi du mat na canh bao A = 48
+\foreach \x/\idx/\val/\name in {
+    0/5/1/{Độ ẩm},
+    1/4/1/{Nhiệt độ},
+    2/3/0/{Lỗi bơm},
+    3/2/0/{HIGH},
+    4/1/0/{Lỗi phao},
+    5/0/0/{SHT30}
+}{
+    \node[font=\scriptsize]
+    at (\x,1.05) {Bit \idx};
+
+    \ifnum\val=1
+        \node[
+            bit,
+            fill=orange!20,
+            font=\bfseries
+        ] at (\x,0.45) {\val};
+    \else
+        \node[
+            bit,
+            fill=gray!8
+        ] at (\x,0.45) {\val};
+    \fi
+
+    \node[font=\scriptsize,align=center]
+    at (\x,-0.25) {\name};
+}
+
+\node at (2.5,-1.05)
+{$A=(110000)_2=48$};
+
+\end{tikzpicture}
+\caption{Ví dụ mã hóa đồng thời cảnh báo
+nhiệt độ và độ ẩm}
+\label{fig:alarm_mask}
+\end{figure}
+
+
+\subsubsection{Các đường phân phối thông báo}
+
+Sau khi tổng hợp mã trạng thái cảnh báo,
+chương trình cập nhật trạng thái tại bo
+và phân phối thông tin qua hai nhánh:
+
+\begin{itemize}
+    \item Nhánh modem: gửi SMS khi chức năng
+    tương ứng được kích hoạt.
+
+    \item Nhánh máy chủ: tiếp nhận bản ghi
+    và yêu cầu phát thông báo qua AWS SNS
+    khi dịch vụ đã được cấu hình.
+\end{itemize}
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    flow,
+    >=Stealth,
+    node distance=9mm,
+    mainstep/.style={
+        process,
+        text width=5.5cm
+    },
+    branchstep/.style={
+        process,
+        text width=4.7cm,
+        minimum height=14mm
+    },
+    wire/.style={
+        draw=blue!35!black,
+        line width=0.8pt
+    }
+]
+
+% Khoi xu ly chung
+\node[mainstep] (a)
+{Tổng hợp các bit cảnh báo};
+
+\node[mainstep,below=of a] (b)
+{Cập nhật giao diện tại bo};
+
+% Diem phan nhanh
+\coordinate (split) at
+([yshift=-7mm]b.south);
+
+% Nhanh modem
+\node[branchstep] (c)
+at ([xshift=-3.1cm,yshift=-20mm]b.south)
+{Nhánh modem\\
+Kiểm tra thời gian và cấu hình};
+
+\node[branchstep,below=of c] (e)
+{Thoát PPP khi cần\\
+Kiểm tra đăng ký mạng};
+
+\node[branchstep,below=of e] (g)
+{Gửi SMS khi được bật\\
+Ghi phản hồi của modem};
+
+% Nhanh may chu
+\node[branchstep] (d)
+at ([xshift=3.1cm,yshift=-20mm]b.south)
+{Nhánh máy chủ\\
+Nhận và lưu bản ghi};
+
+\node[branchstep,below=of d] (f)
+{Xét loại cảnh báo, chu kỳ lặp\\
+và cấu hình AWS SNS};
+
+\node[branchstep,below=of f] (h)
+{Yêu cầu phát thông báo\\
+Ghi lỗi nếu yêu cầu thất bại};
+
+% Luong xu ly chung
+\draw[edge] (a.south)--(b.north);
+
+% Duong phan nhanh truc giao
+\draw[wire] (b.south)--(split);
+
+\fill[blue!35!black]
+(split) circle (1.3pt);
+
+\draw[edge]
+(split)--(split -| c.north)--(c.north);
+
+\draw[edge]
+(split)--(split -| d.north)--(d.north);
+
+% Luong xu ly nhanh modem
+\draw[edge] (c.south)--(e.north);
+\draw[edge] (e.south)--(g.north);
+
+% Luong xu ly nhanh may chu
+\draw[edge] (d.south)--(f.north);
+\draw[edge] (f.south)--(h.north);
+
+\end{tikzpicture}
+\caption{Phân phối thông báo qua modem
+và máy chủ}
+\label{fig:alert}
+\end{figure}
+
+
+\subsubsection{Quản lý thời gian phân phối}
+
+Ở nhánh modem trong Hình~\ref{fig:alert},
+bộ đếm xác nhận 5 s được sử dụng cho nhóm cảnh báo.
+Cảnh báo ngập HIGH và lỗi bơm có thêm bộ đếm độc lập.
+Mỗi điều kiện nghiêm trọng phải tồn tại liên tục đủ 5 s
+trước khi được đưa vào yêu cầu thông báo qua modem,
+kể cả khi một cảnh báo môi trường đã tồn tại.
+
+Khoảng thời gian nhắc lại mặc định là
+15 phút. Nhóm lỗi nghiêm trọng được
+xử lý theo điều kiện riêng.
+
+Ở nhánh máy chủ, dịch vụ thực hiện yêu cầu
+đến AWS SNS (Amazon Simple Notification
+Service) khi chủ đề thông báo đã được
+cấu hình.
+
+\bang{Các thông số thời gian phân phối cảnh báo}
+{alert_timing}{Xp{2.5cm}X}
+
+Thông số & Giá trị & Chức năng\\
+\midrule
+
+Thời gian xác nhận nhóm cảnh báo
+& 5 s
+& Hạn chế gửi thông báo tức thời\\
+
+Khoảng nhắc lại mặc định
+& 15 phút
+& Nhắc lại cảnh báo còn tồn tại\\
+
+Chu kỳ kiểm tra mất dữ liệu
+& 15 s
+& Kiểm tra tuổi bản ghi cuối\\
+
+Ngưỡng phát hiện mất dữ liệu
+& Trên 90 s
+& Phát hiện gián đoạn cập nhật\\
+
+\hetbang
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    x=0.092cm,
+    y=1cm,
+    >=Stealth,
+    font=\small,
+    event/.style={
+        circle,
+        fill=blue!60!black,
+        inner sep=2.5pt
+    }
+]
+
+% Vung trang thai
+\fill[green!7]
+(0,0)--(90,0)--(90,1.2)--(0,1.2)--cycle;
+
+\fill[orange!15]
+(90,0)--(105,0)--(105,1.2)--(90,1.2)--cycle;
+
+% Truc thoi gian
+\draw[->] (0,0)--(115,0)
+node[right] {$t$ (s)};
+
+% Ban ghi cuoi cung
+\node[event] at (0,0) {};
+
+\node[above,align=center,font=\scriptsize]
+at (8,1.45)
+{Nhận bản ghi\\cuối cùng};
+
+% Cac lan kiem tra
+\foreach \t in {15,30,45,60,75,90,105}{
+    \draw[gray!65,dashed]
+    (\t,0)--(\t,1.2);
+
+    \draw (\t,0)--(\t,-0.08);
+
+    \node[below=3pt,font=\scriptsize]
+    at (\t,-0.08) {\t};
+}
+
+\node[below=3pt,font=\scriptsize]
+at (0,-0.08) {0};
+
+% Nguong mat du lieu
+\draw[red!70!black,dashed,line width=1pt]
+(90,0)--(90,2.15);
+
+\node[above,align=center,font=\scriptsize]
+at (90,2.15)
+{Ngưỡng mất dữ liệu\\90 s};
+
+% Chu thich cac vung
+\node[align=center,font=\scriptsize]
+at (45,0.65)
+{Chưa vượt ngưỡng mất dữ liệu};
+
+\node[align=center,font=\scriptsize]
+at (97.5,0.65)
+{Chờ\\kiểm tra};
+
+% Minh hoa thoi diem phat hien
+\node[
+    circle,
+    fill=red!70!black,
+    inner sep=2.8pt
+] at (105,0) {};
+
+\node[align=center,font=\scriptsize]
+(detect) at (101,-1.1)
+{Phát hiện\\mất dữ liệu};
+
+\draw[->,red!70!black]
+(detect.north)--(105,-0.12);
+
+% Chu ky kiem tra
+\draw[<->] (30,1.45)--(45,1.45);
+
+\node[above=3pt,font=\scriptsize]
+at (37.5,1.45) {15 s};
+
+\end{tikzpicture}
+\caption{Minh họa quá trình phát hiện
+gián đoạn cập nhật tại máy chủ}
+\label{fig:stale_detection}
+\end{figure}
+
+Hình~\ref{fig:stale_detection} minh họa
+trường hợp các lượt kiểm tra được thực hiện
+cách nhau 15 s.
+
+Với điều kiện tuổi bản ghi lớn hơn 90 s,
+thời điểm phát hiện danh định có thể
+nằm trong khoảng:
+
+\begin{equation}
+    90<t_{\mathrm{detect}}\leq105
+    \qquad [\mathrm{s}].
+\end{equation}
+
+Khoảng thời gian trên chưa tính độ trễ
+lập lịch, xử lý tại máy chủ và thời gian
+phân phối thông báo qua AWS SNS.
+
+Các thông số này giúp phân biệt độ trễ
+hình thành cảnh báo, độ trễ truyền dữ liệu
+và độ trễ phân phối thông báo đến
+người vận hành.
+
+\subsection{Triển khai trên AWS Lightsail}
+
+\subsubsection{Cấu hình máy chủ}
+
+Máy chủ được triển khai trên nền tảng AWS
+Lightsail tại khu vực Singapore, sử dụng
+hệ điều hành Ubuntu 24.04.
+
+Việc triển khai máy chủ tại khu vực này
+nhằm hạn chế khoảng cách truyền thông
+giữa bộ điều khiển tại Việt Nam và
+hạ tầng máy chủ từ xa.
+
+\bang{Thông số cấu hình máy chủ AWS Lightsail}
+{aws_config}{p{5cm}X}
+
+Thông số & Cấu hình\\
+\midrule
+
+Nền tảng điện toán & AWS Lightsail\\
+Khu vực triển khai & Singapore\\
+Hệ điều hành & Ubuntu 24.04\\
+Bộ xử lý & 2 vCPU\\
+Bộ nhớ RAM danh định & 1 GB\\
+Vùng hoán đổi (swap) & 1 GiB\\
+Máy chủ trung gian & Nginx\\
+Môi trường thực thi & Node.js 24\\
+Cơ sở dữ liệu & SQLite\\
+Địa chỉ truy cập & IPv4 tĩnh\\
+Giao thức truyền thông & HTTPS\\
+Cổng truy cập công khai & 443, 80\\
+Cổng ứng dụng nội bộ & 8787\\
+Quản lý tiến trình & systemd\\
+Thời gian lưu dữ liệu & 30 ngày\\
+
+\hetbang
+
+Nginx đóng vai trò máy chủ trung gian
+(reverse proxy), tiếp nhận các yêu cầu
+HTTPS từ thiết bị và trình duyệt.
+
+Các yêu cầu được chuyển tiếp đến ứng dụng
+Node.js thông qua địa chỉ vòng lặp
+\texttt{127.0.0.1:8787}.
+
+Ứng dụng Node.js thực hiện xác thực,
+xử lý bản ghi trạng thái, quản lý lệnh
+điều khiển và truy xuất cơ sở dữ liệu SQLite.
+
+Dịch vụ được thực thi dưới tài khoản riêng
+và được quản lý bởi systemd để có thể
+tự khởi động lại sau sự cố.
+
+
+\subsubsection{Kiến trúc triển khai máy chủ}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    flow,
+    >=Stealth,
+    node distance=9mm,
+    client/.style={
+        process,
+        text width=4.2cm,
+        minimum height=12mm
+    },
+    service/.style={
+        process,
+        text width=6.4cm,
+        minimum height=12mm
+    },
+    linklabel/.style={
+        font=\scriptsize,
+        inner sep=1pt,
+        align=center
+    }
+]
+
+% Thiet bi truy cap
+\node[client] (esp)
+{Bộ điều khiển ESP32-S3\\
+Wi-Fi hoặc LTE};
+
+\node[client,right=16mm of esp] (web)
+{Trình duyệt\\
+Người vận hành};
+
+\coordinate (mid) at
+($(esp.south)!0.5!(web.south)$);
+
+% Cac thanh phan may chu
+\node[service,below=32mm of mid] (nginx)
+{\textbf{Nginx -- Reverse Proxy}\\
+IPv4 tĩnh, HTTPS cổng 443};
+
+\node[service,below=14mm of nginx] (nodejs)
+{\textbf{Ứng dụng Node.js 24}\\
+127.0.0.1:8787};
+
+\node[service,below=14mm of nodejs] (sqlite)
+{\textbf{SQLite}\\
+Lưu trữ dữ liệu trong 30 ngày};
+
+% Tieu de AWS nam ben trong khung
+\node[
+    font=\small\bfseries,
+    anchor=south west,
+    inner sep=0pt
+] (awstitle)
+at ([xshift=-5mm,yshift=6mm]nginx.north west)
+{AWS Lightsail -- Singapore};
+
+% Khung may chu
+\begin{scope}[on background layer]
+
+\node[
+    draw=blue!45!black,
+    fill=blue!3,
+    dashed,
+    rounded corners=5pt,
+    inner xsep=8mm,
+    inner ysep=8mm,
+    fit=(nginx)(nodejs)(sqlite)(awstitle)
+] (awsbox) {};
+
+\end{scope}
+
+% Diem ket noi hai ben cua Nginx
+\coordinate (entry1) at
+([yshift=1mm]nginx.west);
+
+\coordinate (entry2) at
+([yshift=1mm]nginx.east);
+
+% Duong ket noi ESP32
+\draw[edge,<->]
+(esp.south)
+-- ++(0,-10mm)
+coordinate (espturn)
+-- ([xshift=-5mm]awsbox.west |- espturn)
+|- (entry1);
+
+\node[linklabel,above=3pt]
+at ($(espturn)!0.5!
+([xshift=-5mm]awsbox.west |- espturn)$)
+{};
+
+\node[linklabel,anchor=west]
+at ([xshift=3mm,yshift=-5mm]esp.south)
+{HTTPS / JSON};
+
+% Duong ket noi trinh duyet
+\draw[edge,<->]
+(web.south)
+-- ++(0,-10mm)
+coordinate (webturn)
+-- ([xshift=5mm]awsbox.east |- webturn)
+|- (entry2);
+
+\node[linklabel,anchor=east]
+at ([xshift=-3mm,yshift=-5mm]web.south)
+{HTTPS};
+
+% Ket noi Nginx va Node.js
+\draw[edge,<->]
+(nginx.south)--
+node[linklabel,midway,right=4mm]
+{HTTP nội bộ}
+(nodejs.north);
+
+% Ket noi Node.js va SQLite
+\draw[edge,<->]
+(nodejs.south)--
+node[linklabel,midway,right=4mm]
+{Đọc và ghi}
+(sqlite.north);
+
+\end{tikzpicture}
+\caption{Kiến trúc triển khai ứng dụng
+trên máy chủ AWS Lightsail}
+\label{fig:aws_architecture}
+\end{figure}
+
+Hình~\ref{fig:aws_architecture} thể hiện
+sự phân tách giữa giao diện truy cập
+công khai, ứng dụng xử lý nghiệp vụ
+và cơ sở dữ liệu.
+
+Ứng dụng Node.js chỉ tiếp nhận kết nối
+trên địa chỉ vòng lặp, trong khi Nginx
+đảm nhiệm giao tiếp với các thiết bị
+bên ngoài.
+
+
+\subsubsection{Thiết lập kết nối HTTPS}
+
+Chứng chỉ TLS ngắn hạn được cấp bởi
+Let's Encrypt và gắn trực tiếp với
+địa chỉ IPv4 tĩnh của máy chủ
+\cite{leip}.
+
+Cổng 80 được sử dụng để phục vụ quá trình
+xác minh địa chỉ và chuyển hướng các
+yêu cầu HTTP còn lại sang HTTPS.
+
+Bộ định thời kiểm tra điều kiện gia hạn
+chứng chỉ theo chu kỳ 6 giờ.
+
+\bang{Phân bố chức năng các cổng dịch vụ}
+{server_ports}{cp{3.2cm}X}
+
+Cổng & Phạm vi & Chức năng\\
+\midrule
+
+80
+& Công khai
+& Xác minh địa chỉ và chuyển hướng HTTPS\\
+
+443
+& Công khai
+& Tiếp nhận kết nối HTTPS từ thiết bị
+và trình duyệt\\
+
+8787
+& Nội bộ
+& Tiếp nhận yêu cầu từ Nginx
+qua địa chỉ vòng lặp\\
+
+\hetbang
+
+Trước khi thực hiện kết nối HTTPS,
+ESP32-S3 cần đồng bộ thời gian hệ thống
+để có thể kiểm tra thời hạn hiệu lực
+của chứng chỉ máy chủ.
+
+Quá trình xác minh chứng chỉ sử dụng
+bộ chứng thư gốc được tích hợp trong
+chương trình.
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    flow,
+    >=Stealth,
+    node distance=8mm,
+    mainstep/.style={
+        process,
+        text width=5cm
+    },
+    checkstep/.style={
+        decision,
+        text width=2.9cm,
+        inner sep=2pt,
+        aspect=2.2,
+        align=center
+    },
+    sidestep/.style={
+        process,
+        text width=3.1cm
+    }
+]
+
+\node[mainstep] (a)
+{Thiết lập kết nối mạng};
+
+\node[mainstep,below=of a] (b)
+{Đồng bộ thời gian hệ thống};
+
+\node[checkstep,below=of b] (c)
+{Thời gian\\
+hợp lệ?};
+
+\node[mainstep,below=of c] (d)
+{Thiết lập kết nối TLS\\
+Xác minh chứng chỉ máy chủ};
+
+\node[checkstep,below=of d] (e)
+{Xác minh\\
+thành công?};
+
+\node[mainstep,below=of e] (f)
+{Thực hiện giao dịch HTTPS};
+
+% Can chinh cac nhanh ben phai
+\node[sidestep,right=20mm of c] (g)
+{Chờ đồng bộ\\
+Tiếp tục xử lý tại bo};
+
+\node[sidestep] (h)
+at (g.center |- e.center)
+{Ghi nhận lỗi TLS\\
+Chờ kết nối lại};
+
+% Luong xu ly chinh
+\draw[edge] (a.south)--(b.north);
+\draw[edge] (b.south)--(c.north);
+
+\draw[edge] (c.south)--
+node[tag,midway,right=2pt]{Có}
+(d.north);
+
+\draw[edge] (d.south)--(e.north);
+
+\draw[edge] (e.south)--
+node[tag,midway,right=2pt]{Có}
+(f.north);
+
+% Cac nhanh loi
+\draw[edge] (c.east)--
+node[tag,midway,above=3pt]{Không}
+(g.west);
+
+\draw[edge] (e.east)--
+node[tag,midway,above=3pt]{Không}
+(h.west);
+
+\end{tikzpicture}
+\caption{Trình tự thiết lập kết nối HTTPS
+và xác minh chứng chỉ máy chủ}
+\label{fig:https_connection}
+\end{figure}
+
+Khi máy chủ không phản hồi hoặc kết nối
+HTTPS chưa được thiết lập, tác vụ điều
+khiển bơm vẫn tiếp tục xử lý dữ liệu
+mức nước tại bo.
+
+Việc tách tác vụ truyền thông khỏi
+tác vụ điều khiển giúp hạn chế ảnh hưởng
+của sự cố mạng đến chức năng điều khiển
+cục bộ.
+
+
+\subsection{Giao diện và dữ liệu cũ}
+
+\subsubsection{Cơ chế cập nhật giao diện}
+
+Trang web giám sát được đóng gói cùng
+chương trình firmware.
+
+Sau khi tải giao diện, trình duyệt
+thực hiện các yêu cầu đọc dữ liệu
+và gửi khóa xác thực thông qua
+trường tiêu đề HTTP \texttt{X-Key}.
+
+Để tránh việc tạo nhiều yêu cầu đồng thời,
+chương trình sử dụng một biến trạng thái
+bận. Yêu cầu mới chỉ được thực hiện
+sau khi lượt trước đã kết thúc.
+
+Khi yêu cầu thất bại, giao diện hiển thị
+trạng thái mất kết nối.
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    flow,
+    >=Stealth,
+    node distance=8mm,
+    mainstep/.style={
+        process,
+        text width=5.2cm
+    },
+    checkstep/.style={
+        decision,
+        text width=2.9cm,
+        inner sep=2pt,
+        aspect=2.2,
+        align=center
+    },
+    sidestep/.style={
+        process,
+        text width=3.1cm
+    },
+    wire/.style={
+        draw=blue!35!black,
+        line width=0.8pt
+    }
+]
+
+\node[mainstep] (a)
+{Đến kỳ cập nhật giao diện};
+
+\node[checkstep,below=of a] (b)
+{Đang có yêu cầu\\
+chưa hoàn tất?};
+
+\node[mainstep,below=of b] (c)
+{Đặt trạng thái bận\\
+Gửi yêu cầu đọc dữ liệu};
+
+\node[checkstep,below=of c] (d)
+{Nhận phản hồi\\
+thành công?};
+
+\node[mainstep,below=of d] (e)
+{Cập nhật giá trị, biểu đồ\\
+và trạng thái cảnh báo};
+
+\node[mainstep,below=16mm of e] (f)
+{Xóa trạng thái bận};
+
+% Cac nhanh ben phai
+\node[sidestep,right=20mm of b] (g)
+{Bỏ qua lượt này\\
+Chờ kỳ tiếp theo};
+
+\node[sidestep] (h)
+at (g.center |- d.center)
+{Hiển thị trạng thái\\
+mất kết nối};
+
+% Luong chinh
+\draw[edge] (a.south)--(b.north);
+
+\draw[edge] (b.south)--
+node[tag,midway,right=2pt]{Không}
+(c.north);
+
+\draw[edge] (c.south)--(d.north);
+
+\draw[edge] (d.south)--
+node[tag,midway,right=2pt]{Có}
+(e.north);
+
+% Cac nhanh ben phai
+\draw[edge] (b.east)--
+node[tag,midway,above=3pt]{Có}
+(g.west);
+
+\draw[edge] (d.east)--
+node[tag,midway,above=3pt]{Không}
+(h.west);
+
+% Hoi tu sau khi yeu cau ket thuc
+\coordinate (merge) at
+($(e.south)!0.5!(f.north)$);
+
+\draw[wire] (e.south)--(merge);
+\draw[wire] (h.south)|-(merge);
+
+\fill[blue!35!black]
+(merge) circle (1.3pt);
+
+\draw[edge] (merge)--(f.north);
+
+\end{tikzpicture}
+\caption{Lưu đồ cập nhật dữ liệu
+trên giao diện giám sát}
+\label{fig:web_update}
+\end{figure}
+
+
+\subsubsection{Đánh giá độ mới của dữ liệu}
+
+Đối với dữ liệu nhận từ máy chủ,
+tuổi bản ghi được xác định dựa trên
+thời điểm tiếp nhận dữ liệu gần nhất.
+
+Gọi $t_{\mathrm{now}}$ là thời điểm
+hiện tại và $t_{\mathrm{recv}}$ là
+thời điểm máy chủ tiếp nhận bản ghi.
+
+Tuổi dữ liệu được tính theo biểu thức:
+
+\begin{equation}
+    t_{\mathrm{age}}
+    =t_{\mathrm{now}}-t_{\mathrm{recv}}.
+    \label{eq:data_age}
+\end{equation}
+
+Giao diện hiển thị cảnh báo dữ liệu cũ
+khi:
+
+\begin{equation}
+    t_{\mathrm{age}}>40\ \mathrm{s}.
+\end{equation}
+
+Tuổi bản ghi phản ánh thời gian kể từ
+khi máy chủ tiếp nhận dữ liệu, không
+nhất thiết bằng thời gian kể từ lúc
+cảm biến thực hiện phép đo.
+
+Ngưỡng 40 s trên giao diện được phân biệt
+với ngưỡng phát hiện mất dữ liệu 90 s
+của tác vụ cảnh báo tại máy chủ.
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    x=0.105cm,
+    y=1cm,
+    >=Stealth,
+    font=\small
+]
+
+% Cac vung trang thai
+\fill[green!12]
+(0,0) rectangle (40,1.2);
+
+\fill[orange!18]
+(40,0) rectangle (90,1.2);
+
+\fill[red!12]
+(90,0) rectangle (115,1.2);
+
+% Truc thoi gian
+\draw[->] (0,0)--(119,0)
+node[right] {$t$ (s)};
+
+% Nhan cac vung
+\node[align=center,font=\scriptsize]
+at (20,0.6)
+{Dữ liệu\\chưa quá hạn};
+
+\node[align=center,font=\scriptsize]
+at (65,0.6)
+{Giao diện cảnh báo\\dữ liệu cũ};
+
+\node[align=center,font=\scriptsize]
+at (102.5,0.6)
+{Vượt ngưỡng\\mất dữ liệu};
+
+% Cac nguong thoi gian
+\draw[orange!80!black,dashed,line width=0.9pt]
+(40,0)--(40,1.9);
+
+\draw[red!65!black,dashed,line width=0.9pt]
+(90,0)--(90,1.9);
+
+% Nhan nguong
+\node[above,align=center,font=\scriptsize]
+at (40,1.9)
+{Ngưỡng cảnh báo\\trên giao diện};
+
+\node[above,align=center,font=\scriptsize]
+at (90,1.9)
+{Ngưỡng phát hiện\\tại máy chủ};
+
+% Cac moc tren truc
+\foreach \t in {0,40,90}{
+    \draw (\t,0)--(\t,-0.09);
+
+    \node[below=3pt]
+    at (\t,-0.09) {\t};
+}
+
+% Thoi diem nhan ban ghi
+\fill[blue!60!black]
+(0,0) circle (2pt);
+
+\node[below=12mm,align=center,font=\scriptsize]
+at (0,0)
+{Bản ghi\\cuối cùng};
+
+\end{tikzpicture}
+\caption{Phân biệt ngưỡng cảnh báo dữ liệu cũ
+và ngưỡng phát hiện mất dữ liệu}
+\label{fig:data_age_threshold}
+\end{figure}
+
+Hình~\ref{fig:data_age_threshold} biểu diễn
+hai ngưỡng thời gian được sử dụng cho
+các mục đích khác nhau.
+
+Việc vượt ngưỡng 90 s chưa đồng nghĩa
+với thông báo đã được phát đi, do tác vụ
+máy chủ còn phụ thuộc vào chu kỳ kiểm tra
+và thời gian xử lý.
+
+
+\subsubsection{Hiển thị kết quả dự báo}
+
+Giao diện cho phép người dùng lựa chọn
+một trong năm khoảng thời gian dự báo dự báo:
+
+\begin{equation}
+    h\in\{5,10,20,30,60\}
+    \qquad [\mathrm{phút}].
+\end{equation}
+
+Đối với mỗi khoảng thời gian dự báo, giao diện hiển thị
+giá trị dự báo, số cặp dữ liệu đã học
+và sai số tích lũy khi đã có đủ mẫu
+đối chiếu.
+
+\bang{Các nhóm thông tin dự báo trên giao diện}
+{forecast_display}{p{4.5cm}X}
+
+Thông tin & Ý nghĩa\\
+\midrule
+
+Khoảng thời gian dự báo
+& Khoảng thời gian cần dự báo trong tương lai\\
+
+Nhiệt độ dự báo
+& Giá trị nhiệt độ tại cuối khoảng thời gian dự báo\\
+
+Độ ẩm dự báo
+& Giá trị độ ẩm tại cuối khoảng thời gian dự báo\\
+
+Số cặp đã học
+& Số cặp dữ liệu hợp lệ được sử dụng
+để cập nhật mô hình\\
+
+Sai số MAE của RLS
+& Sai số tuyệt đối trung bình
+của mô hình hồi quy\\
+
+Sai số MAE của phương pháp giữ nguyên giá trị đo gần nhất
+& Giá trị tham chiếu để đánh giá
+hiệu quả mô hình RLS\\
+
+Tuổi bản dự báo
+& Thời gian kể từ lần cập nhật dự báo\\
+
+\hetbang
+
+Việc hiển thị đồng thời sai số của
+hai phương pháp giúp người vận hành
+đánh giá hiệu quả dự báo dựa trên
+cùng tập dữ liệu đối chiếu.
+
+
+\subsubsection{Truy xuất và thống kê dữ liệu lịch sử}
+
+Trang dữ liệu sử dụng cơ chế phân trang
+với 25 bản ghi trên mỗi trang.
+
+Người dùng có thể lọc dữ liệu theo
+khoảng thời gian cần quan sát, sau đó
+thực hiện thống kê hoặc xuất báo cáo.
+
+Gọi $x_1,x_2,\ldots,x_N$ là tập giá trị
+hợp lệ của một đại lượng trong khoảng
+thời gian được lựa chọn.
+
+Các thông số thống kê được xác định bởi:
+
+\begin{align}
+    x_{\min}
+    &=\min_{1\leq i\leq N}x_i,\\
+    \overline{x}
+    &=\frac{1}{N}\sum_{i=1}^{N}x_i,\\
+    x_{\max}
+    &=\max_{1\leq i\leq N}x_i.
+\end{align}
+
+Trong đó, $N>0$ là số giá trị hợp lệ
+được sử dụng để tính toán.
+
+Các kết quả thống kê được thực hiện
+trên tập dữ liệu đã lọc, thay vì chỉ
+trên những bản ghi đang hiển thị
+ở trang hiện tại.
+
+Báo cáo có thể được xuất dưới định dạng
+CSV hoặc in thông qua chức năng của
+trình duyệt.
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    flow,
+    >=Stealth,
+    node distance=8mm,
+    mainstep/.style={
+        process,
+        text width=5.5cm
+    },
+    outputstep/.style={
+        process,
+        text width=4cm,
+        minimum height=11mm
+    },
+    wire/.style={
+        draw=blue!35!black,
+        line width=0.8pt
+    }
+]
+
+\node[mainstep] (a)
+{Lựa chọn khoảng thời gian};
+
+\node[mainstep,below=of a] (b)
+{Truy xuất và lọc bản ghi};
+
+\node[mainstep,below=of b] (c)
+{Tập dữ liệu sau khi lọc};
+
+% Phan nhanh xu ly
+\node[outputstep] (d)
+at ([xshift=-2.8cm,yshift=-20mm]c.south)
+{Phân trang\\
+25 bản ghi mỗi trang};
+
+\node[outputstep] (e)
+at ([xshift=2.8cm,yshift=-20mm]c.south)
+{Tính giá trị nhỏ nhất,\\
+trung bình và lớn nhất};
+
+\node[outputstep,below=of d] (f)
+{Hiển thị bảng dữ liệu};
+
+\node[outputstep,below=of e] (g)
+{Hiển thị báo cáo\\
+Xuất CSV hoặc in};
+
+% Luong xu ly chung
+\draw[edge] (a.south)--(b.north);
+\draw[edge] (b.south)--(c.north);
+
+% Diem phan nhanh
+\coordinate (split) at
+([yshift=-6mm]c.south);
+
+\draw[wire] (c.south)--(split);
+
+\fill[blue!35!black]
+(split) circle (1.3pt);
+
+\draw[edge]
+(split)--(split -| d.north)--(d.north);
+
+\draw[edge]
+(split)--(split -| e.north)--(e.north);
+
+\draw[edge] (d.south)--(f.north);
+\draw[edge] (e.south)--(g.north);
+
+\end{tikzpicture}
+\caption{Quy trình truy xuất, thống kê
+và xuất báo cáo dữ liệu lịch sử}
+\label{fig:history_report}
+\end{figure}
+
+
+\subsubsection{Phân biệt mất phép đo và mất truyền tin}
+
+Ở chế độ giám sát trực tiếp, lịch sử
+hiển thị được hình thành trong phiên
+làm việc của trình duyệt.
+
+Khi người dùng đóng trang hoặc kết nối
+bị gián đoạn, đường biểu diễn trên
+trình duyệt có thể thiếu dữ liệu mặc dù
+bộ điều khiển vẫn tiếp tục đọc cảm biến.
+
+\bang{Phân biệt các trường hợp thiếu dữ liệu}
+{missing_data}{p{3.5cm}XX}
+
+Trường hợp & Nguyên nhân có thể & Phương pháp kiểm tra\\
+\midrule
+
+Mất phép đo
+& Cảm biến hoặc quá trình đọc gặp lỗi
+& Kiểm tra cờ hợp lệ và nhật ký nối tiếp\\
+
+Mất truyền tin
+& Wi-Fi, LTE hoặc giao dịch HTTPS thất bại
+& Đối chiếu nhật ký tại bo với bản ghi máy chủ\\
+
+Thiếu dữ liệu trên giao diện
+& Trình duyệt đóng trang hoặc mất kết nối
+& Kiểm tra lịch sử trên máy chủ\\
+
+\hetbang
+
+Việc đối chiếu nhật ký trên cổng nối tiếp,
+trạng thái cảm biến và dữ liệu lưu tại
+máy chủ giúp xác định vị trí phát sinh
+gián đoạn trong chuỗi thu thập,
+truyền tải và hiển thị thông tin.

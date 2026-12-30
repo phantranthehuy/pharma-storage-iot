@@ -1,0 +1,15 @@
+﻿Associated_Reference,Accessory,Quantity_per_board,Manufacturer,MPN_or_requirement,Datasheet_Link,Candidate_Link,Notes
+U201,Anten Wi-Fi/BLE rời,1,,2.4 GHz 50 Ω U.FL hoặc I-PEX MHF I,https://documentation.espressif.com/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf,,Chọn chiều dài dây theo hộp và đầu tương thích trên module
+F101/F401/F601,Kẹp cầu chì inline,6,Littelfuse,01110005MR,https://www.littelfuse.com/assetdocs/111-mr-series-datasheet?assetguid=bc74b1bc-7507-4786-9a59-0f9eb414f154,https://www.digikey.com/en/products/detail/littelfuse-inc/01110005MR/552658,Hai kẹp mỗi cầu chì. Bố trí 20 x 5 mm và lỗ Ø1.05 mm
+F101/F401,Cầu chì ống chậm 5×20 mm,2,Eaton,S505H-2-R (ứng viên),https://www.eaton.com/mx/en-us/catalog/electronic-components/s505h-fuse.html,,T2 A. Xác nhận định mức cắt DC và đặc tuyến theo tải
+F601,Cầu chì ống chậm 5×20 mm,1,Eaton,S505H-500-R (ứng viên),https://www.eaton.com/mx/en-us/catalog/electronic-components/s505h-fuse.html,,T500 mA. Xác nhận xung khởi động và sụt áp
+JP101–JP104,Shunt nguồn 2.54 mm,4,,≥3 A cho cả shunt và header,https://suddendocs.samtec.com/catalog_english/pk.pdf,,Mặc định 1–2
+JP401/JP402/JP403/JP601/JP602,Shunt thử tải 2.54 mm,0,,OPEN lúc cấp lần đầu,,,Chuẩn bị tối đa 5 khi cần thử toàn bộ
+J501,Housing và dây bốn chân,1,JST,XHP-4 và 4 terminal theo cỡ dây,https://www.jst.com/wp-content/uploads/2021/01/eXH.pdf,,3V3 GND SDA SCL
+J502/J503/J504,Housing và dây hai chân,3,JST,PH PHR-2 và terminal phù hợp,https://www.jst-mfg.com/product/pdf/eng/ePH.pdf,,Một bộ cho mỗi phao với trở cuối dây ngoài PCB
+J601,Housing và dây hai chân,1,JST,XHP-2 và 2 terminal theo cỡ dây,https://www.jst.com/wp-content/uploads/2021/01/eXH.pdf,,Pin 1 dương và pin 2 âm đóng cắt
+J602,Housing và dây còi,1,JST,XHP-3 và terminal theo cỡ dây,https://www.jst.com/wp-content/uploads/2021/01/eXH.pdf,,Dùng hai terminal tại pin 1 và pin 3. Pin 2 trống
+J401,Harness modem bốn dây,1,JST,VHR-4 và 4 terminal theo cỡ dây phía PCB,https://www.jst-mfg.com/product/pdf/eng/eVH.pdf,,Chọn housing phía carrier theo đúng bo LTE
+J401,Antenn LTE phù hợp carrier,1,,Đúng đầu RF và băng tần của modem,https://docs.tdlogy.com/books/4g-5g-nb-iot-gps-gnss/page/tdm2520-a7680c-pro-v1,,Anten LTE riêng với anten Wi-Fi U201
+J101,Adapter và đầu DC,1,,15 V 2 A và DC5525 tâm dương,https://s3.amazonaws.com/snapeda/datasheet/PJ-102B_Same_Sky.pdf,,Kiểm cực tính và hành trình cắm
+J301,Cáp có dữ liệu USB-C,1,,USB 2.0 có dây dữ liệu,,,Thử cắm cáp hai chiều và kiểm khoảng hở vỏ/đầu đúc theo đúng lô J301.

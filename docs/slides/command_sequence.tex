@@ -1,0 +1,83 @@
+\begin{tikzpicture}[
+    >=Stealth,
+    font=\small,
+    participant/.style={
+        process,
+        text width=3.1cm,
+        minimum height=10mm
+    },
+    message/.style={
+        draw=blue!35!black,
+        line width=0.8pt,
+        -Stealth
+    },
+    msglabel/.style={
+        font=\scriptsize,
+        fill=white,
+        inner sep=2pt,
+        align=center
+    }
+]
+
+% Cac doi tuong
+\node[participant] (user)
+{Người vận hành};
+
+\node[participant,right=20mm of user] (server)
+{Máy chủ};
+
+\node[participant,right=20mm of server] (device)
+{ESP32-S3};
+
+% Duong thoi gian
+\foreach \n in {user,server,device}{
+    \draw[gray!60,dashed]
+    (\n.south)--++(0,-7.2cm);
+}
+
+% Yeu cau dieu khien
+\draw[message]
+([yshift=-8mm]user.south)--
+node[msglabel,above]{Yêu cầu dừng hoặc tạm im}
+([yshift=-8mm]server.south);
+
+% Xep lenh
+\node[msglabel,anchor=west]
+at ([xshift=2mm,yshift=-16mm]server.south)
+{Lưu lệnh chờ};
+
+% Xac nhan xep lenh
+\draw[message]
+([yshift=-24mm]server.south)--
+node[msglabel,above]{Xác nhận xếp lệnh}
+([yshift=-24mm]user.south);
+
+% Luot gui cua thiet bi
+\draw[message]
+([yshift=-34mm]device.south)--
+node[msglabel,above]{POST /ingest}
+([yshift=-34mm]server.south);
+
+% Phan hoi kem lenh
+\draw[message]
+([yshift=-44mm]server.south)--
+node[msglabel,above]{Phản hồi kèm lệnh}
+([yshift=-44mm]device.south);
+
+% Xoa lenh
+\node[msglabel,anchor=east]
+at ([xshift=-2mm,yshift=-51mm]server.south)
+{Xóa lệnh đã đưa\\vào phản hồi};
+
+% Xu ly tai thiet bi
+\node[msglabel,anchor=east]
+at ([xshift=-2mm,yshift=-57mm]device.south)
+{Kiểm tra và\\xử lý lệnh};
+
+% Cap nhat trang thai tiep theo
+\draw[message]
+([yshift=-67mm]device.south)--
+node[msglabel,above]{Bản ghi trạng thái tiếp theo}
+([yshift=-67mm]server.south);
+
+\end{tikzpicture}

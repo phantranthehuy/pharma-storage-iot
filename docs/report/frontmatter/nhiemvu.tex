@@ -1,0 +1,78 @@
+% Mẫu tham khảo, không thay thế phiếu nhiệm vụ chính thức đã ký.
+\clearpage
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay,x=1cm,y=1cm,
+ every node/.style={inner sep=0pt,font=\fontsize{10.5}{12}\selectfont}]
+\coordinate (O) at ($(current page.north west)+(1.65cm,-1.1cm)$);
+\begin{scope}[shift={(O)}]
+% Phần tiêu đề như mẫu của khoa
+\node[anchor=west,font=\fontsize{10.5}{12}\selectfont\itshape] at (0,0) {(Dán phiếu nhiệm vụ đồ án tốt nghiệp có chữ ký sống vào đây)};
+\node[align=center,font=\fontsize{10.3}{11.5}\selectfont] at (3.2,-0.8) {ĐẠI HỌC QUỐC GIA TP.HCM\\\textbf{TRƯỜNG ĐẠI HỌC BÁCH KHOA}};
+\node[align=center,font=\fontsize{10.3}{11.5}\selectfont\bfseries] at (12.15,-0.8) {CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM\\Độc Lập -- Tự Do -- Hạnh Phúc};
+% Khung bảng 17.7 cm
+\draw[line width=.35pt] (0,-1.55) rectangle (17.7,-16.2);
+\draw (5.2,-1.55)--(5.2,-3.3);
+\draw (5.2,-2.6)--(17.7,-2.6);
+\node[anchor=north west,font=\fontsize{11}{12}\selectfont\bfseries] at (.2,-1.8) {KHOA ĐIỆN -- ĐIỆN TỬ};
+\node[align=center,font=\fontsize{14}{16}\selectfont\bfseries] at (11.45,-2.05) {NHIỆM VỤ KHÓA LUẬN TỐT NGHIỆP};
+\node[align=center,font=\fontsize{9.2}{10}\selectfont\itshape] at (11.45,-2.94) {(Chú ý: sinh viên phải dán tờ này vào trang thứ nhất của bản thuyết minh)};
+\foreach \y in {-3.3,-3.8,-4.55,-5.25,-5.75,-6.35,-7.28,-8.15,-8.85,-9.43,-10.01,-10.59,-11.17,-11.75,-12.55,-13.25,-13.85,-14.45,-15.05,-15.50} {\draw (0,\y)--(17.7,\y);}
+\node[font=\fontsize{8}{9}\selectfont\itshape] at (8.85,-3.55) {Bản dự thảo: nội dung nhiệm vụ cần được GVHD và Chủ trì ngành duyệt};
+% Hàng thông tin sinh viên
+\draw (.7,-3.8)--(.7,-5.25); \draw (3.8,-3.8)--(3.8,-5.25);
+\draw (12.15,-3.8)--(12.15,-5.25); \draw (13.95,-3.8)--(13.95,-5.25);
+\node[anchor=west,font=\bfseries] at (.8,-4.18) {HỌ VÀ TÊN:};
+\node[anchor=west] at (3.95,-4.18) {\TenSVTH};
+\node[anchor=west,font=\bfseries] at (12.25,-4.18) {MSSV:};
+\node[anchor=west] at (14.1,-4.18) {\MSSV};
+\node[anchor=west,font=\bfseries] at (.8,-4.9) {NGÀNH:};
+\node[anchor=west,font=\fontsize{9.5}{10}\selectfont] at (3.95,-4.9) {Kỹ thuật Điện tử -- Viễn thông};
+\node[anchor=west,font=\bfseries] at (12.25,-4.9) {LỚP:};
+\node[anchor=west] at (14.1,-4.9) {DD22DVT2};
+% Đầu đề và nhiệm vụ
+\draw (.7,-5.75)--(.7,-11.75);
+\node[anchor=west,font=\bfseries] at (.2,-6.05) {1.};
+\node[anchor=west,font=\bfseries] at (.8,-6.05) {Đầu đề khóa luận:};
+\node[text width=16.2cm,align=center,font=\fontsize{8.8}{9.0}\selectfont] at (9.16,-6.84) {\TenDeTai};
+\node[text width=16.0cm,align=center,font=\fontsize{8.8}{9.0}\selectfont] at (9.16,-7.73) {REAL-TIME IoT ENVIRONMENTAL MONITORING AND AUTOMATED FLOOD WARNING\\AND MITIGATION SYSTEM FOR SMALL-SCALE PHARMACEUTICAL WAREHOUSES};
+\node[anchor=west,font=\bfseries] at (.2,-8.48) {2.};
+\node[anchor=west,font=\bfseries] at (.8,-8.48) {Nhiệm vụ (yêu cầu về nội dung và số liệu ban đầu):};
+\draw (1.55,-8.85)--(1.55,-11.75);
+\foreach \y in {-9.14,-9.72,-10.30,-10.88,-11.46} {\node at (1.12,\y) {-};}
+\node[anchor=west,font=\fontsize{9}{10}\selectfont] at (1.7,-9.14) {Khảo sát yêu cầu giám sát môi trường và phát hiện ngập tại kho dược phẩm.};
+\node[anchor=west,font=\fontsize{9}{10}\selectfont] at (1.7,-9.72) {Phân tích, thiết kế và thực hiện phần cứng hệ thống IoT.};
+\node[anchor=west,font=\fontsize{9}{10}\selectfont] at (1.7,-10.30) {Phát triển phần mềm nhúng thu thập dữ liệu, cảnh báo và điều khiển bơm.};
+\node[anchor=west,font=\fontsize{9}{10}\selectfont] at (1.7,-10.88) {Xây dựng chức năng truyền dữ liệu, lưu trữ và giao diện giám sát.};
+\node[anchor=west,font=\fontsize{9}{10}\selectfont] at (1.7,-11.46) {Đo kiểm, đánh giá kết quả và đề xuất hướng phát triển.};
+% Ngày giao và hoàn thành
+\draw (.7,-11.75)--(.7,-13.25); \draw (7.2,-11.75)--(7.2,-13.25);
+\node[anchor=west,font=\bfseries] at (.2,-12.15) {3.};
+\node[anchor=west,font=\bfseries] at (.8,-12.15) {Ngày giao nhiệm vụ khóa luận:};
+\node[anchor=west] at (7.35,-12.15) {15 / 09 / 2026};
+\node[anchor=west,font=\bfseries] at (.2,-12.9) {4.};
+\node[anchor=west,font=\bfseries] at (.8,-12.9) {Ngày hoàn thành nhiệm vụ:};
+\node[anchor=west] at (7.35,-12.9) {DD / MM / YYYY};
+% Người hướng dẫn
+\draw (.7,-13.25)--(.7,-15.05); \draw (14,-13.25)--(14,-15.05);
+\draw (1.55,-13.85)--(1.55,-15.05);
+\node[anchor=west,font=\bfseries] at (.2,-13.55) {5.};
+\node[anchor=west,font=\bfseries] at (.8,-13.55) {Họ và tên người hướng dẫn:};
+\node[anchor=west,font=\bfseries] at (14.15,-13.55) {Phần hướng dẫn:};
+\node at (1.1,-14.15) {-}; \node[anchor=west] at (1.7,-14.15) {\TenGVHD};
+\node[anchor=west] at (14.15,-14.15) {Toàn bộ};
+\node at (1.1,-14.75) {-};
+\node[anchor=west] at (.12,-15.88) {Nội dung và yêu cầu KLTN đã được thông qua Chủ trì ngành.};
+% Ngày, chữ ký và phần dành cho khoa
+\node[anchor=west,font=\itshape] at (1.6,-16.8)
+{Ngày \ldots\ldots\ tháng \ldots\ldots\ năm \ldots\ldots};
+\node[font=\bfseries] at (4.3,-17.4) {CHỦ TRÌ NGÀNH};
+\node[font=\bfseries] at (13.1,-17.4) {GIẢNG VIÊN HƯỚNG DẪN CHÍNH};
+
+\node[font=\itshape] at (4.3,-18.05) {(Ký và ghi rõ họ tên)};
+\node[font=\itshape] at (13.1,-18.05) {(Ký và ghi rõ họ tên)};
+
+\node[anchor=west,font=\bfseries] at (.4,-22.15) {PHẦN DÀNH CHO KHOA};
+\node[anchor=north west,align=left] at (.4,-22.5) {Người duyệt (chấm sơ bộ):\\Đơn vị:\\Ngày bảo vệ:\\Điểm tổng kết:\\Nơi lưu trữ luận án:};
+\end{scope}
+\end{tikzpicture}
+\null\clearpage

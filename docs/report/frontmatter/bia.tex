@@ -1,0 +1,73 @@
+\newgeometry{a4paper,left=25mm,right=20mm,top=30mm,bottom=25mm}\begin{titlepage}
+
+\begin{tikzpicture}[remember picture,overlay]
+
+  % Khung viền ngoài
+  \draw[line width=1.2pt]
+    ($(current page.north west)+(2.5cm,-2.0cm)$)
+    rectangle
+    ($(current page.south east)+(-2.0cm,2.0cm)$);
+
+  % Khung viền trong
+  \draw[line width=0.35pt]
+    ($(current page.north west)+(2.62cm,-2.12cm)$)
+    rectangle
+    ($(current page.south east)+(-2.12cm,2.12cm)$);
+
+  % Mã cuốn phản biện
+  \node[
+    anchor=north east,
+    draw,
+    line width=0.6pt,
+    inner xsep=10pt,
+    inner ysep=5pt,
+    font=\bfseries\fontsize{13}{15}\selectfont
+  ] at ($(current page.north east)+(-2.5cm,-2.5cm)$)
+  {49\_DTU};
+
+\end{tikzpicture}
+
+\centering
+
+\textbf{ĐẠI HỌC QUỐC GIA TP. HỒ CHÍ MINH\\
+TRƯỜNG ĐẠI HỌC BÁCH KHOA\\
+KHOA ĐIỆN -- ĐIỆN TỬ}\\[0.6cm]
+
+---------------o0o---------------\\[1cm]
+
+\includegraphics[width=0.22\textwidth]{images/logo-bku.png}\\[1.2cm]
+
+\textbf{ĐỒ ÁN TỐT NGHIỆP ĐẠI HỌC}\\[1.2cm]
+
+\parbox{0.88\textwidth}{
+  \centering\fontsize{16}{21}\selectfont\bfseries
+  HỆ THỐNG IoT GIÁM SÁT MÔI TRƯỜNG\\
+  VÀ CẢNH BÁO, XỬ LÝ NGẬP LỤT\\
+  TỰ ĐỘNG THỜI GIAN THỰC CHO KHO DƯỢC PHẨM\\
+  QUY MÔ NHỎ\par
+}
+
+\vfill
+
+\begin{tabular}{ll}
+  SVTH: & \TenSVTH\\
+  MSSV: & \MSSV\\
+  GVHD: & \TenGVHD
+\end{tabular}
+
+\vspace{0.8cm}
+
+% Vùng chữ ký xác nhận của GVHD
+\begin{flushright}
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \textbf{Xác nhận của GVHD}\\[2.5cm]
+  \end{minipage}
+\end{flushright}
+
+\vfill
+
+\textbf{TP. HỒ CHÍ MINH, THÁNG 12 NĂM 2026}\\[0.65cm]
+
+\end{titlepage}
+\restoregeometry

@@ -1,0 +1,85 @@
+\chapter{THIẾT KẾ VÀ THỰC HIỆN PHẦN MỀM}
+
+\section{Yêu cầu và phương án thực hiện}
+
+Phần mềm của hệ thống được thiết kế nhằm thực hiện đồng thời
+các chức năng thu thập dữ liệu cảm biến, điều khiển bơm,
+phát hiện sự cố, dự báo và truyền dữ liệu đến máy chủ
+giám sát từ xa.
+
+Các chức năng này có yêu cầu về thời gian xử lý khác nhau.
+Trong khi quá trình đọc cảm biến, phát hiện lỗi và điều khiển
+đầu ra cần được thực hiện định kỳ tại bộ điều khiển, các hoạt
+động đăng ký mạng, thiết lập kết nối và trao đổi dữ liệu với
+máy chủ có thể kéo dài nhiều giây.
+
+Do đó, chương trình được tổ chức theo kiến trúc đa tác vụ
+(multitasking) trên nền tảng FreeRTOS. Quá trình điều khiển
+tại chỗ được tách khỏi quá trình truyền thông nhằm hạn chế
+ảnh hưởng của độ trễ mạng đến hoạt động điều khiển và bảo vệ
+của hệ thống.
+
+Bảng~\ref{tab:swreq} trình bày các thông số thiết kế của
+phiên bản phần mềm được sử dụng trong đồ án.
+Các thông số thời gian là giá trị cấu hình hoặc mục tiêu
+lập lịch của chương trình. Kết quả thực nghiệm tương ứng
+được trình bày và đánh giá tại Chương 5.
+
+\bang{Thông số thiết kế và phương pháp kiểm tra phần mềm}
+{swreq}{p{2.8cm}p{4.8cm}X}
+
+Chức năng & Thông số thiết kế & Phương pháp kiểm tra\\
+\midrule
+
+Lấy mẫu
+& Chu kỳ 2 s, kiểm tra hai mã CRC
+& Theo dõi số thứ tự mẫu, thời gian lấy mẫu và bộ đếm lỗi\\
+
+Phát hiện lỗi
+& Không nhận được mẫu hợp lệ trong 5,5 s
+& Kiểm tra cờ hợp lệ và thời điểm chuyển trạng thái lỗi\\
+
+Cảnh báo
+& Thời gian trễ mặc định 60 s cho từng đại lượng
+& Đối chiếu thời điểm vượt ngưỡng và thời điểm kích hoạt
+cảnh báo\\
+
+Dự báo
+& Các khoảng dự báo 5, 10, 20, 30 và 60 phút;
+tối thiểu 30 cặp dữ liệu học
+& Kiểm tra bộ đếm dữ liệu học và số lần đánh giá dự báo\\
+
+Giao diện nội bộ
+& Chu kỳ truy vấn trạng thái 2,5 s khi rảnh
+& Đối chiếu dữ liệu hiển thị với bản ghi tại bộ điều khiển\\
+
+Truyền dữ liệu
+& Wi-Fi: 10 s; PPP: 20 s sau lần gửi thành công
+& Kiểm tra thời gian tiếp nhận dữ liệu tại máy chủ và
+khả năng tái sử dụng kết nối\\
+
+Dữ liệu cũ
+& Cảnh báo khi tuổi mẫu vượt quá 40 s
+& Kiểm tra thời gian kể từ lần cập nhật dữ liệu cuối cùng\\
+
+Điều khiển từ xa
+& Thời hạn hiệu lực của lệnh là 30 s
+& Kiểm tra phân quyền và thời điểm tiếp nhận lệnh\\
+
+\hetbang
+
+
+\section{Kiến trúc chương trình}
+Chương trình được tổ chức theo các tác vụ thu thập dữ liệu và điều khiển tại bo, kết nối mạng và trao đổi với máy chủ. Tác vụ điều khiển tiếp tục xử lý mức nước và giới hạn bảo vệ khi đường truyền bị gián đoạn. Các lưu đồ và mô tả chi tiết được trình bày tại Phụ lục~\ref{app:softwaredetail}.
+
+\section{Thu thập dữ liệu và điều khiển}
+Cảm biến SHT30 được lấy mẫu định kỳ, khung dữ liệu được kiểm tra CRC trước khi sử dụng. Ba ngõ phao xác định mức nước theo thứ tự LOW, MID và HIGH. Khi AUTO được cho phép, bơm hoạt động theo cấu hình mức nước và PWM. Chương trình giám sát thứ tự phao, trạng thái cảm biến, dòng và thời gian chạy để dừng bơm khi phát hiện điều kiện lỗi.
+
+Trong firmware v10, khi phao LOW hạ trong chu kỳ AUTO, bơm duy trì mức PWM của LOW trong thời gian cài đặt từ 0 đến 3~s nhằm giảm lượng nước còn lại trong khoang thu. Giá trị mặc định là 3~s. Khoảng thời gian này được tính vào giới hạn chạy của chu kỳ. Ở chế độ thủ công, bơm dừng ngay khi phao LOW hạ.
+
+Nếu phao LOW vẫn nổi sau 90~s vận hành tự động, hệ thống phát cảnh báo và duy trì hoạt động của bơm khi các điều kiện bảo vệ còn thỏa mãn. Thời gian thoát nước kéo dài có thể do lưu lượng nước vào lớn, đường ống bị cản trở hoặc phao bị kẹt. Dữ liệu từ ba phao chưa đủ để phân biệt các nguyên nhân này.
+
+Nội dung cảnh báo trên giao diện web, thư điện tử và SMS phân biệt tình trạng bơm chạy lâu với các lỗi quá dòng, thiếu dòng và quá thời gian bảo vệ. Tin nhắn SMS sử dụng tiếng Việt không dấu. Khi dòng điện vượt 325~mA hoặc thời gian chạy đạt 120~s, bộ điều khiển ngắt PWM và lưu mã khóa tương ứng. Để xóa khóa từ xa, hệ thống yêu cầu xác nhận tại bo bằng nút BOOT trong 2~s. Bo tiếp nhận lệnh xóa khóa trong 60~s tiếp theo và không tự kích hoạt AUTO.
+
+\section{Dự báo và truyền thông}
+Mô hình bình phương tối thiểu đệ quy dự báo nhiệt độ và độ ẩm theo các khoảng thời gian dự báo 5, 10, 20, 30 và 60 phút. Chương trình cập nhật sai số khi có số đo tại thời điểm đối chiếu. Dữ liệu được gửi lên máy chủ qua Wi-Fi hoặc mạng di động. Dashboard hiển thị trạng thái, lịch sử và các lệnh điều khiển, còn cảnh báo được gửi theo cấu hình của hệ thống.

@@ -1,0 +1,71 @@
+\begin{tikzpicture}[
+    flow,
+    node distance=8mm,
+    >=Stealth
+]
+
+\node[process,text width=5.5cm] (a)
+{Đến kỳ lấy mẫu\\
+Chọn địa chỉ \texttt{0x44}};
+
+\node[process,text width=5.5cm,below=of a] (b)
+{Gửi lệnh đo \texttt{0x2400}\\
+Chờ 20 ms và đọc sáu byte};
+
+\node[decision,below=of b] (c)
+{Giao tiếp và\\
+hai CRC hợp lệ?};
+
+\node[decision,right=15mm of c] (d)
+{Còn địa chỉ\\
+chưa thử?};
+
+\node[process,text width=3cm,above=of d] (retry)
+{Chọn địa chỉ\\
+\texttt{0x45}};
+
+\node[process,text width=5.5cm,below=of c] (e)
+{Ghép dữ liệu 16 bit\\
+Quy đổi nhiệt độ và độ ẩm};
+
+\node[process,text width=5.5cm,below=of e] (f)
+{Cập nhật cặp số đo\\
+và trạng thái hợp lệ};
+
+\node[process,text width=3cm] (g)
+at (d.center |- f.center)
+{Ghi nhận lỗi đọc};
+
+\node[process,text width=5.5cm,below=12mm of f] (h)
+{Ghi số thứ tự mẫu\\
+Chờ kỳ lấy mẫu tiếp theo};
+
+% Luồng xử lý chính
+\draw[edge] (a)--(b);
+\draw[edge] (b)--(c);
+
+\draw[edge] (c.south)--
+node[tag,right]{Đúng} (e.north);
+
+\draw[edge] (e)--(f);
+\draw[edge] (f)--(h);
+
+% Nhánh kiểm tra lỗi
+\draw[edge] (c.east)--
+node[tag,above]{Sai} (d.west);
+
+\draw[edge] (d.north)--
+node[tag,right]{Có} (retry.south);
+
+\draw[edge] (retry.west)--(b.east);
+
+\draw[edge] (d.south)--
+node[tag,right]{Không} (g.north);
+
+\draw[edge] (g.south)|-(h.east);
+
+% Quay lại chu kỳ lấy mẫu
+\draw[edge]
+(h.west)--++(-7mm,0)|-(a.west);
+
+\end{tikzpicture}

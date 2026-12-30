@@ -1,0 +1,103 @@
+\chapter{GIỚI THIỆU}
+
+\section{Tổng quan}
+
+Chất lượng dược phẩm chịu ảnh hưởng trực tiếp bởi điều
+kiện bảo quản trong quá trình lưu trữ và phân phối.
+Sự thay đổi nhiệt độ, độ ẩm ngoài giới hạn cho phép
+có thể ảnh hưởng đến độ ổn định và chất lượng của thuốc.
+Do đó, việc giám sát điều kiện môi trường là một nội
+dung quan trọng trong công tác quản lý kho dược phẩm.
+
+Tại Việt Nam, Thực hành tốt bảo quản thuốc, nguyên liệu
+làm thuốc (Good Storage Practices -- GSP) được quy định
+tại Thông tư 36/2018/TT-BYT và các văn bản sửa đổi,
+bổ sung. Đối với điều kiện bảo quản thông thường,
+nhiệt độ tham chiếu nằm trong khoảng 15--30~$^\circ$C
+và độ ẩm tương đối không quá 75\,\%. Các điều kiện
+bảo quản cụ thể phải tuân theo thông tin trên nhãn
+của từng sản phẩm. Quy định cũng đặt ra yêu cầu theo
+dõi, ghi chép và lưu trữ dữ liệu để phục vụ việc
+kiểm tra, truy xuất khi cần thiết \cite{gsp}.
+
+Bên cạnh yêu cầu giám sát môi trường, các kho dược phẩm
+đặt tại khu vực thấp còn có nguy cơ bị ảnh hưởng bởi
+nước tràn, mưa lớn hoặc sự cố đường ống. Nước xâm nhập
+có thể làm hư hỏng bao bì, ảnh hưởng đến hàng hóa và
+thiết bị điện. Việc phát hiện sớm và xử lý tự động
+giúp hạn chế thiệt hại trong thời gian chờ người
+phụ trách can thiệp.
+
+Công nghệ Internet vạn vật (IoT) cho phép kết hợp
+cảm biến, bộ điều khiển nhúng và hệ thống truyền thông
+để giám sát môi trường từ xa. Tuy nhiên, hệ thống cần
+duy trì khả năng thu thập dữ liệu và xử lý sự cố tại
+chỗ ngay cả khi kết nối Internet bị gián đoạn.
+
+Từ những yêu cầu trên, đồ án hướng đến xây dựng hệ
+thống IoT giám sát nhiệt độ, độ ẩm, cảnh báo và xử lý
+ngập lụt tự động theo thời gian thực cho kho dược phẩm
+quy mô nhỏ. Hệ thống đồng thời hỗ trợ lưu trữ dữ liệu,
+giám sát từ xa và dự báo xu hướng biến đổi môi trường.
+
+Phạm vi đồ án tập trung vào thiết kế, chế tạo và đánh
+giá nguyên mẫu trong điều kiện thử nghiệm. Việc đánh
+giá độ đồng đều nhiệt độ trong toàn bộ kho theo hướng
+dẫn của WHO \cite{mapping} và xác nhận mức độ đáp ứng
+GSP tại cơ sở thực tế nằm ngoài phạm vi thực hiện.
+
+
+\section{Tình hình nghiên cứu trong và ngoài nước}
+
+Trong nước, Nguyễn Huy Toàn \cite{toan} nghiên cứu
+hệ thống thu thập nhiệt độ và độ ẩm kho lạnh, truyền
+dữ liệu đến máy chủ thông qua Internet. Nghiên cứu
+cho thấy khả năng ứng dụng công nghệ IoT trong việc
+theo dõi điều kiện bảo quản và quản lý dữ liệu từ xa.
+
+Ở nước ngoài, Cabezas và cộng sự \cite{cps} phát triển
+thiết bị IoT giám sát nhiệt độ và độ ẩm tại các khu vực
+bảo quản thuốc ở Colombia. Nghiên cứu thể hiện vai trò
+của việc theo dõi điều kiện môi trường tại từng khu
+vực bảo quản dược phẩm.
+
+Từ các nghiên cứu đã khảo sát và yêu cầu thực tế,
+đồ án xác định những vấn đề kỹ thuật cần giải quyết
+bao gồm duy trì hoạt động khi mất kết nối mạng,
+phát hiện lỗi cảm biến và đường dây, cảnh báo từ xa
+và điều khiển xử lý ngập tự động tại chỗ.
+
+Ngoài chức năng giám sát trực tiếp, đồ án khảo sát
+khả năng dự báo nhiệt độ và độ ẩm nhằm cung cấp
+thông tin về xu hướng biến đổi của môi trường,
+hỗ trợ người phụ trách chủ động theo dõi và xử lý
+các tình huống bất thường.
+
+\section{Nhiệm vụ đồ án}
+
+Để đạt được mục tiêu đề ra, đồ án tập trung thực hiện
+năm nhiệm vụ chính:
+
+Nhiệm vụ 1: Khảo sát yêu cầu hệ thống. Tìm hiểu các
+yêu cầu bảo quản dược phẩm, giám sát môi trường,
+phát hiện ngập và cảnh báo sự cố.
+
+Nhiệm vụ 2: Thiết kế và thực hiện phần cứng. Thiết kế,
+chế tạo bo mạch điều khiển tích hợp khối nguồn,
+vi điều khiển, cảm biến, truyền thông, mạch điều khiển
+bơm và các chức năng bảo vệ.
+
+Nhiệm vụ 3: Phát triển phần mềm nhúng. Xây dựng chương
+trình thu thập dữ liệu, phát hiện trạng thái bất thường,
+điều khiển bơm tự động, xử lý cảnh báo và phục hồi
+kết nối.
+
+Nhiệm vụ 4: Xây dựng hệ thống giám sát từ xa. Thực hiện
+truyền và lưu trữ dữ liệu, xây dựng giao diện giám sát,
+đồng thời khảo sát thuật toán dự báo nhiệt độ và độ ẩm.
+
+Nhiệm vụ 5: Đo kiểm và đánh giá hệ thống. Thực hiện
+các phép thử phần cứng, phần mềm và truyền thông;
+đánh giá kết quả, xác định hạn chế và đề xuất
+hướng phát triển.
+

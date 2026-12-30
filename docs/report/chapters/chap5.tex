@@ -1,0 +1,28 @@
+\chapter{KẾT QUẢ THỰC HIỆN}
+\section{Mô hình thực nghiệm}
+Hệ thống được lắp ráp với bo điều khiển ESP32-S3, cảm biến SHT30, ba phao và bơm. Modem 4G được kết nối để truyền dữ liệu và gửi tin nhắn. Các phép thử thực hiện theo từng phân hệ, kết quả chi tiết và điều kiện thử được trình bày tại Phụ lục~\ref{app:resultsdetail}.
+
+\section{Giám sát môi trường và dự báo}
+Cảm biến SHT30 thu thập nhiệt độ và độ ẩm, dữ liệu được hiển thị trên dashboard và lưu tại máy chủ. Mô hình dự báo được đánh giá theo các mốc thời gian, kết quả đối chiếu phụ thuộc số lượng mẫu đã thu thập. Chưa có kết quả hiệu chuẩn đối chiếu cảm biến bằng thiết bị chuẩn.
+
+\section{Phát hiện mức nước và điều khiển bơm}
+Các thử nghiệm phao ghi nhận trạng thái LOW, MID, HIGH và phát hiện trường hợp hở dây. Trong một chu kỳ AUTO trên firmware v8, bơm chạy ở MID với PWM 50\% và dừng khi nước xuống dưới LOW. Kết quả ghi nhận nước chảy tại ống xả. Khi hết thời gian cài đặt 60~s mà phao LOW vẫn nổi, bộ điều khiển ngắt PWM và ghi nhận mã khóa 3. Chưa đo lưu lượng và dòng đỉnh trong chu kỳ này.
+
+\section{Truyền thông và cảnh báo}
+Hệ thống đã truyền bản tin qua Wi-Fi và 4G, lưu dữ liệu trên AWS và gửi SMS cảnh báo. Chức năng kiểm tra tín hiệu 4G theo yêu cầu đã trả CSQ 22/31 và kết nối PPP được khôi phục. Các lượt thử gọi điện chưa thành công. Giao diện cho phép cấu hình Gmail và gửi thư thử, việc gửi bằng cấu hình mới chưa được xác nhận.
+
+\section{Giao diện và cấu hình}
+Dashboard hiển thị số liệu cảm biến, trạng thái bơm, lịch sử cảnh báo và biểu đồ. Người dùng có thể điều khiển bơm và điều chỉnh ngưỡng. Bảy lựa chọn điều kiện bảo quản đã được lưu và đối chiếu với phản hồi của bo.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.9\linewidth]{images/r12/dashboard-v8-pump.png}
+\caption{Giao diện điều khiển máy bơm trên AWS}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.72\linewidth,height=.68\textheight,keepaspectratio]{images/r12/dashboard-v8-settings.png}
+\caption{Giao diện cài đặt điều kiện bảo quản}
+\end{figure}
+
+\section{Giới hạn kết quả}
+Phép thử mất điện để xác nhận khôi phục AUTO, lưu lượng bơm và khả năng làm việc dài hạn chưa được hoàn thành. Việc so sánh với các ngưỡng bảo quản hỗ trợ giám sát, cần đối chiếu yêu cầu thực tế của sản phẩm và cơ sở.

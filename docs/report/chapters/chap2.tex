@@ -1,0 +1,734 @@
+\chapter{LÝ THUYẾT}
+
+\section{Giám sát môi trường bảo quản dược phẩm}
+
+\subsection{Cơ sở bảo quản dược phẩm}
+
+Thực hành tốt bảo quản thuốc, nguyên liệu làm thuốc
+(Good Storage Practices -- GSP) là hệ thống các nguyên
+tắc và yêu cầu nhằm duy trì chất lượng thuốc trong
+quá trình bảo quản. Theo quy định của Bộ Y tế và hướng
+dẫn của Tổ chức Y tế Thế giới (WHO), điều kiện bảo quản
+phải phù hợp với đặc tính và yêu cầu ghi trên nhãn của
+từng sản phẩm \cite{gsp,who}.
+
+Nhiệt độ và độ ẩm là hai đại lượng môi trường có ảnh
+hưởng đến chất lượng dược phẩm. Sự thay đổi nhiệt độ
+có thể ảnh hưởng đến tốc độ các phản ứng hóa học,
+trong khi độ ẩm có thể ảnh hưởng đến tính ổn định
+của sản phẩm và vật liệu bao gói.
+
+Sự phân bố nhiệt độ trong kho phụ thuộc vào vị trí
+cửa ra vào, hệ thống thông gió, nguồn nhiệt và cách
+bố trí hàng hóa. Phương pháp lập bản đồ nhiệt độ
+của WHO xem xét sự phân bố nhiệt độ tại nhiều vị trí
+trong không gian lưu trữ \cite{mapping}. Vì vậy,
+giá trị đo tại một vị trí không đại diện hoàn toàn
+cho điều kiện môi trường của toàn bộ kho.
+
+\subsection{Nhiệt độ và độ ẩm tương đối}
+
+Độ ẩm tương đối (Relative Humidity -- RH) biểu thị
+tỷ lệ giữa áp suất riêng phần của hơi nước và áp
+suất hơi nước bão hòa tại cùng nhiệt độ:
+
+\begin{equation}
+ RH=\frac{p_v}{p_{\mathrm{sat}}(T)}\times100\%.
+\end{equation}
+
+Trong đó, $p_v$ là áp suất riêng phần của hơi nước
+và $p_{\mathrm{sat}}(T)$ là áp suất hơi nước bão hòa
+tại nhiệt độ $T$. Hai đại lượng áp suất sử dụng
+cùng đơn vị.
+
+Do áp suất hơi nước bão hòa phụ thuộc vào nhiệt độ,
+độ ẩm tương đối có thể thay đổi khi nhiệt độ thay đổi,
+ngay cả khi áp suất riêng phần của hơi nước không đổi.
+
+\subsection{Nguyên lý giám sát và cảnh báo}
+
+Phương pháp giám sát vượt ngưỡng dựa trên việc so
+sánh giá trị đo với giới hạn bảo quản tương ứng.
+Ngoài giá trị tức thời, thời gian duy trì trạng thái
+vượt ngưỡng phản ánh mức độ kéo dài của sự kiện
+bất thường.
+
+Dữ liệu giám sát bao gồm giá trị đo, thời điểm ghi
+nhận, vị trí đo và trạng thái hợp lệ của dữ liệu.
+Thông tin thời gian cho phép xác định tính liên tục
+của quá trình giám sát và phân biệt dữ liệu hiện tại
+với dữ liệu đã ngừng cập nhật.
+
+
+\section{Kiến trúc IoT và giao tiếp}
+
+Internet vạn vật (Internet of Things -- IoT) là mô
+hình kết nối các thiết bị vật lý với hệ thống xử lý
+và trao đổi dữ liệu thông qua mạng truyền thông.
+
+Kiến trúc IoT có thể được chia thành ba tầng chức năng:
+
+\begin{itemize}
+ \item Tầng đầu vào và điều khiển: thu thập dữ liệu
+ từ cảm biến, xử lý tín hiệu và điều khiển thiết bị
+ chấp hành.
+
+ \item Tầng truyền thông: thực hiện trao đổi dữ liệu
+ giữa bộ điều khiển và máy chủ.
+
+ \item Tầng ứng dụng: lưu trữ, xử lý, hiển thị dữ liệu
+ và cung cấp các chức năng giám sát từ xa.
+\end{itemize}
+
+Vi điều khiển ESP32-S3 tích hợp bộ xử lý, bộ nhớ,
+kết nối Wi-Fi và các ngoại vi như I\textsuperscript{2}C,
+UART, ADC và PWM \cite{esp}. Các ngoại vi này phục vụ
+việc kết nối cảm biến số, modem truyền thông, mạch
+đo tín hiệu tương tự và thiết bị chấp hành.
+
+Trong kiến trúc điều khiển phân tán, quá trình xử lý
+tại thiết bị có thể được tổ chức độc lập với quá
+trình giám sát từ xa. Nguyên lý này giúp giảm sự
+phụ thuộc của chức năng điều khiển cục bộ vào độ trễ
+và trạng thái kết nối mạng.
+
+
+\section{Nguồn xung và điều khiển bơm}
+
+\subsection{Nguyên lý bộ biến đổi hạ áp}
+
+Bộ biến đổi hạ áp (Buck Converter) chuyển đổi điện
+áp một chiều đầu vào thành điện áp một chiều thấp
+hơn thông qua quá trình đóng cắt linh kiện bán dẫn,
+tích trữ năng lượng trong cuộn cảm và lọc điện áp
+bằng tụ điện.
+
+Khi khóa đóng cắt dẫn, năng lượng từ nguồn đầu vào
+được truyền đến tải và tích trữ trong cuộn cảm.
+Khi khóa ngắt, năng lượng tích trữ trong cuộn cảm
+tiếp tục cung cấp dòng điện cho tải thông qua
+đường dẫn dòng thích hợp.
+
+Trong chế độ dẫn liên tục và với các linh kiện
+lý tưởng, điện áp đầu ra được xác định bởi
+
+\begin{equation}
+ V_{\mathrm{out}}=DV_{\mathrm{in}},
+\end{equation}
+
+trong đó $D$ là hệ số Duty Cycle:
+
+\begin{equation}
+ D=\frac{t_{\mathrm{on}}}{T_{\mathrm{sw}}},
+\end{equation}
+
+với $t_{\mathrm{on}}$ là thời gian dẫn và
+$T_{\mathrm{sw}}$ là chu kỳ đóng cắt.
+
+Đối với bộ biến đổi sử dụng mạng điện trở hồi tiếp,
+điện áp đầu ra danh định được xác định bởi
+
+\begin{equation}
+ V_{\mathrm{out}}=
+ V_{\mathrm{FB}}
+ \left(1+\frac{R_t}{R_d}\right),
+\end{equation}
+
+trong đó $V_{\mathrm{FB}}$ là điện áp tham chiếu
+tại chân hồi tiếp, $R_t$ là điện trở nối từ đầu ra
+đến chân FB và $R_d$ là điện trở nối từ chân FB
+xuống GND.
+
+Biểu thức trên bỏ qua dòng điện đi vào chân FB.
+Mạch hồi tiếp điều chỉnh quá trình đóng cắt nhằm
+duy trì điện áp đầu ra quanh giá trị đặt
+\cite{tps,tlv}.
+
+Hiệu suất chuyển đổi nguồn được xác định bởi
+
+\begin{equation}
+ \eta=\frac{P_{\mathrm{out}}}{P_{\mathrm{in}}}
+ \times100\%.
+\end{equation}
+
+Trong đó, $P_{\mathrm{out}}$ và $P_{\mathrm{in}}$
+lần lượt là công suất trung bình đầu ra và đầu vào.
+
+Tổn hao trong bộ biến đổi bao gồm tổn hao dẫn,
+tổn hao đóng cắt và tổn hao trên các linh kiện
+thụ động. Quá trình đóng cắt cũng tạo ra thành
+phần gợn dòng điện và gợn điện áp trên đầu ra.
+
+\subsection{Điều khiển động cơ bằng MOSFET và PWM}
+
+MOSFET là linh kiện bán dẫn điều khiển bằng điện
+áp, có thể hoạt động như một khóa điện tử trong
+mạch điều khiển tải.
+
+Khi MOSFET dẫn hoàn toàn, công suất tổn hao dẫn
+tức thời được xác định gần đúng bởi
+
+\begin{equation}
+ P_{\mathrm{cond}}=I_D^2R_{\mathrm{DS(on)}},
+\end{equation}
+
+trong đó $I_D$ là dòng điện qua MOSFET và
+$R_{\mathrm{DS(on)}}$ là điện trở giữa cực Drain
+và Source trong trạng thái dẫn.
+
+Điều chế độ rộng xung (Pulse Width Modulation -- PWM)
+là phương pháp thay đổi tỷ lệ thời gian dẫn của tín
+hiệu đóng cắt trong mỗi chu kỳ.
+
+Với dạng điện áp xung lý tưởng chuyển đổi giữa
+0 và $V_{\mathrm{supply}}$, điện áp trung bình
+được xác định bởi
+
+\begin{equation}
+ V_{\mathrm{avg}}=DV_{\mathrm{supply}}.
+\end{equation}
+
+Trong đó, $D$ là hệ số nhiệm vụ của tín hiệu PWM.
+
+Đối với động cơ một chiều, dòng điện và tốc độ
+quay phụ thuộc vào đặc tính điện, cơ và tải của
+động cơ. Lưu lượng bơm còn phụ thuộc vào đặc tính
+thủy lực nên không nhất thiết tỷ lệ tuyến tính
+với hệ số nhiệm vụ PWM.
+
+
+\section{Phát hiện mức nước và đo dòng điện}
+
+\subsection{Nguyên lý cảm biến mức nước}
+
+Công tắc phao hay phao điện từ là cảm biến mức dạng rời rạc.
+Khi mực nước thay đổi, lực nổi làm thay đổi
+vị trí của phao và trạng thái tiếp điểm điện.
+
+Việc bố trí nhiều công tắc phao tại các độ cao
+khác nhau cho phép phân chia mực nước thành
+nhiều vùng trạng thái. Khác với cảm biến mức
+liên tục, công tắc phao chỉ cung cấp thông tin
+về việc mực nước đã đạt đến vị trí xác định
+hay chưa.
+
+\subsection{Giám sát đường dây bằng điện trở cuối dây}
+
+Đối với mạch tiếp điểm thông thường, trạng thái
+tiếp điểm mở và trạng thái dây dẫn bị đứt có thể
+tạo ra cùng một tín hiệu điện.
+
+Phương pháp sử dụng điện trở cuối dây
+(End-of-Line Resistor -- EOL) tạo ra các giá trị
+điện trở tương đương khác nhau tùy theo trạng
+thái tiếp điểm và tình trạng đường dây.
+
+Khi kết hợp với cầu phân áp, sự thay đổi điện
+trở tương đương được chuyển đổi thành sự thay
+đổi điện áp tại đầu vào bộ điều khiển:
+
+\begin{equation}
+ V_{\mathrm{ADC}}=
+ V_{\mathrm{CC}}\frac{R_2}{R_1+R_2},
+\end{equation}
+
+trong đó $R_1$ là điện trở phía nguồn và $R_2$
+là điện trở tương đương phía GND.
+
+Tùy theo cấu hình mạng điện trở, phương pháp EOL
+cho phép phân biệt trạng thái tiếp điểm đóng,
+tiếp điểm mở, dây hở và dây chập thông qua các
+vùng điện áp tương ứng.
+
+\subsection{Chuyển đổi tương tự sang số}
+
+Bộ chuyển đổi tương tự sang số
+(Analog-to-Digital Converter -- ADC) thực hiện
+quá trình lượng tử hóa điện áp đầu vào thành
+giá trị số.
+
+Với ADC lý tưởng có độ phân giải $n$ bit, độ rộng
+một mức lượng tử được xác định bởi
+
+\begin{equation}
+ q=\frac{V_{\mathrm{FS}}}{2^n},
+\end{equation}
+
+trong đó $V_{\mathrm{FS}}$ là độ rộng dải điện
+áp đầu vào và $q$ là độ rộng một mức lượng tử,
+tính bằng V.
+
+Độ phân giải biểu thị khả năng phân chia dải
+đo thành các mức rời rạc. Độ chính xác của ADC
+còn phụ thuộc vào điện áp tham chiếu, sai số
+hệ số khuếch đại, điện áp lệch và đặc tính
+phi tuyến.
+
+\subsection{Nguyên lý điều khiển có vùng trễ}
+
+Điều khiển có vùng trễ (Hysteresis) sử dụng hai
+ngưỡng khác nhau để xác định trạng thái bật và
+tắt của thiết bị chấp hành.
+
+Gọi $h_{\mathrm{on}}$ là ngưỡng khởi động và
+$h_{\mathrm{off}}$ là ngưỡng dừng, với
+$h_{\mathrm{on}}>h_{\mathrm{off}}$.
+
+Trạng thái điều khiển được biểu diễn bởi
+
+\begin{equation}
+ u_k=
+ \begin{cases}
+  1, & h_k\geq h_{\mathrm{on}},\\
+  0, & h_k\leq h_{\mathrm{off}},\\
+  u_{k-1}, & \text{các trường hợp còn lại}.
+ \end{cases}
+\end{equation}
+
+Trong đó, $h_k$ là mức nước tại thời điểm $k$,
+$u_k=1$ biểu thị trạng thái bật và $u_k=0$
+biểu thị trạng thái tắt.
+
+Trong vùng giữa hai ngưỡng, trạng thái trước
+đó được duy trì. Nguyên lý này hạn chế hiện
+tượng đóng ngắt liên tục khi mực nước dao
+động gần ngưỡng.
+
+\subsection{Nguyên lý đo dòng điện}
+
+Phương pháp đo dòng bằng điện trở shunt dựa
+trên định luật Ohm:
+
+\begin{equation}
+ V_{\mathrm{shunt}}=IR_{\mathrm{shunt}}.
+\end{equation}
+
+Do điện áp trên điện trở shunt thường có giá
+trị nhỏ, bộ khuếch đại đo dòng được sử dụng
+để tạo tín hiệu phù hợp với đầu vào ADC.
+
+INA180 là bộ khuếch đại đo dòng có chức năng
+khuếch đại điện áp vi sai trên điện trở shunt
+\cite{ina}.
+
+Trong vùng hoạt động tuyến tính và bỏ qua
+các thành phần sai số, điện áp đầu ra là
+
+\begin{equation}
+ V_{\mathrm{out}}=GIR_{\mathrm{shunt}},
+\end{equation}
+
+suy ra dòng điện cần đo:
+
+\begin{equation}
+ I=\frac{V_{\mathrm{out}}}{GR_{\mathrm{shunt}}},
+\end{equation}
+
+trong đó $G$ là hệ số khuếch đại và
+$R_{\mathrm{shunt}}$ là giá trị điện trở shunt.
+
+Công suất tiêu tán trên điện trở shunt được
+xác định bởi
+
+\begin{equation}
+ P_{\mathrm{shunt}}=I^2R_{\mathrm{shunt}}.
+\end{equation}
+
+Điện trở shunt lớn làm tăng độ nhạy của mạch
+đo nhưng đồng thời làm tăng tổn hao công suất
+và sụt áp trên đường cấp nguồn.
+
+Bộ lọc thông thấp làm suy giảm các thành phần
+biến đổi nhanh của tín hiệu đo dòng. Do đó,
+giá trị dòng điện suy ra từ tín hiệu đã lọc
+không nhất thiết phản ánh dòng đỉnh tức thời
+của tải.
+
+
+\section{Thu thập và kiểm tra dữ liệu môi trường}
+
+\subsection{Nguyên lý cảm biến và giao tiếp I\textsuperscript{2}C}
+
+SHT30 là cảm biến tích hợp phần tử đo nhiệt độ,
+phần tử đo độ ẩm và mạch xử lý tín hiệu.
+Phần tử đo độ ẩm hoạt động dựa trên sự thay đổi
+điện dung của vật liệu nhạy ẩm. Tín hiệu đo được
+xử lý và chuyển đổi thành dữ liệu số bên trong
+cảm biến \cite{sht}.
+
+Giao tiếp I\textsuperscript{2}C sử dụng hai đường
+tín hiệu SDA và SCL. SDA truyền dữ liệu, trong
+khi SCL cung cấp tín hiệu đồng hồ.
+
+Các đường tín hiệu sử dụng cấu trúc ngõ ra cực
+máng hở (Open-Drain) và điện trở kéo lên để tạo
+mức logic cao khi các thiết bị nhả đường dây.
+
+Điện dung dây dẫn, điện dung ngõ vào và giá trị
+điện trở kéo lên ảnh hưởng đến thời gian chuyển
+mức của tín hiệu trên bus.
+
+\subsection{Chuyển đổi dữ liệu sang đại lượng vật lý}
+
+Một khung dữ liệu đo của SHT30 gồm hai từ dữ liệu
+16 bit và hai byte kiểm tra CRC.
+
+Ký hiệu $S_T$ và $S_H$ lần lượt là từ dữ liệu
+nhiệt độ và độ ẩm sau khi ghép byte cao với
+byte thấp. Theo quan hệ chuyển đổi của SHT3x
+\cite{sht},
+
+\begin{align}
+ T&=-45+175\frac{S_T}{65535}
+ \quad({}^{\circ}\mathrm{C}),\\
+ H&=100\frac{S_H}{65535}
+ \quad(\%\mathrm{RH}).
+\end{align}
+
+Mỗi bước số tương ứng khoảng
+$0{,}00267~{}^\circ\mathrm{C}$ đối với nhiệt độ
+và $0{,}00153$ điểm phần trăm đối với độ ẩm
+tương đối.
+
+Các giá trị này biểu thị bước quy đổi của
+dữ liệu số, không phải độ chính xác đo
+của cảm biến.
+
+\subsection{Nguyên lý kiểm tra CRC}
+
+Kiểm tra dư vòng (Cyclic Redundancy Check -- CRC)
+là phương pháp phát hiện sai lệch dữ liệu dựa
+trên phép chia đa thức trong trường nhị phân.
+
+Đối với SHT30, mỗi từ dữ liệu 16 bit đi kèm
+một byte CRC. Đa thức sinh có dạng
+
+\begin{equation}
+ G(x)=x^8+x^5+x^4+1.
+\end{equation}
+
+Thanh ghi CRC được khởi tạo bằng \texttt{0xFF}
+và hệ số đa thức được biểu diễn dưới dạng
+\texttt{0x31} khi bỏ bit bậc cao nhất
+\cite{sht}.
+
+Bên nhận có thể tính lại CRC từ dữ liệu nhận
+được và so sánh với byte CRC do cảm biến cung
+cấp. CRC là cơ chế phát hiện lỗi truyền dữ liệu,
+không phải phương pháp xác định độ chính xác
+của đại lượng vật lý.
+
+
+\section{Tổ chức chương trình chạy trong thời gian thực}
+
+\subsection{Phân tách tác vụ}
+
+Hệ điều hành thời gian thực
+(Real-Time Operating System -- RTOS) cung cấp
+các cơ chế lập lịch, quản lý tác vụ và đồng bộ
+tài nguyên trong hệ thống nhúng.
+
+Trong hệ thống có kết nối mạng, thời gian chờ
+phản hồi phụ thuộc vào chất lượng đường truyền
+và trạng thái của máy chủ. Việc tổ chức quá trình
+thu thập dữ liệu và truyền thông thành các tác
+vụ riêng biệt giúp hạn chế ảnh hưởng của thời
+gian chờ mạng đến chu kỳ lấy mẫu.
+
+Với FreeRTOS, tác vụ đang chờ dữ liệu hoặc sự
+kiện có thể chuyển sang trạng thái bị chặn,
+nhường thời gian xử lý cho các tác vụ sẵn sàng
+khác \cite{freertos}.
+
+Gọi $t_k$ là thời điểm thực hiện lần lấy mẫu
+thứ $k$ và $T_s$ là chu kỳ lấy mẫu danh định.
+Độ lệch giữa khoảng thời gian lấy mẫu thực tế
+và chu kỳ danh định được xác định bởi
+
+\begin{equation}
+ j_k=(t_k-t_{k-1})-T_s.
+\end{equation}
+
+Đại lượng $j_k$ biểu thị độ dao động thời gian
+(Jitter) giữa các lần lấy mẫu. Jitter có thể
+phát sinh do hoạt động của bộ lập lịch, ngắt
+phần cứng và sự cạnh tranh tài nguyên giữa
+các tác vụ.
+
+\subsection{Đồng bộ và chia sẻ dữ liệu}
+
+Khi nhiều tác vụ truy cập cùng một vùng dữ liệu,
+quá trình đọc và ghi không đồng bộ có thể tạo ra
+trạng thái không nhất quán.
+
+Khóa loại trừ tương hỗ (Mutex) là cơ chế bảo vệ
+vùng tài nguyên dùng chung, bảo đảm chỉ một tác
+vụ sở hữu khóa tại một thời điểm.
+
+Hàng đợi (Queue) là cơ chế trao đổi dữ liệu hoặc
+sự kiện giữa các tác vụ \cite{freertos}.
+
+Đối với đại lượng chỉ cần trạng thái mới nhất,
+vùng dữ liệu dùng chung có ưu điểm là sử dụng
+ít bộ nhớ. Đối với chuỗi sự kiện cần lưu trữ
+theo trình tự, hàng đợi có số thứ tự và nhãn
+thời gian cho phép duy trì thứ tự dữ liệu.
+
+
+\section{Truyền thông và xác nhận dữ liệu}
+
+\subsection{Wi-Fi, LTE, UART và PPP}
+
+Wi-Fi là công nghệ truyền thông không dây cho
+phép thiết bị kết nối với mạng cục bộ. Ở chế độ
+Station, thiết bị kết nối đến điểm truy cập.
+Ở chế độ Access Point, thiết bị cung cấp một
+mạng không dây cho các thiết bị khác kết nối.
+
+LTE (Long-Term Evolution) là công nghệ truyền
+thông di động cho phép trao đổi dữ liệu thông
+qua hạ tầng mạng của nhà khai thác viễn thông.
+
+Việc sử dụng nhiều kênh truyền thông tạo cơ sở
+cho cơ chế kết nối dự phòng khi một kênh không
+còn khả dụng.
+
+UART là giao tiếp nối tiếp không đồng bộ.
+Với cấu hình 8N1, một khung truyền gồm một bit
+bắt đầu, tám bit dữ liệu và một bit kết thúc.
+
+Tốc độ truyền dữ liệu hữu ích lý tưởng được
+xác định bởi
+
+\begin{equation}
+ R_{\mathrm{data}}=\frac{R_b}{10},
+\end{equation}
+
+trong đó $R_b$ là tốc độ truyền tính bằng bit/s
+và $R_{\mathrm{data}}$ có đơn vị byte/s.
+
+Giao thức điểm--điểm
+(Point-to-Point Protocol -- PPP) cung cấp cơ chế
+thiết lập liên kết và đóng gói dữ liệu của giao
+thức tầng mạng trên đường truyền điểm--điểm
+\cite{ppp}.
+
+Lệnh AT cho phép bộ điều khiển cấu hình modem,
+truy vấn trạng thái kết nối và sử dụng các dịch
+vụ truyền thông được modem hỗ trợ.
+
+\subsection{MQTT và HTTP/1.1}
+
+MQTT sử dụng mô hình xuất bản--đăng ký
+(Publish--Subscribe), trong đó máy chủ trung
+gian (Broker) tiếp nhận bản tin theo chủ đề
+và chuyển tiếp đến các bên đăng ký.
+
+Ở mức chất lượng dịch vụ QoS 1, bên gửi chờ
+gói PUBACK để xác nhận gói PUBLISH. Quá trình
+gửi lại có thể làm xuất hiện bản tin trùng
+lặp \cite{mqtt}.
+
+HTTP/1.1 tổ chức quá trình trao đổi dữ liệu
+theo mô hình yêu cầu--phản hồi
+(Request--Response). Nhiều lượt trao đổi có
+thể sử dụng cùng một kết nối khi các điều
+kiện duy trì kết nối được đáp ứng \cite{http}.
+
+\bang{Cơ sở so sánh MQTT QoS 1 và HTTP/1.1}
+{criteria}{p{3.1cm}XX}
+Tiêu chí & MQTT QoS 1 &
+HTTP/1.1 giữ kết nối\\\midrule
+
+Mô hình &
+Xuất bản--đăng ký &
+Yêu cầu--phản hồi\\
+
+Định tuyến &
+Theo chủ đề tại Broker &
+Theo đường dẫn API\\
+
+Xác nhận &
+Gói PUBACK &
+Mã trạng thái và phản hồi HTTP\\
+
+Lệnh từ xa &
+Nhận qua chủ đề đăng ký &
+Nhận trong lượt trao đổi dữ liệu\\
+
+Mất kết nối &
+Quản lý phiên và gửi lại &
+Xử lý thời hạn chờ và kết nối lại\\
+\hetbang
+
+Bảng~\ref{tab:criteria} trình bày sự khác biệt
+về mô hình trao đổi và cơ chế xác nhận của
+hai giao thức. Việc xác nhận trao đổi bản tin ở tầng giao
+thức không đồng nghĩa với việc xác nhận dữ
+liệu đã được lưu trữ tại tầng ứng dụng.
+
+\subsection{HTTPS và bảo mật truyền thông}
+
+HTTPS là phương thức truyền HTTP thông qua
+kết nối được bảo vệ bằng giao thức
+Transport Layer Security (TLS).
+
+TLS cung cấp các cơ chế bảo mật nội dung
+truyền, kiểm tra tính toàn vẹn và xác thực
+các bên tham gia theo cấu hình kết nối
+\cite{tls}.
+
+Chứng chỉ số là một thành phần của cơ chế
+xác thực, cho phép kiểm tra danh tính máy
+chủ dựa trên hệ thống tin cậy khóa công khai.
+
+\subsection{Cảnh báo qua mạng di động}
+
+SMS (Short Message Service) là dịch vụ truyền
+tin nhắn ngắn qua mạng di động. Dịch vụ này
+sử dụng cơ chế truyền tin nhắn của hệ thống
+viễn thông, khác với quá trình trao đổi dữ
+liệu thông qua giao thức IP.
+
+Khả năng sử dụng SMS và truyền dữ liệu phụ thuộc vào các dịch vụ
+được modem, SIM và mạng viễn thông hỗ trợ.
+
+\subsection{Lưu lượng truyền theo chu kỳ}
+
+Gọi $B$ là tổng số byte tầng ứng dụng trong
+một lượt trao đổi và $T_u$ là khoảng thời
+gian giữa hai lượt truyền, tính bằng giây.
+
+Dung lượng dữ liệu tầng ứng dụng trong một
+ngày được ước lượng bởi
+
+\begin{equation}
+ D_{\mathrm{ngay}}=\frac{86400}{T_u}B.
+\end{equation}
+
+Trong đó, $D_{\mathrm{ngay}}$ có đơn vị
+byte/ngày.
+
+Mô hình trên giả định kích thước mỗi lượt
+trao đổi và chu kỳ truyền không đổi.
+
+Việc tăng chu kỳ truyền làm giảm số lượt
+trao đổi trong một đơn vị thời gian nhưng
+đồng thời có thể làm tăng độ trễ cập nhật
+dữ liệu và tiếp nhận lệnh từ xa.
+
+Lưu lượng tầng ứng dụng khác với tổng lưu
+lượng mạng do các tầng giao thức bên dưới
+còn bổ sung các tiêu đề, thông tin điều khiển
+và dữ liệu phục vụ thiết lập kết nối.
+
+
+\section{Dự báo ngắn hạn và phương pháp đánh giá}
+
+\subsection{Ước lượng mức thay đổi}
+
+Gọi $y_k$ là giá trị nhiệt độ hoặc độ ẩm tại
+thời điểm rời rạc $k$ và $h$ là khoảng thời gian dự báo
+dự báo.
+
+Mức thay đổi của đại lượng cần dự báo được
+xác định bởi
+
+\begin{equation}
+ d_{k,h}=y_{k+h}-y_k.
+\end{equation}
+
+Giá trị dự báo tại thời điểm $k+h$, được
+tạo ra tại thời điểm $k$, có dạng
+
+\begin{equation}
+ \widehat{y}_{k+h|k}
+ =y_k+\widehat{d}_{k,h}.
+\end{equation}
+
+Phương pháp giữ nguyên giá trị hiện tại
+(Persistence Model) tương ứng với giả định
+$\widehat{d}_{k,h}=0$, do đó
+
+\begin{equation}
+ \widehat{y}_{k+h|k}=y_k.
+\end{equation}
+
+Đây là phương pháp tham chiếu có độ phức
+tạp thấp, phù hợp để so sánh với các mô
+hình dự báo khác.
+
+\subsection{Bình phương tối thiểu đệ quy}
+
+Bình phương tối thiểu đệ quy
+(Recursive Least Squares -- RLS) là thuật
+toán ước lượng tham số của mô hình tuyến
+tính thông qua quá trình cập nhật hệ số
+khi có thêm dữ liệu mới.
+
+Với vector đặc trưng $\mathbf{x}_i$, vector
+hệ số $\mathbf{w}$ và forgetting factor $\lambda$,
+hàm mục tiêu có dạng \cite{rls}
+
+\begin{equation}
+ J_n(\mathbf{w})=
+ \sum_{i=1}^{n}
+ \lambda^{n-i}
+ (d_i-\mathbf{w}^{\mathsf{T}}\mathbf{x}_i)^2,
+\end{equation}
+
+trong đó $d_i$ là giá trị mục tiêu và
+$0<\lambda\leq1$.
+
+Khi $\lambda=1$, các mẫu dữ liệu có trọng
+số bằng nhau. Khi $\lambda<1$, dữ liệu cũ
+nhận trọng số thấp hơn so với dữ liệu mới.
+
+Thuật toán RLS cho phép cập nhật hệ số
+mô hình theo từng mẫu dữ liệu mà không
+cần lưu trữ toàn bộ tập dữ liệu quá khứ.
+
+Đối với dự báo nhiều khoảng thời gian dự báo hay nhiều khoảng thời gian tính từ thời điểm hiện tại nhìn về tương lai để đoán, một cặp
+dữ liệu huấn luyện chỉ hoàn chỉnh khi
+đã có cả giá trị tại thời điểm xuất phát
+và giá trị quan sát tại thời điểm đích.
+
+Do đó, thời điểm hình thành cặp dữ liệu
+huấn luyện phụ thuộc vào độ dài của
+khoảng thời gian dự báo.
+
+\subsection{Đánh giá theo trình tự thời gian}
+
+Sai số tuyệt đối trung bình
+(Mean Absolute Error -- MAE) được sử dụng
+để đánh giá độ chênh lệch trung bình giữa
+giá trị dự báo và giá trị quan sát:
+
+\begin{equation}
+ \mathrm{MAE}_h=
+ \frac{1}{N_h}
+ \sum_{k\in\mathcal{I}_h}
+ \left|y_{k+h}-\widehat{y}_{k+h|k}\right|.
+\end{equation}
+
+Trong đó, $\mathcal{I}_h$ là tập các dự báo
+đã đến hạn và có giá trị đối chiếu hợp lệ,
+$N_h$ là số phần tử của tập này, với $N_h>0$.
+
+Đối với nhiệt độ, MAE có đơn vị $^\circ$C.
+Đối với độ ẩm tương đối, MAE được biểu diễn
+bằng điểm phần trăm.
+
+Khi so sánh các phương pháp dự báo, sai số
+được tính trên cùng tập dữ liệu và cùng
+khoảng thời gian dự báo.
+
+Trong phương pháp đánh giá theo trình tự
+thời gian, dự báo được tạo ra từ thông tin
+có sẵn tại thời điểm dự báo. Giá trị quan
+sát tại thời điểm đích chỉ được sử dụng
+sau khi dự báo đã đến hạn.
+
+Nguyên tắc này giúp tránh hiện tượng sử
+dụng thông tin tương lai trong quá trình
+đánh giá mô hình (Data Leakage).

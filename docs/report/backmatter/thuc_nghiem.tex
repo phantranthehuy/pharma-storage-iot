@@ -1,0 +1,385 @@
+\chapter{Bố trí phép đo và phân tích bổ sung}
+\label{app:exp}
+\section{Điều kiện thử nghiệm}
+
+\begin{figure}[H]\centering
+\includegraphics[angle=-90,width=.47\linewidth]{images/r12/photo1.jpg}\hfill
+\includegraphics[angle=-90,width=.47\linewidth]{images/r12/photo3.jpg}
+\caption{Cụm bình thử và bo điện trở cuối dây trên mô hình}\label{fig:fixture}
+\end{figure}
+Hình~\ref{fig:fixture} trình bày bố trí cơ khí và đầu dây của bo điện trở cuối dây trên mô hình thử nghiệm.
+
+\subsection{Thiết bị và phần mềm}
+Bảng~\ref{tab:instruments} tổng hợp thiết bị, phần mềm và vai trò của từng công cụ trong các phép đo điện, thu thập dữ liệu, kiểm tra giao diện và đánh giá thuật toán.
+
+\bang{Thiết bị và phần mềm dùng trong kiểm tra}{instruments}{p{4.5cm}X}
+Thiết bị, phần mềm & Chức năng\\\midrule
+Nguồn DC WANPTEK & Cấp nguồn, đọc điện áp và dòng hiển thị\\
+RIGOL DS1202Z-E & Ghi dạng sóng khởi động và gợn áp\\
+ESP32-S3 và SHT30 & Đọc mẫu, kiểm tra CRC và học trực tuyến\\
+ESP-IDF 5.5.2, C++ & Biên dịch chương trình cho bo và thuật toán trên máy tính\\
+Python, cổng USB & Ghi nhật ký và trích trạng thái định kỳ\\
+Microsoft Edge, Playwright & Đọc trang nội bộ và kiểm tra hiển thị ở hai kích thước\\
+Node.js 26.6.0, SQLite & Kiểm tra API, lưu và đọc lại bản ghi\\
+Aedes, MQTT.js & Đối chiếu số byte MQTT QoS 1 trên máy tính\\
+\hetbang
+
+\subsection{Sơ đồ đo và đường đi của dữ liệu}
+Các phép đo được chia thành ba nhóm như Hình~\ref{fig:setup}: đo nguồn trực tiếp tại bo mạch, đối chiếu dữ liệu từ cổng nối tiếp với giao diện Wi-Fi, và sử dụng lại bản JSON đã lưu để đánh giá hai giao thức truyền tin trên máy tính.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[flow,box/.style={process,text width=3.45cm}]
+\node[box] (a) {Nguồn bàn\\Thử nguồn DC};
+\node[box,right=8mm of a] (b) {PCB\\Các điểm đo};
+\node[box,right=8mm of b] (c) {Máy hiện sóng\\CH1 và GND};
+\node[box,below=15mm of a] (d) {Đầu đo SHT30\\I$^2$C};
+\node[box,below=15mm of b] (e) {ESP32-S3\\Bản giám sát};
+\node[box,below=15mm of c] (f) {Nhật ký USB\\Mẫu và sự kiện};
+\node[box,below=15mm of e] (g) {Trình duyệt\\Dữ liệu JSON};
+\node[box,below=15mm of g] (h) {Sáu mẫu đã lưu\\Máy tính};
+\node[box,left=8mm of h] (i) {HTTP/1.1\\Node.js, SQLite};
+\node[box,right=8mm of h] (j) {MQTT QoS 1\\Aedes};
+\foreach \u/\v in {a/b,b/c,d/e,e/f,g/h,h/i,h/j}\draw[edge](\u)--(\v);
+\draw[<->](e)--node[tag]{Wi-Fi}(g);
+\draw[dashed,gray](a.south west)++(-.15,-.75)--++(13.3,0);
+\draw[dashed,gray](g.south)++(-6.65,-.75)--++(13.3,0);
+\end{tikzpicture}
+\caption{Kết nối của các nhóm phép thử nguồn, cảm biến và truyền dữ liệu}\label{fig:setup}
+\end{figure}
+Nhật ký ghi đồng thời dấu thời gian tại máy tính và số mili giây từ bộ đếm nội bộ của bộ điều khiển. Phép kiểm tra liên tục dùng bộ đếm của bo, trong khi khoảng cách giữa các thông báo mạng dùng đồng hồ máy tính.
+
+\section{Đo kiểm các đường nguồn}
+\subsection{Điện áp một chiều}
+Khi kiểm tra tĩnh ở chế độ ổn áp, nguồn bàn hiển thị 15,00 V và 0,002 A, tương ứng công suất 0,030 W (Hình~\ref{fig:psu}). Điểm làm việc này chưa phản ánh mức tiêu thụ khi truyền Wi-Fi hoặc LTE.
+\photo{angle=-90,width=.61\linewidth}{photo7.jpg}{Chỉ thị nguồn bàn ở trạng thái tĩnh 15 V}{psu}
+Bảng~\ref{tab:volt} đối chiếu điện áp DC đo được tại các điểm kiểm tra với giá trị thiết kế, với sai lệch $\delta=100(V_{\mathrm{đo}}-V_{\mathrm{tính}})/V_{\mathrm{tính}}$.
+
+\bang{Điện áp một chiều và chênh lệch so với thiết kế}{volt}{p{2cm}Xrrr}
+Điểm & Chức năng & Tính (V) & Ghi nhận (V) & $\delta$ (\%)\\\midrule
+TP101 & Sau bảo vệ & -- & 14,70 & --\\
+TP103 & Nguồn LTE & 5,978 & 5,97 & $-0{,}13$\\
+TP107 & Nhánh 4,8 V & 4,764 & 4,74 & $-0{,}50$\\
+TP105 & Nguồn logic & 3,318 & 3,29 & $-0{,}84$\\
+J501 & Nguồn đầu đo & 3,318 & 3,29 & $-0{,}84$\\
+\hetbang
+Điện áp tại TP101 thấp hơn mức đặt 15 V khoảng 0,30 V do sụt áp trên mạch bảo vệ đầu vào. Ba đường nguồn TP103, TP107 và TP105 đều nằm trong dải điện áp DC thiết kế ở Chương 3, với sai lệch tuyệt đối lớn nhất là 0,84\,\%.
+
+\begin{figure}[H]\centering
+\includegraphics[angle=180,width=.49\linewidth]{images/r12/photo5.jpg}\hfill
+\includegraphics[angle=180,width=.49\linewidth]{images/r12/photo6.jpg}
+\caption{Cấp riêng 5,00 V cho bơm ở hai trạng thái tải}\label{fig:unknown}
+\end{figure}
+Hình~\ref{fig:unknown} thể hiện phép đo khi cấp nguồn trực tiếp 5,00 V cho bơm, tách khỏi mạch điều khiển. Dòng điện tăng từ 0,073 A (không tải) lên 0,258 A (có tải), tương ứng công suất 0,365 W và 1,290 W.
+
+\subsection{Quá trình khởi động nhánh 4,8 V}
+Hình~\ref{fig:wait} trình bày cấu hình chờ bắt sườn lên trên máy hiện sóng (CH1: 1 V/ô, trục thời gian: 10 ms/ô, mức kích: 2 V). Hình~\ref{fig:start} ghi nhận dạng sóng khởi động đầy đủ cùng các giá trị Rise, Max và Top.
+\photo{width=.87\linewidth}{02-07.jpg}{Cấu hình chờ bắt sườn khởi động trên máy hiện sóng}{wait}
+\photo{width=.94\linewidth}{01-02.jpg}{Dạng sóng khởi động và các đại lượng Rise, Max, Top}{start}
+Từ kết quả đo Rise bằng 3,300 ms, Max bằng 5,00 V và Top bằng 4,81 V, độ vọt lố tính theo giá trị Top bằng:
+\begin{align}
+ \Delta V &=5{,}00-4{,}81=0{,}19\ \mathrm V,\\
+ M_p&=\frac{0{,}19}{4{,}81}\times100\,\%\approx3{,}95\,\%.
+\end{align}
+Đỉnh quá độ chạm mốc 5,00 V nên không còn biên dự phòng so với giới hạn thiết kế ở lần đo này.
+
+\subsection{Gợn điện áp}
+Phép đo gợn áp được thực hiện ở chế độ ghép AC, đầu dò 10X, giới hạn băng thông 20 MHz, thang 50 mV/ô và 2 $\mu$s/ô (Hình~\ref{fig:ac} và Hình~\ref{fig:ripple}).
+\photo{width=.84\linewidth}{02-08.jpg}{Thiết lập ghép AC và giới hạn băng thông trước khi đo gợn}{ac}
+\photo{width=.89\linewidth}{01-03.jpg}{Số đọc đỉnh đến đỉnh trên nhánh 4,8 V}{ripple}
+Biên độ gợn đỉnh--đỉnh đo được là 174 mV (3,48 ô dọc), tương ứng khoảng 3,63\,\% so với mức 4,8 V danh định. Giá trị này phản ánh biên độ quan sát tại điểm đo và chưa tách riêng nhiễu vòng dây mass của đầu dò.
+
+\section{Đo SHT30 trên bo mạch}
+\subsection{Kiểm tra đường đọc và mã CRC}
+Trong phiên đo liên tục, mẫu đầu tiên phản hồi tại địa chỉ \texttt{0x44} với nhiệt độ $30{,}760\degC$ và độ ẩm 67,805\,\%RH. Hàm CRC-8 được kiểm tra trên máy tính với cặp byte \texttt{BE EF} cho kết quả \texttt{0x92}; cả 16 trường hợp đảo đơn bit đều bị phát hiện.
+
+\bang{Ba khoảng lấy mẫu quanh thời điểm mất Wi-Fi}{segment}{p{3.2cm}cXrr}
+Giai đoạn & Mẫu & Số lượt & $\overline T$ ($^{\circ}$C) & $\overline H$ (\%RH)\\\midrule
+Trước khi ngắt & 1--24 & 24 & 30,763 & 67,671\\
+Wi-Fi mất & 25--70 & 46 & 30,748 & 67,711\\
+Sau phục hồi & 71--115 & 45 & 30,725 & 67,681\\
+\hetbang
+Trong khoảng mất Wi-Fi (mẫu 25 đến 70, cách nhau 90 s), toàn bộ 46 cặp dữ liệu đều vượt qua kiểm tra CRC và không ghi nhận hiện tượng khởi động lại (Bảng~\ref{tab:segment}).
+
+\subsection{Diễn biến trong 15 phút đầu}
+Hình~\ref{fig:trace} biểu diễn 451 mẫu đầu tiên của SHT30 trên hai trục tung riêng biệt, trong đó dải màu nhạt thể hiện khoảng thời gian chủ động ngắt Wi-Fi.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.93\linewidth,height=5.3cm,grid=major,grid style={gray!20},tick label style={font=\small},xmin=0,xmax=15,ymin=30.61,ymax=30.82,scaled y ticks=false,ylabel={Nhiệt độ ($^{\circ}$C)},xtick={0,3,6,9,12,15},ytick={30.65,30.70,30.75,30.80},yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2,/pgf/number format/use comma}]
+\fill[warn!12] (axis cs:.8,30.61) rectangle (axis cs:2.3,30.82);
+\addplot[signal,thin,no marks]table[x=min,y=t,col sep=comma]{images/r12/trace.csv};
+\end{axis}\end{tikzpicture}
+\begin{tikzpicture}
+\begin{axis}[width=.93\linewidth,height=5.6cm,grid=major,grid style={gray!20},tick label style={font=\small},xmin=0,xmax=15,ymin=66.8,ymax=68.2,scaled y ticks=false,ylabel={Độ ẩm (\%RH)},xlabel={Thời gian từ mẫu đầu (phút)},xtick={0,3,6,9,12,15},ytick={67,67.3,67.6,67.9,68.2},yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2,/pgf/number format/use comma}]
+\fill[warn!12] (axis cs:.8,66.8) rectangle (axis cs:2.3,68.2);
+\addplot[ink,thin,no marks]table[x=min,y=h,col sep=comma]{images/r12/trace.csv};
+\end{axis}\end{tikzpicture}
+\caption{Dữ liệu SHT30 của 451 mẫu đầu, gồm khoảng mất Wi-Fi}\label{fig:trace}
+\end{figure}
+Nhiệt độ dao động trong khoảng 30,648 đến $30{,}795\degC$ (trung bình $30{,}712\degC$); độ ẩm từ 66,972 đến 68,093\,\%RH (trung bình 67,645\,\%RH). Dữ liệu ổn định và liên tục, tuy nhiên chưa có thiết bị chuẩn tham chiếu để xác định sai số tuyệt đối của cảm biến.
+
+\section{Đối chiếu dữ liệu trên trình duyệt}
+\subsection{Đối chiếu bản ghi và bố cục trên màn hình nhỏ}
+Bảng~\ref{tab:web} ghi sáu lần đọc liên tiếp từ API nội bộ sau khi Wi-Fi phục hồi.
+
+\bang{Các bản ghi nhận từ API nội bộ sau khi phục hồi mạng}{web}{Xrrrr}
+Thứ tự mẫu & Thời gian (s) & $T$ ($^{\circ}$C) & $H$ (\%RH) & RSSI (dBm)\\\midrule
+123 & 246 & 30,704 & 67,553 & $-51$\\
+125 & 249 & 30,717 & 67,619 & $-51$\\
+127 & 253 & 30,712 & 67,828 & $-51$\\
+129 & 257 & 30,682 & 67,640 & $-51$\\
+131 & 260 & 30,733 & 67,460 & $-52$\\
+132 & 263 & 30,704 & 67,662 & $-51$\\
+\hetbang
+
+\begin{figure}[H]\centering
+\begin{minipage}{.40\linewidth}\centering\includegraphics[width=.95\linewidth]{images/r12/mobile.png}\end{minipage}\hfill
+\begin{minipage}{.54\linewidth}
+Ở kích thước $390\times844$ điểm ảnh, bốn chỉ số chính được xếp thành hai cột vừa khung hiển thị, thanh điều hướng thu gọn ở cạnh trên.
+
+Ảnh ghi nhận nhiệt độ $30{,}7\degC$ và độ ẩm 67,6\,\%RH.
+\end{minipage}
+\caption{Kiểm tra bố cục ở chiều rộng 390 điểm ảnh trên Edge}\label{fig:mobile}
+\end{figure}
+
+\subsection{Kiểm tra các trang và xuất báo cáo}
+Bảng~\ref{tab:uitest} tổng hợp kết quả kiểm tra bảy mục của giao diện web nội bộ trong cấu hình giám sát.
+
+\bang{Kiểm tra chức năng web nội bộ với dữ liệu trên bo}{uitest}{p{3.1cm}XX}
+Nội dung & Thao tác & Quan sát\\\midrule
+Tổng quan & Chuyển mốc dự báo và cách biểu diễn & Năm nút chọn hoạt động, một mốc được chọn mỗi lần\\
+Thiết bị, cảm biến & Mở hai trang khi đang giám sát & Các nút gửi lệnh điều khiển được ẩn\\
+Dữ liệu & Mở bảng theo thời gian & Bảng hiển thị dữ liệu trong phiên\\
+Báo cáo & Tạo báo cáo và xuất CSV & Tệp có dòng tiêu đề và sáu dòng dữ liệu\\
+Cài đặt & Kiểm tra trường giới hạn nhiệt độ & Trường nhập bị vô hiệu hóa\\
+Thông báo & Mở trang và kiểm tra lỗi kịch bản & Giao diện mở bình thường, không có lỗi JavaScript\\
+\hetbang
+Tệp CSV xuất thời gian theo chuẩn UTC trong khi giao diện hiển thị giờ địa phương, cần quy đổi cùng múi giờ khi đối chiếu với nhật ký máy tính.
+
+\section{Kiểm tra truyền dữ liệu và lưu trữ}
+\subsection{Thử máy chủ bằng số đo thực}
+Sáu bản ghi ở Bảng~\ref{tab:web} được làm tròn ba chữ số thập phân và gửi lại đến dịch vụ chạy cục bộ bằng hai khóa xác thực độc lập (thiết bị và quản trị). Cả sáu lượt đều trả về thành công; dữ liệu đọc lại khớp thứ tự với chênh lệch làm tròn tối đa 0,000501. Khi giãn chu kỳ gửi lên 20 s (tổng thời gian khoảng 100 s), sáu lượt gửi vẫn tái sử dụng chung một kết nối TCP.
+
+\bang{Kết quả thử API và xử lý lỗi trên máy tính}{api}{p{4.5cm}X}
+Ca thử & Kết quả ghi nhận\\\midrule
+Cơ sở dữ liệu ban đầu rỗng & Phản hồi có cờ chưa có dữ liệu\\
+Đổi chéo khóa ghi và đọc & HTTP 401 ở đường không được cấp quyền\\
+Mảng đo sai độ dài, mảng dự báo thừa hoặc thiếu, sai kiểu thời gian & HTTP 400, không ghi dữ liệu sai\\
+Nội dung lớn hơn giới hạn & HTTP 413 với ca thử chứa chuỗi dài 8500 ký tự\\
+Khoảng xuất bị đảo hoặc dài 32 ngày & HTTP 400 cho cả hai trường hợp\\
+Khởi động lại dịch vụ & Hai bản ghi thử vẫn đọc được từ tệp SQLite\\
+Lệnh chờ & Yêu cầu ưu tiên thấp hơn bị từ chối khi có lệnh dừng, lệnh quá 31 s không được trả về\\
+Mất cập nhật & Sau 105 s, dịch vụ nhận giả lập ghi nhận yêu cầu báo mất dữ liệu\\
+\hetbang
+
+\subsection{Cơ chế chống bản ghi trùng}
+Để ngăn lưu trùng khi bản tin bị gửi lại, mỗi bản ghi của phiên bản tích hợp gắn kèm mã phiên khởi động \texttt{boot} và số thứ tự \texttt{seq}. Máy chủ đặt ràng buộc duy nhất cho cặp định danh này trong SQLite; bản tin trùng được bỏ qua và không tiêu thụ lệnh đang chờ (Bảng~\ref{tab:duplicates}).
+
+\bang{Phép thử lặp cùng định danh bản ghi trên máy chủ}{duplicates}{cclX}
+Phiên & Thứ tự & Tình huống & Kết quả\\\midrule
+45 & 1 & Lượt đầu & Thêm dòng thứ nhất\\
+45 & 1 & Lặp ngay & Bỏ qua bản trùng\\
+45 & 1 & Lặp sau khởi động lại & Bỏ qua bản trùng\\
+45 & 2 & Mẫu mới & Thêm dòng thứ hai\\
+47 & 1 & Phiên mới & Thêm dòng thứ ba\\
+\hetbang
+Trường hợp \texttt{seq = 0} bị từ chối với mã HTTP 400. Cơ chế này xử lý việc gửi lặp cùng định danh nhưng chưa thay thế hàng đợi bền vững khi mất mạng kéo dài.
+
+\section{So sánh MQTT và HTTP cho đường truyền dự phòng}
+\subsection{Bố trí phép so sánh}
+Hai chương trình trên máy tính truyền cùng sáu mẫu giám sát đã rút gọn JSON qua một kết nối duy trì (không bật TLS): MQTT 3.1.1 xuất bản tới chủ đề \texttt{r12/telemetry} ở QoS 1 và HTTP/1.1 gửi POST kèm phản hồi lệnh. Các gói CONNECT và CONNACK của MQTT (29 và 4 byte) được ghi tách riêng trước khi đếm.
+
+\bang{Số byte của cùng sáu bản ghi trên hai giao thức}{bytes}{rXrrrrr}
+Mẫu & JSON gốc & \shortstack{Rút\\gọn} & \shortstack{HTTP\\đi} & \shortstack{HTTP\\về} & \shortstack{MQTT\\đi} & \shortstack{MQTT\\về}\\\midrule
+123 & 1107 & 937 & 1103 & 211 & 957 & 4\\
+125 & 1105 & 937 & 1103 & 211 & 957 & 4\\
+127 & 1106 & 938 & 1104 & 211 & 958 & 4\\
+129 & 1107 & 937 & 1103 & 211 & 957 & 4\\
+131 & 1107 & 937 & 1103 & 211 & 957 & 4\\
+132 & 1107 & 938 & 1104 & 211 & 958 & 4\\\midrule
+Tổng & 6639 & 5624 & 6620 & 1266 & 5744 & 24\\
+\hetbang
+Từ Bảng~\ref{tab:bytes}, việc rút gọn JSON giảm 1015 byte (15,29\,\%). Với dữ liệu đã rút gọn, MQTT tiêu thụ 5768 byte so với 7886 byte của HTTP, tương ứng mức giảm:
+\begin{equation}
+ \frac{7886-5768}{7886}\times100\,\%=26{,}86\,\%.
+\end{equation}
+
+\subsection{Ước lượng lưu lượng và lựa chọn}
+Hình~\ref{fig:traffic} ngoại suy lưu lượng ứng dụng mỗi ngày (1 MB = $10^6$ byte) từ trung bình sáu mẫu cho 8640 lượt (chu kỳ 10 s) và 4320 lượt (chu kỳ 20 s).
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\linewidth,height=7.2cm,ybar=4pt,bar width=22pt,ymin=0,ymax=13.5,xtick={1,2},xticklabels={10 giây,20 giây},xmin=.45,xmax=2.55,ylabel={MB mỗi ngày},grid=major,grid style={gray!18},legend style={at={(.5,-.17)},anchor=north,legend columns=2,draw=none},nodes near coords,nodes near coords style={font=\small,/pgf/number format/fixed,/pgf/number format/precision=2,/pgf/number format/use comma}]
+\addplot[draw=ink,fill=ink!75] coordinates {(1,11.35584)(2,5.67792)};
+\addplot[draw=signal,fill=signal!65] coordinates {(1,8.30592)(2,4.15296)};
+\legend{HTTP/1.1,MQTT QoS 1}
+\end{axis}\end{tikzpicture}
+\caption{Lưu lượng ứng dụng ước tính từ sáu bản ghi giám sát}\label{fig:traffic}
+\end{figure}
+Ở chu kỳ 20 s, MQTT thấp hơn HTTP khoảng 1,525 MB/ngày; riêng việc giãn chu kỳ HTTP từ 10 lên 20 s đã giảm khoảng 5,678 MB/ngày. Hệ thống chọn HTTPS giữ kết nối với chu kỳ 20 s khi chạy PPP để dùng chung trực tiếp dịch vụ ghi SQLite và trả lệnh trong cùng phản hồi, đơn giản hóa kiến trúc cho một nút đo. Các con số trên chưa bao gồm DNS, quá trình thiết lập kết nối TLS, tiêu đề TCP/IP và truyền lại gói.
+
+\section{Thử mất mạng và khôi phục}
+\subsection{Khôi phục kết nối Wi-Fi}
+Bảng~\ref{tab:netlog} và Hình~\ref{fig:timeline} ghi nhận hai lượt ngắt kết nối Wi-Fi trên ESP32-S3 (một lượt cho phép nối lại thủ công, một lượt tự mở lại sau 90 s).
+
+\bang{Thời điểm ghi nhận trong hai lượt ngắt Wi-Fi}{netlog}{Xrr}
+Sự kiện & Cho phép thủ công & Tự động\\\midrule
+Bắt đầu ngắt & 23:21:05,060 & 23:22:44,065\\
+Cho phép lại & 23:21:35,589 & Sau 90 s\\
+Nhận lại IP & 23:21:36,757 & 23:24:15,162\\
+Nhận HTTP 204 & 23:21:44,222 & 23:24:22,104\\
+Từ ngắt đến có IP & 31,70 s & 91,10 s\\
+\hetbang
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=.103cm,y=1cm,>=Stealth,font=\small]
+\draw[->] (0,0)--(112,0) node[below]{s};
+\foreach \t in {0,20,40,60,80,100}{\draw(\t,0)--++(0,-.1)node[below]{\t};}
+\draw[line width=4pt,signal](0,2.8)--(107,2.8);
+\node[above] at (53,2.8){SHT30 tiếp tục lấy mẫu};
+\draw[line width=4pt,warn](0,1.65)--(90,1.65);
+\draw[line width=4pt,signal](91.1,1.65)--(107,1.65);
+\node[above] at (39,1.65){Tạm ngắt Wi-Fi 90 s};
+\draw[dashed] (91.1,0)--(91.1,2.65);
+\node[anchor=east] at (90,.95){Có IP sau 91,10 s};
+\draw[->,ink] (98,.42)--(98,1.48);
+\node[anchor=east] at (97,.4){HTTPS 204};
+\end{tikzpicture}
+\caption{Diễn biến lượt thử tự động tính từ lúc ngắt Wi-Fi}\label{fig:timeline}
+\end{figure}
+Sau khi cho phép nối lại, bo mạch nhận lại IP trong 1,17 s (thủ công) và 1,10 s (tự động), tiếp tục nhận phản hồi HTTPS 204 trong khi SHT30 vẫn lấy mẫu liên tục.
+
+\subsection{Chuyển đổi đường truyền sang LTE/PPP}
+Ở cấu hình hoàn chỉnh (đã đóng các jumper JP401--JP403 và thiết lập APN \texttt{m9-itelecom} của iTel\footnote{\url{https://itel.vn/huong-dan-nguoi-dung/huong-dan-cai-dat-apn-iPhone}}), modem phản hồi lệnh AT ở 115200 bit/s, báo \texttt{SIM READY}, \texttt{CEREG=1} và chỉ số CSQ từ 26 đến 30.
+
+Khi ngắt Wi-Fi, giao diện PPP nhận được địa chỉ IP sau 2,108 s và thực hiện thành công yêu cầu HTTPS 204 khi chỉ còn đường truyền 4G hoạt động. Sau khi khôi phục Wi-Fi, bo mạch nhận lại IP sau khoảng 7 s, tự ngắt PPP và tiếp tục gửi HTTPS 204 qua Wi-Fi.
+
+\subsection{Thử phần mềm chuyển đường truyền trên máy tính}
+Hàm \texttt{network} trong mã tích hợp được biên dịch riêng trên máy tính với cờ giao diện và bộ nhận HTTP giả lập để kiểm tra các nhánh logic chuyển mạch (Bảng~\ref{tab:fake}).
+
+\bang{Kết quả mô phỏng hàm gửi dữ liệu của firmware}{fake}{p{4.1cm}X}
+Đầu vào của trình thử & Hành vi quan sát được\\\midrule
+Wi-Fi, chuyển PPP giây 12, Wi-Fi trở lại giây 39 & Phiên 1 gửi ở giây 0 và 10. Phiên 2 gửi ở giây 12 và 32. Phiên 3 gửi ở giây 39 và khi cảnh báo thay đổi ở giây 45.\\
+Ba phản hồi 503 & Ba lần giải phóng kết nối và một yêu cầu ngắt Wi-Fi\\
+Phản hồi thiếu rồi sai định dạng & Loại hai phản hồi, tạo lại phiên và nhận hợp lệ ở lần thứ ba\\
+Khởi động chưa có IP & Không gửi cho tới khi giao diện được cấp IP giả lập ở giây thứ 4\\
+\hetbang
+
+\section{Kiểm tra phản hồi UART khi gửi SMS}
+
+\bang{Thử hàm gửi SMS bằng UART giả lập trên máy tính}{sms}{p{4.4cm}X}
+Phản hồi được tạo & Kết quả của hàm\\\midrule
+Trả \texttt{+CMGS} rồi \texttt{OK} ở hai lần đọc & Nhận đúng xác nhận, nội dung kết thúc bằng ký tự Ctrl-Z\\
+Thiếu dấu chờ nhập nội dung & Không ghi nội dung tin nhắn\\
+Trả \texttt{ERROR} sau nội dung & Ghi nhận lỗi\\
+Không trả lời sau nội dung & Hết thời gian chờ và ghi nhận lỗi\\
+Gọi lặp trong cùng ca & Cờ một lần chặn yêu cầu thứ hai\\
+\hetbang
+Bảng~\ref{tab:sms} xác nhận logic xử lý các phản hồi AT của hàm gửi SMS bằng dữ liệu giả lập trên máy tính.
+
+\section{Đánh giá thuật toán dự báo}
+\subsection{Kịch bản kiểm tra trên máy tính}
+Lớp \texttt{Predictor} của firmware được đánh giá trên máy tính qua 1440 bước (quy ước 1 bước = 1 phút). Với $k=0,\ldots,1439$ và $x=2\pi k/360$, chuỗi cơ sở được tạo theo:
+\begin{align}
+ T_k&=25+2\sin x+0{,}08\sin(19x),\\
+ H_k&=60-6\sin x+0{,}24\cos(9x).
+\end{align}
+
+\bang{Các kịch bản đánh giá dự báo bằng chuỗi tổng hợp}{scenarios}{p{3.2cm}X}
+Kịch bản & Cách tạo dữ liệu\\\midrule
+Tuần hoàn & Dùng trực tiếp hai biểu thức trên\\
+Không đổi & Đặt $T=25\degC$, $H=60$\,\%RH cho mọi bước\\
+Thay đổi bậc & Cộng $4\degC$ và trừ 12 điểm phần trăm độ ẩm từ bước 600 đến hết bước 899 của chuỗi cơ sở\\
+Thiếu mẫu & Đặt cờ không hợp lệ tại các bước có chỉ số chia hết cho 17\\
+\hetbang
+
+\subsection{So sánh với phương pháp giữ nguyên giá trị đo gần nhất}
+Bảng~\ref{tab:sine}, Bảng~\ref{tab:step} và Bảng~\ref{tab:missing} đối chiếu sai số tuyệt đối trung bình (MAE) giữa RLS và phương pháp giữ nguyên giá trị đo gần nhất trên các kịch bản tổng hợp.
+
+\bang{MAE của hai phương pháp trên chuỗi tuần hoàn}{sine}{Xrrrrr}
+Phút & $N$ & $T$ RLS & $T$ giữ mẫu & $H$ RLS & $H$ giữ mẫu\\\midrule
+5 & 1401 & 0,065 & 0,123 & 0,231 & 0,339\\
+10 & 1391 & 0,167 & 0,230 & 0,470 & 0,673\\
+20 & 1371 & 0,286 & 0,435 & 0,939 & 1,323\\
+30 & 1351 & 0,498 & 0,654 & 1,415 & 1,958\\
+60 & 1291 & 0,971 & 1,278 & 3,033 & 3,840\\
+\hetbang
+Trên chuỗi tuần hoàn (Bảng~\ref{tab:sine}), RLS đạt MAE thấp hơn tại cả năm khoảng thời gian dự báo; mức giảm lớn nhất ở mốc 5 phút (47,4\,\% với nhiệt độ và 31,7\,\% với độ ẩm) và ở mốc 60 phút là 24,0\,\% và 21,0\,\%.
+
+\bang{MAE khi tín hiệu thay đổi bậc trong 300 phút}{step}{Xrrrrr}
+Phút & $N$ & $T$ RLS & $T$ giữ mẫu & $H$ RLS & $H$ giữ mẫu\\\midrule
+5 & 1401 & 0,141 & 0,150 & 0,411 & 0,422\\
+10 & 1391 & 0,284 & 0,284 & 0,836 & 0,837\\
+20 & 1371 & 0,566 & 0,542 & 1,721 & 1,641\\
+30 & 1351 & 0,902 & 0,807 & 2,687 & 2,422\\
+60 & 1291 & 1,929 & 1,559 & 5,829 & 4,683\\
+\hetbang
+Khi xảy ra bước nhảy (Bảng~\ref{tab:step} và Hình~\ref{fig:step}), RLS có sai số lớn hơn phương pháp giữ nguyên giá trị đo gần nhất tại các mốc 20, 30 và 60 phút do hệ số mô hình cần thời gian thích nghi sau khi thời điểm đối chiếu đến.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.94\linewidth,height=7.7cm,grid=major,grid style={gray!20},xmin=2,xmax=63,ymin=0,ymax=2.1,xtick={5,10,20,30,60},xlabel={Khoảng thời gian dự báo (phút)},ylabel={MAE nhiệt độ ($^{\circ}$C)},legend style={font=\footnotesize,at={(.02,.98)},anchor=north west,draw=none},yticklabel style={/pgf/number format/use comma}]
+\addplot[signal,thick,mark=*] coordinates {(5,.06470)(10,.16744)(20,.28571)(30,.49791)(60,.97064)};
+\addplot[signal,dashed,thick,mark=o] coordinates {(5,.12294)(10,.22973)(20,.43537)(30,.65356)(60,1.27788)};
+\addplot[warn,thick,mark=square*] coordinates {(5,.14072)(10,.28442)(20,.56592)(30,.90211)(60,1.92949)};
+\addplot[warn,dashed,thick,mark=square] coordinates {(5,.15038)(10,.28383)(20,.54182)(30,.80728)(60,1.55934)};
+\legend{Tuần hoàn RLS,Tuần hoàn giữ mẫu,Bậc RLS,Bậc giữ mẫu}
+\end{axis}\end{tikzpicture}
+\caption{Ảnh hưởng của thay đổi bậc đến sai số nhiệt độ mô phỏng}\label{fig:step}
+\end{figure}
+
+\bang{MAE khi bỏ một mẫu sau mỗi 17 bước}{missing}{Xrrrrr}
+Phút & $N$ & $T$ RLS & $T$ giữ mẫu & $H$ RLS & $H$ giữ mẫu\\\midrule
+5 & 1233 & 0,070 & 0,123 & 0,239 & 0,339\\
+10 & 1224 & 0,174 & 0,230 & 0,490 & 0,672\\
+20 & 1207 & 0,303 & 0,436 & 0,984 & 1,323\\
+30 & 1189 & 0,521 & 0,655 & 1,493 & 1,963\\
+60 & 1135 & 1,015 & 1,279 & 3,153 & 3,842\\
+\hetbang
+Trong kịch bản thiếu mẫu định kỳ (Bảng~\ref{tab:missing}), RLS vẫn duy trì MAE thấp hơn phương pháp giữ nguyên giá trị đo gần nhất trên cả năm mốc. Với kịch bản tín hiệu không đổi, cả hai phương pháp đều cho MAE bằng không.
+
+\section{Dạng sóng phao và thử ngõ ra điều khiển bơm}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.91\linewidth,height=6.7cm,grid=major,grid style={gray!16},unbounded coords=jump,xmin=0,xmax=170,ymin=350,ymax=2050,xtick={0,30,60,90,120,150,170},ytick={500,1000,1500,2000},scaled y ticks=false,ylabel={Điện áp (mV)},xlabel={Thời gian từ mẫu đầu (s)},legend style={font=\small,at={(.5,1.04)},anchor=south,draw=none,legend columns=3}]
+\addplot[signal,semithick,no marks] table[x=sec,y=gpio7,col sep=comma]{images/r12/rise.csv};
+\addplot[warn,semithick,no marks] table[x=sec,y=gpio6,col sep=comma]{images/r12/rise.csv};
+\addplot[ink,thin,no marks] table[x=sec,y=gpio5,col sep=comma]{images/r12/rise.csv};
+\legend{LOW (GPIO7),MID (GPIO6),HIGH (GPIO5)}
+\end{axis}\end{tikzpicture}
+\caption{Điện áp ba kênh phao khi nâng nước trong chai}\label{fig:floatrise}
+\end{figure}
+Hình~\ref{fig:floatrise} cho thấy điện áp trên ba kênh phao chuyển rõ rệt giữa mức thấp (xấp xỉ 557--585 mV) và mức cao (xấp xỉ 1\,781--1\,792 mV) khi mực nước tăng dần.
+
+\subsection{Kiểm tra logic điều khiển theo mức nước}
+Khi phát lại 773 dòng ADC trên máy tính với dòng giả lập 150 mA, bộ giải mã trả về lần lượt mức 0, 1, 2 và 3; lệnh công suất giữ ở 0\,\% tại hai mức đầu, tăng lên 50\,\% ở MID và 100\,\% ở HIGH sau khoảng trễ ổn định 0,50 s.
+
+Bảng~\ref{tab:shadow} trình bày kết quả chạy kiểm tra trực tiếp logic điều khiển trên bo mạch (ngõ ra PWM được khóa ở 0\,\% để chỉ quan sát quyết định điều khiển và bộ định thời).
+
+\bang{Diễn biến của bộ điều khiển thử khi hạ nước}{shadow}{rXrr}
+Thời điểm (ms) & Sự kiện & Lệnh tính (\%) & Mã khóa\\\midrule
+177 & Đọc được mức HIGH & 0 & 0\\
+680 & HIGH ổn định & 100 & 0\\
+89\,260 & HIGH hạ, còn MID và LOW & 100 & 0\\
+89\,760 & Mức MID ổn định & 50 & 0\\
+120\,680 & Hết thời gian chạy cho phép & 0 & 3\\
+\hetbang
+Hệ thống chuyển từ 100\,\% xuống 50\,\% đúng 500 ms sau khi xác nhận hạ từ HIGH về MID và chuyển sang trạng thái khóa mã 3 sau 120 s vận hành.
+
+Khi tiếp tục hạ nước, cả bộ giải mã tại bo và giao diện web đều hiển thị đúng thứ tự HIGH, MID, LOW và dưới LOW (Hình~\ref{fig:floatweb}), với điện áp trung vị sau khi cả ba phao hạ là 585, 557 và 571 mV. Các yêu cầu đọc web thiếu khóa hoặc sai khóa đều trả về HTTP 401.
+
+\photo{width=.60\linewidth}{float_web.png}{Ba kênh phao trên trang giám sát khi nước ở dưới LOW}{floatweb}
+
+\subsection{Kết quả thử nghiệm điều khiển bơm}
+Ở cấu hình phần cứng hoàn chỉnh (JP601 đã đóng, đúng cực tính tại J601, bơm ngập nước và ống xả cố định), chương trình phát xung thử trong 500 ms khi chỉ có phao LOW nổi. Dòng nước chảy ổn định ra đầu ống xả trong suốt thời gian kích hoạt.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}
+\begin{axis}[width=.90\linewidth,height=6.0cm,grid=major,grid style={gray!16},
+xmin=0,xmax=520,ymin=0,ymax=500,scaled y ticks=false,
+xlabel={Thời gian từ khi bật (ms)},ylabel={Điện áp sau lọc (mV)}]
+\addplot[signal,thick,no marks] table[x=ms,y=mv,col sep=comma]{images/r12/pump.csv};
+\end{axis}\end{tikzpicture}
+\caption{Điện áp kênh đo dòng bơm sau khi đóng JP601}\label{fig:pump-retest}
+\end{figure}
+Nhật ký ghi nhận 51 mẫu từ 1 đến 501 ms (Hình~\ref{fig:pump-retest}); GPIO10 duy trì mức 1 đến 491 ms và tự ngắt ở 509\,917~$\mu$s khi hết thời gian thử. Trong 10 mẫu cuối (401 đến 491 ms), điện áp sau lọc trung bình là 445,3 mV, tương ứng dòng điện trung bình khoảng 0,223~A theo hệ số danh định 2~V/A.

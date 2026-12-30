@@ -1,0 +1,69 @@
+\begin{tikzpicture}[
+    flow,
+    node distance=8mm,
+    >=Stealth
+]
+
+\node[process,text width=6cm] (a)
+{Nhận mẫu tại phút $k$\\
+Truy xuất ô dữ liệu $k-h$};
+
+\node[decision,below=of a] (b)
+{Hai đầu khoảng\\
+đều hợp lệ?};
+
+\node[process,text width=6cm,below=of b] (c)
+{Đánh giá dự báo cũ nếu đủ điều kiện\\
+Cập nhật MAE của hai phương pháp};
+
+\node[process,text width=6cm,below=of c] (d)
+{Tính chênh lệch thực tế\\
+Cập nhật hệ số RLS};
+
+\node[process,text width=3cm,right=12mm of b] (e)
+{Bỏ qua cặp thiếu\\
+Giữ nguyên hệ số};
+
+\node[process,text width=6cm,below=15mm of d] (f)
+{Xây dựng đặc trưng mới\\
+Tính và giới hạn dự báo $k+h$};
+
+\node[process,text width=6cm,below=of f] (g)
+{Lưu đặc trưng, dự báo, cờ hợp lệ\\
+và cờ đủ 30 cặp vào bộ đệm};
+
+\node[process,text width=6cm,below=of g] (h)
+{Dịch vị trí bộ đệm vòng\\
+Tiếp tục xét khoảng thời gian dự báo khác};
+
+% Luồng chính
+\draw[edge] (a)--(b);
+
+\draw[edge] (b.south)--
+node[tag,right]{Có} (c.north);
+
+\draw[edge] (c)--(d);
+
+% Nhánh dữ liệu không hợp lệ
+\draw[edge] (b.east)--
+node[tag,above]{Không} (e.west);
+
+% Điểm hội tụ
+\coordinate (merge) at
+($(d.south)!0.5!(f.north)$);
+
+\draw[draw=blue!35!black,line width=0.8pt]
+(d.south)--(merge);
+
+\draw[draw=blue!35!black,line width=0.8pt]
+(e.south)|-(merge);
+
+\fill[blue!35!black] (merge) circle (1.3pt);
+
+\draw[edge] (merge)--(f.north);
+
+% Lưu kết quả và chuyển khoảng thời gian dự báo
+\draw[edge] (f)--(g);
+\draw[edge] (g)--(h);
+
+\end{tikzpicture}

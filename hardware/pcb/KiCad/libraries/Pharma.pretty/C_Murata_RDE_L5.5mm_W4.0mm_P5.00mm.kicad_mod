@@ -1,0 +1,84 @@
+(footprint "C_Murata_RDE_L5.5mm_W4.0mm_P5.00mm"
+	(version 20260206)
+	(generator "pcbnew")
+	(layer "F.Cu")
+	(descr "Murata RDE radial MLCC, 5.5 x 4.0 mm max body, 5.00 mm lead pitch")
+	(tags "capacitor ceramic MLCC radial THT Murata")
+	(property "Reference" "REF**"
+		(at 0 -3.0 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "C_Murata_RDE_L5.5mm_W4.0mm_P5.00mm"
+		(at 0 3.0 0)
+		(layer "F.Fab")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_rect
+		(start -2.75 -2.0)
+		(end 2.75 2.0)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "264dca5d-db7f-472b-a52d-247444ad567c")
+	)
+	(fp_rect
+		(start -3.8 -2.25)
+		(end 3.8 2.25)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "f44253a4-041f-4c0b-99db-f5a0eeaa277b")
+	)
+	(fp_line
+		(start -2.85 -2.1)
+		(end 2.85 -2.1)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "c9a90fd4-8b2d-4e1e-9c3c-9846ccbe48cf")
+	)
+	(fp_line
+		(start -2.85 2.1)
+		(end 2.85 2.1)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "b5c014d3-7a8c-4f74-979a-a38ce382d6ab")
+	)
+	(pad "1" thru_hole circle
+		(at -2.5 0)
+		(size 2.1 2.1)
+		(drill 1.2)
+		(layers "*.Cu" "*.Mask")
+		(uuid "8f6f5a2e-f4ea-4f22-b764-f2f93b8f7daa")
+	)
+	(pad "2" thru_hole circle
+		(at 2.5 0)
+		(size 2.1 2.1)
+		(drill 1.2)
+		(layers "*.Cu" "*.Mask")
+		(uuid "9ff28f3f-1f67-4f84-936f-32cd16c84ec4")
+	)
+)

@@ -1,0 +1,14 @@
+\chapter{Kết quả thực nghiệm bổ sung}\label{app:resultsdetail}
+\section{Cảm biến mức nước và bơm}
+Ba ngõ phao xác định được các mức dưới LOW, LOW, MID và HIGH. Các trường hợp hở dây phao được hệ thống nhận diện và hiển thị. Phản ứng dừng khi phao lỗi trong lúc bơm đang chạy chưa được xác nhận bằng phép thử tải thực.
+
+Trên firmware v8, với cấu hình khởi động tại MID, bơm chạy ở PWM 50\% khi đạt MID và có nước chảy ở đầu ống. Khi nước xuống LOW, bơm tiếp tục chạy ở 50\%. Khi LOW hạ, bơm dừng và dòng nước ngừng chảy. Với cả ba phao nổi, thử nghiệm ghi nhận PWM 100\%. Các phép đo chưa xác định lưu lượng và dòng đỉnh.
+
+\section{Cảnh báo và truyền thông}
+Tin nhắn SMS thử đã được điện thoại nhận. Phép thử gửi thư Gmail trước đây xác nhận thư tới hộp nhận, trong khi cấu hình Gmail mới trên dashboard chưa được xác nhận bằng thư thử. Modem 4G truyền dữ liệu qua PPP và một phép kiểm tra tín hiệu theo yêu cầu ghi nhận CSQ 22/31. Chức năng gọi điện chưa được xác nhận thành công.
+
+\section{Cấu hình và giao diện}
+Bảy lựa chọn điều kiện bảo quản đã được gửi từ dashboard và bo xác nhận với các trường tương ứng. Các ngưỡng ban đầu được khôi phục sau thử nghiệm. Giao diện hiển thị dữ liệu, lịch sử cảnh báo và trạng thái điều khiển. Thông tin về giá trị đo, phép đối chiếu và phương pháp đánh giá bổ sung được trình bày trong Phụ lục~\ref{app:exp}.
+
+\section{Giới hạn thực nghiệm}
+Các phép thử hiện có chưa xác nhận độ lặp lại dài hạn của bơm, sai số cảm biến so với thiết bị chuẩn hoặc khả năng khôi phục AUTO khi mất và cấp lại điện. Chức năng chạy thêm sau khi phao LOW hạ trên firmware v10 đã được kiểm tra bằng mô phỏng tín hiệu đầu vào với các giá trị 0, 1, 2 và 3~s. Trong mô phỏng, bơm vẫn chạy tại mốc cảnh báo 90~s và dừng với mã khóa 3 tại mốc 120~s khi phao LOW vẫn nổi. Hiệu quả thoát nước và mức nước còn lại sau khi dừng bơm chưa được đánh giá thực nghiệm với cấu hình mới.
