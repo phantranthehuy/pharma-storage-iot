@@ -1,8 +1,8 @@
-// R12 OTA: bản nháp, chưa được đưa vào build hoặc gọi.
-// Cần PPP có IP, âng hồ hợp lệ và máy chủ HTTPS tin cậy.
-// Cấu hình hiện tại là single-app; cần phân vùng OTA và otadata.
-// Thành công sẽ chọn slot mới cho lần khởi âng tiếp theo; châ tự reboot.
-// Chưa có xác thực ảnh ký, kiểm tra phiên bản hay rollback; chưa dùng thực tế.
+// R12 OTA prototype. Excluded from the default build.
+// Requires a PPP IP address, a valid system clock, and a trusted HTTPS server.
+// This prototype requires OTA application slots and an OTA data partition.
+// On success, select the new slot for the next boot without rebooting automatically.
+// This prototype lacks signature verification, version checks, and rollback handling.
 
 #include <cstring>
 #include "esp_crt_bundle.h"
